@@ -5,6 +5,7 @@ and chat naturally in German with an AI friend.
 """
 
 import json
+import time
 import streamlit as st
 import streamlit.components.v1 as components
 
@@ -54,6 +55,7 @@ def _start_new_call(
                 custom_topic=custom_topic,
             )
             st.session_state["live_friend_session"] = session_cfg
+            st.session_state["live_friend_token_ts"] = time.time()
             st.session_state["live_friend_call_seq"] = st.session_state.get("live_friend_call_seq", 0) + 1
             return True
         except Exception as err:
@@ -108,6 +110,18 @@ def render_live_friend_view():
     # ACTIVE CALL VIEW
     # ------------------------------------------------------------------
     if active_session:
+        token_age = time.time() - st.session_state.get("live_friend_token_ts", 0)
+        if token_age > 95:
+            # Ephemeral start tokens expire after 2 minutes; refresh automatically on reload
+            if _start_new_call(
+                api_key, selected_persona, selected_level, selected_scenario,
+                learner_id, learner_name, gentle_corr, custom_topic
+            ):
+                active_session = st.session_state.get("live_friend_session")
+            else:
+                st.session_state.pop("live_friend_session", None)
+                return
+
         col_a, col_b, col_c = st.columns([2, 1, 1])
         with col_a:
             p = active_session.get("persona", {})
