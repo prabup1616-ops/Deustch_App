@@ -11,11 +11,12 @@ def render_home_view():
     """, unsafe_allow_html=True)
 
     st.markdown("### 🏆 Active Practice & Competition Arenas")
-    col1, col2 = st.columns(2, gap="medium")
+    with st.container(key="home_arenas_grid"):
+        col1, col2 = st.columns(2, gap="medium")
 
     # 1. Pronoun Duel (Possessivartikel)
-    with col1:
-        st.markdown("""<div class="module-card unlocked">
+        with col1:
+            st.markdown("""<div class="module-card unlocked">
 <div>
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
 <span style="font-size: 2.5rem;">🎯</span>
@@ -29,13 +30,13 @@ def render_home_view():
 </p>
 </div>
 </div>""", unsafe_allow_html=True)
-        if st.button("🚀 Enter Pronoun Duel ➔", type="primary", use_container_width=True, key="btn_home_duel"):
-            st.session_state.app_view = "quiz"
-            st.rerun()
+            if st.button("🚀 Enter Pronoun Duel ➔", type="primary", use_container_width=True, key="btn_home_duel"):
+                st.session_state.app_view = "quiz"
+                st.rerun()
 
     # 2. Gender Duel (Der / Die / Das)
-    with col2:
-        st.markdown("""<div class="module-card unlocked" style="border-top: 4px solid #059669;">
+        with col2:
+            st.markdown("""<div class="module-card unlocked" style="border-top: 4px solid #059669;">
 <div>
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
 <span style="font-size: 2.5rem;">🏷️</span>
@@ -49,9 +50,9 @@ def render_home_view():
 </p>
 </div>
 </div>""", unsafe_allow_html=True)
-        if st.button("🏷️ Enter Gender Duel ➔", type="primary", use_container_width=True, key="btn_home_gender"):
-            st.session_state.app_view = "gender"
-            st.rerun()
+            if st.button("🏷️ Enter Gender Duel ➔", type="primary", use_container_width=True, key="btn_home_gender"):
+                st.session_state.app_view = "gender"
+                st.rerun()
 
     st.markdown("<div style='margin-top: 14px;'></div>", unsafe_allow_html=True)
 
@@ -123,16 +124,17 @@ Personalized performance analytics across Reading, Writing, Listening, and Speak
 
     st.markdown("<br>", unsafe_allow_html=True)
     st.markdown("### 📚 Reference & Exam Preparation Modules")
-    col_ref1, col_ref2, col_ref3, col_ref4 = st.columns(4, gap="medium")
+    with st.container(key="home_ref_grid"):
+        col_ref1, col_ref2, col_ref3, col_ref4 = st.columns(4, gap="medium")
 
-    # Grammar Reference Chart
-    with col_ref1:
-        st.markdown("""<div class="module-card unlocked">
+        # Grammar Reference Chart
+        with col_ref1:
+            st.markdown("""<div class="module-card unlocked">
 <div>
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 4px;">
 <span style="font-size: 2.2rem;">📖</span>
-<span style="background: #e0f2fe; color: #0284c7; font-weight: 700; font-size: 0.75rem; padding: 3px 8px; border-radius: 999px;">
-REFERENCE
+<span style="background: #e0f2fe; color: #0284c7; font-weight: 700; font-size: 0.72rem; padding: 3px 8px; border-radius: 999px;">
+REF
 </span>
 </div>
 <h4 style="margin: 0; color: #1e3a8a;">Grammar Chart</h4>
@@ -141,18 +143,18 @@ Complete color-coded Possessivartikel table covering Nom, Akk, Dat & Gen.
 </p>
 </div>
 </div>""", unsafe_allow_html=True)
-        if st.button("📖 View Chart ➔", use_container_width=True, key="btn_home_chart"):
-            st.session_state.app_view = "chart"
-            st.rerun()
+            if st.button("📖 Chart ➔", use_container_width=True, key="btn_home_chart"):
+                st.session_state.app_view = "chart"
+                st.rerun()
 
-    # Reading (Lesen)
-    with col_ref2:
-        st.markdown("""<div class="module-card unlocked">
+        # Reading (Lesen)
+        with col_ref2:
+            st.markdown("""<div class="module-card unlocked">
 <div>
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 4px;">
 <span style="font-size: 2.2rem;">📑</span>
-<span style="background: #dbeafe; color: #1d4ed8; font-weight: 700; font-size: 0.75rem; padding: 3px 8px; border-radius: 999px;">
-IN LSRW
+<span style="background: #dbeafe; color: #1d4ed8; font-weight: 700; font-size: 0.72rem; padding: 3px 8px; border-radius: 999px;">
+LSRW
 </span>
 </div>
 <h4 style="margin: 0; color: #1e40af;">Reading (Lesen)</h4>
@@ -161,18 +163,21 @@ Goethe B1 Reading parts 1 to 5: Blog posts and news articles with questions.
 </p>
 </div>
 </div>""", unsafe_allow_html=True)
-        if st.button("📑 Practice Lesen ➔", use_container_width=True, key="btn_home_lesen"):
-            st.session_state.app_view = "lsrw"
-            st.rerun()
+            if st.button("📑 Lesen ➔", use_container_width=True, key="btn_home_lesen"):
+                st.session_state.app_view = "lsrw"
+                st.session_state.lsrw_module = "reading"
+                st.query_params["view"] = "lsrw"
+                st.query_params["mod"] = "reading"
+                st.rerun()
 
-    # Writing (Schreiben)
-    with col_ref3:
-        st.markdown("""<div class="module-card unlocked">
+        # Writing (Schreiben)
+        with col_ref3:
+            st.markdown("""<div class="module-card unlocked">
 <div>
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 4px;">
 <span style="font-size: 2.2rem;">✍️</span>
-<span style="background: #dbeafe; color: #1d4ed8; font-weight: 700; font-size: 0.75rem; padding: 3px 8px; border-radius: 999px;">
-IN LSRW
+<span style="background: #dbeafe; color: #1d4ed8; font-weight: 700; font-size: 0.72rem; padding: 3px 8px; border-radius: 999px;">
+LSRW
 </span>
 </div>
 <h4 style="margin: 0; color: #1e40af;">Writing (Schreiben)</h4>
@@ -181,18 +186,21 @@ Formal letters, opinion essays, and apologies evaluated with AI grammar feedback
 </p>
 </div>
 </div>""", unsafe_allow_html=True)
-        if st.button("✍️ Practice Schreiben ➔", use_container_width=True, key="btn_home_schreiben"):
-            st.session_state.app_view = "lsrw"
-            st.rerun()
+            if st.button("✍️ Schreiben ➔", use_container_width=True, key="btn_home_schreiben"):
+                st.session_state.app_view = "lsrw"
+                st.session_state.lsrw_module = "writing"
+                st.query_params["view"] = "lsrw"
+                st.query_params["mod"] = "writing"
+                st.rerun()
 
-    # Listening (Hören)
-    with col_ref4:
-        st.markdown("""<div class="module-card unlocked">
+        # Listening (Hören)
+        with col_ref4:
+            st.markdown("""<div class="module-card unlocked">
 <div>
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 4px;">
 <span style="font-size: 2.2rem;">🎧</span>
-<span style="background: #dbeafe; color: #1d4ed8; font-weight: 700; font-size: 0.75rem; padding: 3px 8px; border-radius: 999px;">
-IN LSRW
+<span style="background: #dbeafe; color: #1d4ed8; font-weight: 700; font-size: 0.72rem; padding: 3px 8px; border-radius: 999px;">
+LSRW
 </span>
 </div>
 <h4 style="margin: 0; color: #1e40af;">Listening (Hören)</h4>
@@ -201,6 +209,9 @@ Public announcements, radio discussions, and audio comprehension tests.
 </p>
 </div>
 </div>""", unsafe_allow_html=True)
-        if st.button("🎧 Practice Hören ➔", use_container_width=True, key="btn_home_hoeren"):
-            st.session_state.app_view = "lsrw"
-            st.rerun()
+            if st.button("🎧 Hören ➔", use_container_width=True, key="btn_home_hoeren"):
+                st.session_state.app_view = "lsrw"
+                st.session_state.lsrw_module = "listening"
+                st.query_params["view"] = "lsrw"
+                st.query_params["mod"] = "listening"
+                st.rerun()

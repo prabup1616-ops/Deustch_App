@@ -723,134 +723,211 @@ html, body, .stApp {
 }
 
 @media (max-width: 768px) {
-    [data-testid="stMainBlockContainer"] {
-        padding: 0.6rem 0.7rem calc(2rem + env(safe-area-inset-bottom, 0px)) 0.7rem !important;
+    html, body, .stApp,
+    [data-testid="stAppViewContainer"],
+    [data-testid="stMain"],
+    [data-testid="stMainBlockContainer"],
+    [data-testid="stVerticalBlock"],
+    [data-testid="stVerticalBlockBorderWrapper"],
+    [data-testid="stHorizontalBlock"],
+    [data-testid="stColumn"] {
         max-width: 100vw !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    [data-testid="stMainBlockContainer"] {
+        padding: 0.5rem 0.6rem calc(2rem + env(safe-area-inset-bottom, 0px)) 0.6rem !important;
+        width: 100% !important;
+        overflow-x: hidden !important;
     }
 
     /* Reduce bulky vertical spacing between Streamlit blocks */
     [data-testid="stVerticalBlock"] {
-        gap: 0.5rem !important;
+        gap: 0.45rem !important;
+    }
+
+    /* Ensure every element container & button fits strictly inside viewport */
+    [data-testid="stElementContainer"],
+    [data-testid="stMarkdown"],
+    [data-testid="stMarkdownContainer"],
+    .stButton {
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
     }
 
     /* Brand title centered & compact */
     .nav-brand-3d {
-        font-size: 1.12rem !important;
+        font-size: 1.08rem !important;
         text-align: center !important;
         padding: 2px 0 4px 0 !important;
         margin: 0 !important;
-    }
-
-    /* Keep TOP navigation bar as a sleek 4-pill horizontal row on phones! */
-    [data-testid="stMainBlockContainer"] > div > div > [data-testid="stHorizontalBlock"]:first-of-type [data-testid="stHorizontalBlock"] {
-        display: flex !important;
-        flex-direction: row !important;
-        flex-wrap: nowrap !important;
-        gap: 5px !important;
         width: 100% !important;
     }
-    [data-testid="stMainBlockContainer"] > div > div > [data-testid="stHorizontalBlock"]:first-of-type [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
-        flex: 1 1 0 !important;
+
+    /* Keep TOP navigation bar as a sleek 4-pill CSS Grid row on phones — zero clipping! */
+    .st-key-top_nav_links [data-testid="stHorizontalBlock"] {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 5px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+    .st-key-top_nav_links [data-testid="stColumn"] {
+        width: 100% !important;
         min-width: 0 !important;
-        width: 25% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
     }
-    [data-testid="stMainBlockContainer"] > div > div > [data-testid="stHorizontalBlock"]:first-of-type [data-testid="stHorizontalBlock"] button {
-        padding: 7px 2px !important;
-        font-size: 0.72rem !important;
-        min-height: 38px !important;
-        border-radius: 12px !important;
-        white-space: nowrap !important;
+    .st-key-top_nav_links button {
+        width: 100% !important;
+        min-width: 0 !important;
+        padding: 6px 2px !important;
+        min-height: 36px !important;
+        border-radius: 11px !important;
         border-bottom-width: 3px !important;
+        overflow: hidden !important;
     }
-    [data-testid="stMainBlockContainer"] > div > div > [data-testid="stHorizontalBlock"]:first-of-type [data-testid="stHorizontalBlock"] button p {
-        font-size: 0.72rem !important;
+    .st-key-top_nav_links button p {
+        font-size: 0.7rem !important;
+        line-height: 1.1 !important;
         margin: 0 !important;
+        white-space: nowrap !important;
     }
 
-    /* Compact hero banner */
+    /* Stack Pronoun Duel & Gender Duel full-width on phones */
+    .st-key-home_arenas_grid [data-testid="stHorizontalBlock"] {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 10px !important;
+    }
+    .st-key-home_arenas_grid [data-testid="stColumn"] {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 1 1 100% !important;
+    }
+
+    /* Show the 4 Reference & Exam Prep cards in a crisp 2x2 grid on phones */
+    .st-key-home_ref_grid [data-testid="stHorizontalBlock"] {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+    }
+    .st-key-home_ref_grid [data-testid="stColumn"] {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+    }
+
+    /* Compact hero banner strictly bounded */
     .home-hero {
-        padding: 18px 14px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        padding: 16px 12px !important;
         border-radius: 16px !important;
         border-bottom-width: 4px !important;
-        margin-bottom: 12px !important;
+        margin-bottom: 10px !important;
     }
     .home-hero h1 {
-        font-size: 1.42rem !important;
-        line-height: 1.2 !important;
+        font-size: 1.28rem !important;
+        line-height: 1.22 !important;
+        word-wrap: break-word !important;
     }
     .home-hero p {
-        font-size: 0.84rem !important;
+        font-size: 0.8rem !important;
         margin-top: 6px !important;
         line-height: 1.35 !important;
+        word-wrap: break-word !important;
     }
 
-    /* Sleek compact module cards */
+    /* Sleek compact module cards strictly bounded */
     .module-card {
-        padding: 14px 14px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        padding: 13px 13px !important;
         border-radius: 15px !important;
         border-bottom-width: 4px !important;
         margin-bottom: 2px !important;
+        word-wrap: break-word !important;
+        overflow-wrap: break-word !important;
+    }
+    .module-card > div > div:first-child {
+        flex-wrap: wrap !important;
+        gap: 6px !important;
     }
     .module-card h3 {
-        font-size: 1.05rem !important;
+        font-size: 1.0rem !important;
         line-height: 1.25 !important;
     }
     .module-card h4 {
-        font-size: 0.96rem !important;
+        font-size: 0.92rem !important;
     }
     .module-card p {
-        font-size: 0.82rem !important;
-        margin: 6px 0 8px 0 !important;
+        font-size: 0.8rem !important;
+        margin: 6px 0 6px 0 !important;
         line-height: 1.38 !important;
+    }
+    .module-card span[style*="font-size: 2.5rem"] {
+        font-size: 1.85rem !important;
+    }
+    .module-card span[style*="font-size: 2.2rem"] {
+        font-size: 1.65rem !important;
     }
 
     /* Compact headings */
-    h2 { font-size: 1.28rem !important; margin: 0.4rem 0 !important; }
-    h3 { font-size: 1.08rem !important; margin: 0.4rem 0 !important; }
+    h2 { font-size: 1.22rem !important; margin: 0.35rem 0 !important; }
+    h3 { font-size: 1.02rem !important; margin: 0.35rem 0 !important; }
 
     /* Tactile thumb-friendly buttons */
     .stButton > button {
-        padding: 9px 12px !important;
-        font-size: 0.84rem !important;
-        min-height: 40px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        padding: 8px 10px !important;
+        font-size: 0.82rem !important;
+        min-height: 38px !important;
         border-radius: 12px !important;
         border-bottom-width: 3px !important;
+        box-sizing: border-box !important;
     }
 
     /* Compact prompt & results cards */
     .prompt-box-te, .prompt-box-kn {
-        font-size: 1.15rem !important;
-        padding: 12px 14px !important;
-        margin: 10px 0 14px 0 !important;
+        font-size: 1.12rem !important;
+        padding: 12px 13px !important;
+        margin: 10px 0 12px 0 !important;
     }
     .question-card-anim {
-        padding: 14px !important;
+        padding: 13px !important;
         border-radius: 15px !important;
     }
     .score-burst-card {
-        padding: 22px 16px !important;
+        padding: 20px 14px !important;
         border-radius: 18px !important;
     }
     .score-number {
-        font-size: 2.8rem !important;
+        font-size: 2.6rem !important;
     }
     .avatar-icon {
-        font-size: 3.4rem !important;
+        font-size: 3.2rem !important;
     }
     .route-transition-toast {
-        font-size: 0.9rem !important;
-        padding: 11px 20px !important;
+        font-size: 0.88rem !important;
+        padding: 10px 18px !important;
         max-width: 90vw !important;
     }
 }
 
 @media (max-width: 420px) {
     [data-testid="stMainBlockContainer"] {
-        padding: 0.5rem 0.55rem 2rem 0.55rem !important;
+        padding: 0.45rem 0.5rem 2rem 0.5rem !important;
     }
-    .home-hero h1 { font-size: 1.26rem !important; }
+    .home-hero h1 { font-size: 1.18rem !important; }
     .module-card { padding: 12px 12px !important; }
-    [data-testid="stMainBlockContainer"] > div > div > [data-testid="stHorizontalBlock"]:first-of-type [data-testid="stHorizontalBlock"] button p {
-        font-size: 0.67rem !important;
+    [data-testid="stHorizontalBlock"] [data-testid="stHorizontalBlock"] button p {
+        font-size: 0.62rem !important;
     }
 }

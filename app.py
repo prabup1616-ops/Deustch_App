@@ -188,35 +188,36 @@ with col_nav_title:
     st.markdown("<div class='nav-brand-3d'>🇩🇪 German B1 Master Hub</div>", unsafe_allow_html=True)
 
 with col_nav_links:
-    c_home, c_lsrw, c_friend, c_ml = st.columns(4)
-    with c_home:
-        if st.button("🏠 Home", use_container_width=True, disabled=(st.session_state.app_view == "home")):
-            st.session_state.app_view = "home"
-            st.query_params["view"] = "home"
-            if "mod" in st.query_params:
-                del st.query_params["mod"]
-            st.rerun()
-    with c_lsrw:
-        if st.button("🎯 LSRW", use_container_width=True, disabled=(st.session_state.app_view == "lsrw")):
-            st.session_state.app_view = "lsrw"
-            st.session_state.lsrw_module = "hub"
-            st.query_params["view"] = "lsrw"
-            st.query_params["mod"] = "hub"
-            st.rerun()
-    with c_friend:
-        if st.button("🎙️ Friend", use_container_width=True, disabled=(st.session_state.app_view == "live_friend")):
-            st.session_state.app_view = "live_friend"
-            st.query_params["view"] = "live_friend"
-            if "mod" in st.query_params:
-                del st.query_params["mod"]
-            st.rerun()
-    with c_ml:
-        if st.button("📊 Progress", use_container_width=True, disabled=(st.session_state.app_view == "analytics")):
-            st.session_state.app_view = "analytics"
-            st.query_params["view"] = "analytics"
-            if "mod" in st.query_params:
-                del st.query_params["mod"]
-            st.rerun()
+    with st.container(key="top_nav_links"):
+        c_home, c_lsrw, c_friend, c_ml = st.columns(4)
+        with c_home:
+            if st.button("🏠 Home", use_container_width=True, disabled=(st.session_state.app_view == "home")):
+                st.session_state.app_view = "home"
+                st.query_params["view"] = "home"
+                if "mod" in st.query_params:
+                    del st.query_params["mod"]
+                st.rerun()
+        with c_lsrw:
+            if st.button("🎯 LSRW", use_container_width=True, disabled=(st.session_state.app_view == "lsrw")):
+                st.session_state.app_view = "lsrw"
+                st.session_state.lsrw_module = "hub"
+                st.query_params["view"] = "lsrw"
+                st.query_params["mod"] = "hub"
+                st.rerun()
+        with c_friend:
+            if st.button("🎙️ Friend", use_container_width=True, disabled=(st.session_state.app_view == "live_friend")):
+                st.session_state.app_view = "live_friend"
+                st.query_params["view"] = "live_friend"
+                if "mod" in st.query_params:
+                    del st.query_params["mod"]
+                st.rerun()
+        with c_ml:
+            if st.button("📊 Stats", use_container_width=True, disabled=(st.session_state.app_view == "analytics")):
+                st.session_state.app_view = "analytics"
+                st.query_params["view"] = "analytics"
+                if "mod" in st.query_params:
+                    del st.query_params["mod"]
+                st.rerun()
 
 # Sync query params with current navigation state (ONLY when view/mod actually changes to prevent history stack pollution)
 target_view = st.session_state.app_view
