@@ -431,22 +431,112 @@ html, body, [class*="css"] {
     transform: translateY(1px) !important;
 }
 
-/* 3D Form Controls & Expanders */
-div[data-baseweb="select"] > div,
+/* 3D Form Controls, Color-Hierarchy Dropdowns & Expanders */
+[data-testid="stSelectbox"] label p,
+[data-testid="stMultiSelect"] label p {
+    color: #1e3a8a !important;
+    font-weight: 800 !important;
+    font-size: 0.92rem !important;
+    letter-spacing: 0.01em !important;
+}
+
+div[data-baseweb="select"] > div {
+    background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%) !important;
+    border: 2px solid #3b82f6 !important;
+    border-bottom: 4px solid #1d4ed8 !important;
+    border-radius: 14px !important;
+    color: #0f172a !important;
+    font-weight: 700 !important;
+    min-height: 44px !important;
+    box-shadow:
+        0 8px 18px -4px rgba(37, 99, 235, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease !important;
+}
+div[data-baseweb="select"] > div * {
+    color: #0f172a !important;
+    font-weight: 700 !important;
+}
+div[data-baseweb="select"] > div svg {
+    fill: #1d4ed8 !important;
+    color: #1d4ed8 !important;
+    filter: drop-shadow(0 1px 1px rgba(29, 78, 216, 0.25));
+}
+div[data-baseweb="select"] > div:hover {
+    background: linear-gradient(180deg, #e0e7ff 0%, #c7d2fe 100%) !important;
+    border-color: #4f46e5 !important;
+    border-bottom-color: #312e81 !important;
+    transform: translateY(-1px);
+    box-shadow:
+        0 12px 24px -4px rgba(79, 70, 229, 0.28),
+        0 0 0 3px rgba(99, 102, 241, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+div[data-baseweb="select"] > div:focus-within {
+    background: linear-gradient(180deg, #e0e7ff 0%, #c7d2fe 100%) !important;
+    border-color: #4f46e5 !important;
+    border-bottom-color: #312e81 !important;
+    box-shadow:
+        0 10px 22px -4px rgba(79, 70, 229, 0.3),
+        0 0 0 4px rgba(99, 102, 241, 0.22) !important;
+}
+
+/* Open Dropdown Menu List (3D Floating Popover) */
+div[data-baseweb="popover"] ul[role="listbox"],
+ul[data-testid="stSelectboxVirtualDropdown"] {
+    background: #ffffff !important;
+    border: 2px solid #3b82f6 !important;
+    border-radius: 14px !important;
+    padding: 6px !important;
+    box-shadow: 0 20px 44px -8px rgba(15, 23, 42, 0.26) !important;
+}
+div[data-baseweb="popover"] li[role="option"] {
+    border-radius: 10px !important;
+    margin: 2px 0 !important;
+    padding: 9px 12px !important;
+    font-weight: 600 !important;
+    color: #1e293b !important;
+    transition: background 0.12s ease, color 0.12s ease !important;
+}
+div[data-baseweb="popover"] li[role="option"]:hover,
+div[data-baseweb="popover"] li[role="option"][aria-selected="false"]:hover {
+    background: linear-gradient(90deg, #dbeafe 0%, #e0e7ff 100%) !important;
+    color: #1e3a8a !important;
+}
+div[data-baseweb="popover"] li[role="option"][aria-selected="true"] {
+    background: linear-gradient(90deg, #2563eb 0%, #4f46e5 100%) !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.28) !important;
+}
+
+/* Multiselect chosen tags */
+span[data-baseweb="tag"] {
+    background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+    color: #ffffff !important;
+    border-radius: 999px !important;
+    font-weight: 700 !important;
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25) !important;
+}
+
+/* Text inputs & text areas (subtler neutral tier below dropdowns) */
 div[data-baseweb="input"] > div,
 div[data-baseweb="textarea"] {
+    background: #f8fafc !important;
+    border: 1.5px solid #94a3b8 !important;
     border-radius: 12px !important;
     box-shadow:
         0 4px 12px rgba(15, 23, 42, 0.05),
         inset 0 2px 4px rgba(15, 23, 42, 0.04) !important;
-    transition: box-shadow 0.2s ease, transform 0.2s ease !important;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease !important;
 }
-div[data-baseweb="select"] > div:hover,
 div[data-baseweb="input"] > div:focus-within,
 div[data-baseweb="textarea"]:focus-within {
+    background: #ffffff !important;
+    border-color: #2563eb !important;
     box-shadow:
-        0 8px 18px rgba(59, 130, 246, 0.14),
-        inset 0 1px 2px rgba(59, 130, 246, 0.06) !important;
+        0 8px 18px rgba(37, 99, 235, 0.16),
+        0 0 0 3px rgba(59, 130, 246, 0.18) !important;
 }
 div[data-testid="stExpander"] {
     border-radius: 16px !important;
