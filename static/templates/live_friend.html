@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: transparent;
+    color: #f8fafc;
+    overflow: hidden;
+  }
+  .call-shell {
+    background: radial-gradient(circle at 20% 10%, #1e1b4b 0%, #0f172a 55%, #020617 100%);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 22px;
+    padding: 20px 22px;
+    height: 640px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 20px 50px rgba(2, 6, 23, 0.45);
+    position: relative;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .persona-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .persona-badge {
+    width: 44px; height: 44px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.65rem;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .persona-name { font-size: 1.08rem; font-weight: 800; color: #ffffff; }
+  .persona-sub { font-size: 0.78rem; color: #94a3b8; margin-top: 2px; }
+  .top-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pill {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.14);
+    color: #e2e8f0;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .pill.listening { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
+  .pill.speaking  { background: rgba(139, 92, 246, 0.22); color: #c4b5fd; border-color: rgba(139, 92, 246, 0.5); }
+  .pill.connecting { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
+  .pill.muted     { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
+  .pill.ended     { background: rgba(100, 116, 139, 0.25); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.3); }
+
+  .main-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 270px 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 720px) {
+    .call-shell { height: 760px; }
+    .main-grid { grid-template-columns: 1fr; grid-template-rows: 220px 1fr; }
+  }
+
+  .orb-stage {
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .orb-wrap {
+    position: relative;
+    width: 146px;
+    height: 146px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .orb-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid rgba(139, 92, 246, 0.4);
+    transform: scale(1);
+    transition: transform 0.08s linear, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .orb-core {
+    width: 108px;
+    height: 108px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #818cf8, #4f46e5 55%, #312e81 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3.1rem;
+    box-shadow: 0 0 35px rgba(99, 102, 241, 0.45);
+    transition: transform 0.1s ease-out, background 0.35s ease, box-shadow 0.35s ease;
+    z-index: 2;
+  }
+  .orb-core.listening {
+    background: radial-gradient(circle at 30% 30%, #34d399, #059669 60%, #064e3b 100%);
+    box-shadow: 0 0 42px rgba(16, 185, 129, 0.55);
+  }
+  .orb-core.speaking {
+    background: radial-gradient(circle at 30% 30%, #c084fc, #7c3aed 60%, #4c1d95 100%);
+    box-shadow: 0 0 50px rgba(168, 85, 247, 0.65);
+  }
+  .orb-core.muted {
+    background: radial-gradient(circle at 30% 30%, #94a3b8, #475569 60%, #1e293b 100%);
+    box-shadow: 0 0 18px rgba(100, 116, 139, 0.3);
+  }
+  .stage-caption {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #e2e8f0;
+    text-align: center;
+    line-height: 1.4;
+  }
+  .stage-hint {
+    font-size: 0.74rem;
+    color: #94a3b8;
+    text-align: center;
+    line-height: 1.4;
+  }
+  .meter {
+    width: 78%;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.16);
+    overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #10b981, #8b5cf6);
+    transition: width 0.07s linear;
+  }
+
+  .transcript-panel {
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .transcript-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 14px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #cbd5e1;
+  }
+  .mini-btn {
+    background: rgba(255, 255, 255, 0.08);
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .mini-btn:hover { background: rgba(255, 255, 255, 0.16); }
+
+  .transcript-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scroll-behavior: smooth;
+  }
+  .empty-state {
+    margin: auto;
+    text-align: center;
+    color: #64748b;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    max-width: 300px;
+  }
+  .bubble {
+    max-width: 85%;
+    padding: 9px 13px;
+    border-radius: 14px;
+    font-size: 0.88rem;
+    line-height: 1.48;
+    word-wrap: break-word;
+  }
+  .bubble-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.75;
+    margin-bottom: 3px;
+  }
+  .bubble.user {
+    align-self: flex-end;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #ffffff;
+    border-bottom-right-radius: 4px;
+  }
+  .bubble.ai {
+    align-self: flex-start;
+    background: rgba(255, 255, 255, 0.09);
+    color: #f1f5f9;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-bottom-left-radius: 4px;
+  }
+  .bubble.sys {
+    align-self: center;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: #fde68a;
+    font-size: 0.78rem;
+    text-align: center;
+    max-width: 92%;
+  }
+
+  .quick-input {
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px;
+    border-top: 1px solid rgba(148, 163, 184, 0.14);
+    background: rgba(2, 6, 23, 0.35);
+  }
+  .quick-input input {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 10px;
+    padding: 8px 12px;
+    color: #f8fafc;
+    font-size: 0.84rem;
+    outline: none;
+  }
+  .quick-input input:focus { border-color: #818cf8; }
+  .quick-input input:disabled { opacity: 0.45; }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    border: none;
+    border-radius: 999px;
+    padding: 11px 22px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.2s ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .btn-start {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #ffffff;
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+    padding: 12px 28px;
+  }
+  .btn-mute {
+    background: rgba(255, 255, 255, 0.11);
+    color: #f8fafc;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .btn-mute.active {
+    background: rgba(245, 158, 11, 0.25);
+    border-color: #f59e0b;
+    color: #fde68a;
+  }
+  .btn-end {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: #ffffff;
+    box-shadow: 0 8px 22px rgba(239, 68, 68, 0.3);
+  }
+  .btn-send {
+    background: #6366f1;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-send:disabled { opacity: 0.4; cursor: not-allowed; }
+  .error-banner {
+    display: none;
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #fecaca;
+    font-size: 0.82rem;
+    padding: 9px 14px;
+    border-radius: 12px;
+    text-align: center;
+    line-height: 1.4;
+  }
+</style>
+</head>
+<body>
+<div class="call-shell">
+  <div class="topbar">
+    <div class="persona-meta">
+      <div class="persona-badge" id="avatarBadge">👨‍💻</div>
+      <div>
+        <div class="persona-name" id="personaName">Lukas</div>
+        <div class="persona-sub" id="personaSub">Berlin • B1 • Free Talk</div>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="pill" id="callTimer">00:00</span>
+      <span class="pill" id="statusPill">Ready to Call</span>
+    </div>
+  </div>
+
+  <div class="error-banner" id="errorBanner"></div>
+
+  <div class="main-grid">
+    <div class="orb-stage">
+      <div class="orb-wrap">
+        <div class="orb-ring" id="orbRing"></div>
+        <div class="orb-core" id="orbCore">👨‍💻</div>
+      </div>
+      <div class="meter"><div class="meter-fill" id="meterFill"></div></div>
+      <div class="stage-caption" id="stageCaption">Put on your headphones and tap Start Call</div>
+      <div class="stage-hint" id="stageHint">Your friend listens automatically and replies in real time. You can also interrupt anytime!</div>
+    </div>
+
+    <div class="transcript-panel">
+      <div class="transcript-head">
+        <span>💬 Live Conversation Transcript</span>
+        <button class="mini-btn" id="btnCopy" type="button">Copy</button>
+      </div>
+      <div class="transcript-body" id="transcript">
+        <div class="empty-state" id="emptyState">
+          🎧 Ready to chat in German!<br>
+          Tap <strong>Start Talking</strong> below, allow microphone access, and start speaking naturally.
+        </div>
+      </div>
+      <div class="quick-input">
+        <input id="textNote" type="text" placeholder="Type a quick word or question (e.g. 'Was bedeutet das?')..." disabled />
+        <button class="btn-send" id="btnSendText" type="button" disabled>Send</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-start" id="btnStart" type="button">🎧 Start Talking</button>
+    <button class="btn btn-mute" id="btnMute" type="button" disabled>🎙️ Mute</button>
+    <button class="btn btn-end" id="btnEnd" type="button" disabled>📵 End Call</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  const CFG = {{SESSION_CONFIG_JSON}};
+
+  const avatarBadge = document.getElementById('avatarBadge');
+  const personaName = document.getElementById('personaName');
+  const personaSub = document.getElementById('personaSub');
+  const callTimer = document.getElementById('callTimer');
+  const statusPill = document.getElementById('statusPill');
+  const errorBanner = document.getElementById('errorBanner');
+  const orbCore = document.getElementById('orbCore');
+  const orbRing = document.getElementById('orbRing');
+  const meterFill = document.getElementById('meterFill');
+  const stageCaption = document.getElementById('stageCaption');
+  const stageHint = document.getElementById('stageHint');
+  const transcriptEl = document.getElementById('transcript');
+  const emptyState = document.getElementById('emptyState');
+  const textNote = document.getElementById('textNote');
+  const btnSendText = document.getElementById('btnSendText');
+  const btnStart = document.getElementById('btnStart');
+  const btnMute = document.getElementById('btnMute');
+  const btnEnd = document.getElementById('btnEnd');
+  const btnCopy = document.getElementById('btnCopy');
+
+  // Populate friend header
+  const p = CFG.persona || {};
+  const friendName = p.name || 'Lukas';
+  const friendAvatar = p.avatar || '👨‍💻';
+  avatarBadge.textContent = friendAvatar;
+  orbCore.textContent = friendAvatar;
+  personaName.textContent = friendName;
+  personaSub.textContent = `${p.city || 'Berlin'} • ${CFG.level || 'B1'} • ${(CFG.scenario_label || 'Free Talk').replace(/^[^\wÀ-ÿ]+\s*/, '')}`;
+
+  // Session state
+  let ws = null;
+  let micStream = null;
+  let micCtx = null;
+  let micSource = null;
+  let micWorklet = null;
+  let micProcessor = null;
+  let playCtx = null;
+  let nextPlayTime = 0;
+  let activeSources = new Set();
+  let isMuted = false;
+  let callActive = false;
+  let setupComplete = false;
+  let userEnded = false;
+  let resumeHandle = null;
+  let timerInterval = null;
+  let elapsedSec = 0;
+  let currentRole = null;
+  let currentBubbleTextEl = null;
+  let transcriptHistory = [];
+  let tokenConsumed = false;
+  let greetingSent = false;
+
+  const TARGET_INPUT_RATE = 16000;
+  const OUTPUT_SAMPLE_RATE = 24000;
+
+  function showError(msg) {
+    errorBanner.textContent = msg;
+    errorBanner.style.display = 'block';
+  }
+
+  function clearError() {
+    errorBanner.style.display = 'none';
+    errorBanner.textContent = '';
+  }
+
+  function setStatus(state, label, caption) {
+    statusPill.textContent = label;
+    statusPill.className = 'pill ' + state;
+    orbCore.className = 'orb-core ' + state;
+    if (caption) stageCaption.textContent = caption;
+  }
+
+  function updateLevel(rms) {
+    const clamped = Math.min(1, Math.max(0, rms * 4.5));
+    const pct = Math.round(clamped * 100);
+    meterFill.style.width = pct + '%';
+    const scale = 1 + clamped * 0.24;
+    orbRing.style.transform = `scale(${scale.toFixed(3)})`;
+    orbCore.style.transform = `scale(${(1 + clamped * 0.08).toFixed(3)})`;
+  }
+
+  function startTimer() {
+    stopTimer();
+    elapsedSec = 0;
+    callTimer.textContent = '00:00';
+    timerInterval = setInterval(() => {
+      elapsedSec += 1;
+      const m = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
+      const s = String(elapsedSec % 60).padStart(2, '0');
+      callTimer.textContent = `${m}:${s}`;
+    }, 1000);
+  }
+
+  function stopTimer() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+  }
+
+  function addSystemNote(text) {
+    if (emptyState) emptyState.style.display = 'none';
+    const div = document.createElement('div');
+    div.className = 'bubble sys';
+    div.textContent = text;
+    transcriptEl.appendChild(div);
+    transcriptEl.scrollTop = transcriptEl.scrollHeight;
+  }
+
+  function appendTranscript(role, text) {
+    if (!text) return;
+    if (emptyState) emptyState.style.display = 'none';
+
+    if (currentRole !== role || !currentBubbleTextEl) {
+      const bubble = document.createElement('div');
+      bubble.className = `bubble ${role === 'user' ? 'user' : 'ai'}`;
+
+      const lbl = document.createElement('div');
+      lbl.className = 'bubble-label';
+      lbl.textContent = role === 'user' ? (CFG.learner_name || 'You') : friendName;
+
+      const body = document.createElement('div');
+      body.textContent = text;
+
+      bubble.appendChild(lbl);
+      bubble.appendChild(body);
+      transcriptEl.appendChild(bubble);
+
+      currentRole = role;
+      currentBubbleTextEl = body;
+      transcriptHistory.push({ speaker: lbl.textContent, text: text });
+    } else {
+      currentBubbleTextEl.textContent += text;
+      if (transcriptHistory.length > 0) {
+        transcriptHistory[transcriptHistory.length - 1].text += text;
+      }
+    }
+    transcriptEl.scrollTop = transcriptEl.scrollHeight;
+  }
+
+  function finalizeTurn() {
+    currentRole = null;
+    currentBubbleTextEl = null;
+  }
+
+  function arrayBufferToBase64(buffer) {
+    const bytes = new Uint8Array(buffer);
+    let binary = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  function base64ToInt16(b64) {
+    const binary = atob(b64);
+    const len = binary.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    const sampleCount = Math.floor(bytes.byteLength / 2);
+    const out = new Float32Array(sampleCount);
+    const view = new DataView(bytes.buffer, bytes.byteOffset, sampleCount * 2);
+    for (let i = 0; i < sampleCount; i++) {
+      out[i] = view.getInt16(i * 2, true) / 32768.0;
+    }
+    return out;
+  }
+
+  function downsampleTo16k(floatSamples, inRate) {
+    if (inRate === TARGET_INPUT_RATE) {
+      const pcm = new Int16Array(floatSamples.length);
+      for (let i = 0; i < floatSamples.length; i++) {
+        const s = Math.max(-1, Math.min(1, floatSamples[i]));
+        pcm[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+      }
+      return pcm;
+    }
+    const ratio = inRate / TARGET_INPUT_RATE;
+    const outLen = Math.floor(floatSamples.length / ratio);
+    const pcm = new Int16Array(outLen);
+    let offsetResult = 0;
+    let offsetBuffer = 0;
+    while (offsetResult < outLen) {
+      const nextOffsetBuffer = Math.round((offsetResult + 1) * ratio);
+      let accum = 0;
+      let count = 0;
+      for (let i = offsetBuffer; i < nextOffsetBuffer && i < floatSamples.length; i++) {
+        accum += floatSamples[i];
+        count++;
+      }
+      const sample = count > 0 ? Math.max(-1, Math.min(1, accum / count)) : 0;
+      pcm[offsetResult] = sample < 0 ? sample * 0x8000 : sample * 0x7FFF;
+      offsetResult++;
+      offsetBuffer = nextOffsetBuffer;
+    }
+    return pcm;
+  }
+
+  function stopPlaybackQueue() {
+    activeSources.forEach(src => {
+      try { src.stop(); } catch (_) {}
+      try { src.disconnect(); } catch (_) {}
+    });
+    activeSources.clear();
+    nextPlayTime = playCtx ? playCtx.currentTime : 0;
+  }
+
+  function playPcm24k(b64) {
+    if (!playCtx) return;
+    if (playCtx.state === 'suspended') {
+      playCtx.resume().catch(() => {});
+    }
+    const floatData = base64ToInt16(b64);
+    if (!floatData.length) return;
+
+    let sumSq = 0;
+    for (let i = 0; i < floatData.length; i++) sumSq += floatData[i] * floatData[i];
+    updateLevel(Math.sqrt(sumSq / floatData.length));
+
+    const audioBuffer = playCtx.createBuffer(1, floatData.length, OUTPUT_SAMPLE_RATE);
+    audioBuffer.copyToChannel(floatData, 0);
+
+    const src = playCtx.createBufferSource();
+    src.buffer = audioBuffer;
+    src.connect(playCtx.destination);
+
+    const startAt = Math.max(playCtx.currentTime + 0.02, nextPlayTime);
+    src.start(startAt);
+    nextPlayTime = startAt + audioBuffer.duration;
+    activeSources.add(src);
+
+    setStatus('speaking', `${friendName} is speaking`, `${friendName} is talking — interrupt anytime!`);
+
+    src.onended = () => {
+      activeSources.delete(src);
+      if (activeSources.size === 0 && callActive) {
+        updateLevel(0);
+        if (isMuted) {
+          setStatus('muted', 'Muted', 'Microphone muted — tap Unmute to speak');
+        } else {
+          setStatus('listening', 'Listening…', `Listening to you, ${CFG.learner_name || 'friend'}…`);
+        }
+      }
+    };
+  }
+
+  let pcmAccumulator = [];
+  let pcmAccumLen = 0;
+  const CHUNK_SAMPLES = 1600; // 100ms @ 16kHz
+
+  function handleMicFloatSamples(floatData, sampleRate) {
+    if (!callActive || !setupComplete || isMuted || !ws || ws.readyState !== WebSocket.OPEN) {
+      return;
+    }
+
+    let sumSq = 0;
+    for (let i = 0; i < floatData.length; i++) sumSq += floatData[i] * floatData[i];
+    const rms = Math.sqrt(sumSq / floatData.length);
+    if (activeSources.size === 0) updateLevel(rms);
+
+    const pcm16 = downsampleTo16k(floatData, sampleRate);
+    if (!pcm16.length) return;
+
+    pcmAccumulator.push(pcm16);
+    pcmAccumLen += pcm16.length;
+
+    if (pcmAccumLen >= CHUNK_SAMPLES) {
+      const merged = new Int16Array(pcmAccumLen);
+      let off = 0;
+      for (const part of pcmAccumulator) {
+        merged.set(part, off);
+        off += part.length;
+      }
+      pcmAccumulator = [];
+      pcmAccumLen = 0;
+
+      const b64 = arrayBufferToBase64(merged.buffer);
+      try {
+        ws.send(JSON.stringify({
+          realtimeInput: {
+            audio: {
+              data: b64,
+              mimeType: 'audio/pcm;rate=16000'
+            }
+          }
+        }));
+      } catch (_) {}
+    }
+  }
+
+  async function startMicrophone() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error('Microphone access is not available in this browser view. Please use Chrome, Edge, or Safari over HTTPS.');
+    }
+    micStream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+        channelCount: 1
+      }
+    });
+
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    micCtx = new AudioCtx();
+    if (micCtx.state === 'suspended') await micCtx.resume();
+    micSource = micCtx.createMediaStreamSource(micStream);
+
+    // Prefer AudioWorklet for low-latency off-thread capture
+    if (micCtx.audioWorklet) {
+      const workletCode = `
+        class PcmCaptureProcessor extends AudioWorkletProcessor {
+          process(inputs) {
+            const input = inputs[0];
+            if (input && input[0] && input[0].length > 0) {
+              this.port.postMessage(input[0].slice(0));
+            }
+            return true;
+          }
+        }
+        registerProcessor('pcm-capture-processor', PcmCaptureProcessor);
+      `;
+      const blob = new Blob([workletCode], { type: 'application/javascript' });
+      const workletUrl = URL.createObjectURL(blob);
+      try {
+        await micCtx.audioWorklet.addModule(workletUrl);
+        micWorklet = new AudioWorkletNode(micCtx, 'pcm-capture-processor');
+        micWorklet.port.onmessage = (ev) => {
+          handleMicFloatSamples(ev.data, micCtx.sampleRate);
+        };
+        micSource.connect(micWorklet);
+        URL.revokeObjectURL(workletUrl);
+        return;
+      } catch (_) {
+        URL.revokeObjectURL(workletUrl);
+      }
+    }
+
+    // Fallback: ScriptProcessorNode
+    micProcessor = micCtx.createScriptProcessor(4096, 1, 1);
+    micProcessor.onaudioprocess = (ev) => {
+      const input = ev.inputBuffer.getChannelData(0);
+      handleMicFloatSamples(input, micCtx.sampleRate);
+    };
+    const silentGain = micCtx.createGain();
+    silentGain.gain.value = 0;
+    micSource.connect(micProcessor);
+    micProcessor.connect(silentGain);
+    silentGain.connect(micCtx.destination);
+  }
+
+  function stopMicrophone() {
+    pcmAccumulator = [];
+    pcmAccumLen = 0;
+    if (micWorklet) {
+      try { micWorklet.disconnect(); } catch (_) {}
+      micWorklet = null;
+    }
+    if (micProcessor) {
+      try { micProcessor.disconnect(); } catch (_) {}
+      micProcessor = null;
+    }
+    if (micSource) {
+      try { micSource.disconnect(); } catch (_) {}
+      micSource = null;
+    }
+    if (micStream) {
+      micStream.getTracks().forEach(t => t.stop());
+      micStream = null;
+    }
+    if (micCtx) {
+      try { micCtx.close(); } catch (_) {}
+      micCtx = null;
+    }
+  }
+
+  function cleanupAudioAndSocket() {
+    callActive = false;
+    setupComplete = false;
+    stopTimer();
+    stopPlaybackQueue();
+    stopMicrophone();
+    updateLevel(0);
+    if (playCtx) {
+      try { playCtx.close(); } catch (_) {}
+      playCtx = null;
+    }
+    if (ws) {
+      try {
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } }));
+        }
+        ws.close(1000, 'User ended call');
+      } catch (_) {}
+      ws = null;
+    }
+    btnMute.disabled = true;
+    btnEnd.disabled = true;
+    textNote.disabled = true;
+    btnSendText.disabled = true;
+  }
+
+  function openLiveSocket(isReconnect) {
+    const endpoint = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=${encodeURIComponent(CFG.token)}`;
+    ws = new WebSocket(endpoint);
+
+    ws.onopen = () => {
+      const setupPayload = {
+        setup: {
+          model: `models/${CFG.model || 'gemini-4-live'}`
+        }
+      };
+      if (isReconnect && resumeHandle) {
+        setupPayload.setup.sessionResumption = { handle: resumeHandle };
+      }
+      ws.send(JSON.stringify(setupPayload));
+    };
+
+    ws.onmessage = async (event) => {
+      let rawText = event.data;
+      if (rawText instanceof Blob) {
+        rawText = await rawText.text();
+      }
+      let msg = null;
+      try {
+        msg = JSON.parse(rawText);
+      } catch (_) {
+        return;
+      }
+
+      if (msg.setupComplete) {
+        setupComplete = true;
+        callActive = true;
+        if (!isReconnect) {
+          startTimer();
+        }
+        btnMute.disabled = false;
+        btnEnd.disabled = false;
+        textNote.disabled = false;
+        btnSendText.disabled = false;
+        btnStart.disabled = true;
+        setStatus('listening', 'Listening…', `Connected! Waiting for ${friendName} to say hallo…`);
+        stageHint.textContent = 'Just speak naturally in German — no buttons needed while talking.';
+
+        // Greet first on fresh call
+        if (!isReconnect && !greetingSent && CFG.greeting_prompt) {
+          greetingSent = true;
+          try {
+            ws.send(JSON.stringify({
+              realtimeInput: { text: CFG.greeting_prompt }
+            }));
+          } catch (_) {}
+        }
+        return;
+      }
+
+      if (msg.sessionResumptionUpdate && msg.sessionResumptionUpdate.newHandle) {
+        resumeHandle = msg.sessionResumptionUpdate.newHandle;
+      }
+
+      if (msg.goAway) {
+        if (resumeHandle && !userEnded) {
+          addSystemNote('Refreshing connection seamlessly…');
+          try { ws.close(1000, 'Reconnecting'); } catch (_) {}
+          setTimeout(() => {
+            if (!userEnded) openLiveSocket(true);
+          }, 300);
+        }
+        return;
+      }
+
+      const sc = msg.serverContent;
+      if (!sc) return;
+
+      if (sc.interrupted === true) {
+        stopPlaybackQueue();
+        finalizeTurn();
+        setStatus('listening', 'Listening…', `Listening to you, ${CFG.learner_name || 'friend'}…`);
+      }
+
+      if (sc.inputTranscription && sc.inputTranscription.text) {
+        appendTranscript('user', sc.inputTranscription.text);
+      }
+
+      if (sc.outputTranscription && sc.outputTranscription.text) {
+        appendTranscript('ai', sc.outputTranscription.text);
+      }
+
+      if (sc.modelTurn && Array.isArray(sc.modelTurn.parts)) {
+        for (const part of sc.modelTurn.parts) {
+          if (part.inlineData && part.inlineData.data) {
+            playPcm24k(part.inlineData.data);
+          }
+        }
+      }
+
+      if (sc.turnComplete === true) {
+        finalizeTurn();
+      }
+    };
+
+    ws.onerror = () => {
+      if (!userEnded) {
+        showError('Could not connect to your voice friend. Please tap "Start New Call" above to try again.');
+      }
+    };
+
+    ws.onclose = (ev) => {
+      if (userEnded) {
+        setStatus('ended', 'Call Ended', 'Great practice! Tap "Start New Call" above anytime.');
+        return;
+      }
+      if (ev.code === 1000 && resumeHandle && callActive) {
+        return; // Seamless reconnect in progress
+      }
+      cleanupAudioAndSocket();
+      if (ev.code === 1008) {
+        setStatus('ended', 'Paused', 'Session paused after silence or expired. Click "Start New Call" above to talk again.');
+        addSystemNote('Session closed — click "Start New Call" above to reconnect.');
+      } else {
+        setStatus('ended', 'Disconnected', 'Connection ended. Click "Start New Call" above to reconnect.');
+        if (ev.reason) {
+          showError(`Connection closed: ${ev.reason}`);
+        }
+      }
+      btnStart.disabled = true;
+      btnStart.textContent = 'Click "Start New Call" Above';
+    };
+  }
+
+  async function startCall() {
+    clearError();
+    if (tokenConsumed) {
+      addSystemNote('Please click "🔄 Start New Call" above to start a fresh conversation.');
+      return;
+    }
+    userEnded = false;
+    tokenConsumed = true;
+    btnStart.disabled = true;
+    setStatus('connecting', 'Connecting…', `Calling ${friendName} in ${p.city || 'Germany'}…`);
+
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      playCtx = new AudioCtx();
+      if (playCtx.state === 'suspended') await playCtx.resume();
+
+      await startMicrophone();
+      openLiveSocket(false);
+    } catch (err) {
+      cleanupAudioAndSocket();
+      tokenConsumed = false;
+      btnStart.disabled = false;
+      setStatus('ended', 'Ready to Call', 'Please allow microphone access and try again.');
+      if (err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')) {
+        showError('Microphone permission was blocked. Please allow microphone access in your browser address bar and tap Start Talking again.');
+      } else if (err && err.name === 'NotFoundError') {
+        showError('No microphone detected. Please connect your headphones with a mic and try again.');
+      } else {
+        showError((err && err.message) ? err.message : 'Unable to start audio call.');
+      }
+    }
+  }
+
+  btnStart.addEventListener('click', startCall);
+
+  btnMute.addEventListener('click', () => {
+    isMuted = !isMuted;
+    btnMute.classList.toggle('active', isMuted);
+    btnMute.textContent = isMuted ? '🔇 Unmute' : '🎙️ Mute';
+    if (isMuted) {
+      updateLevel(0);
+      setStatus('muted', 'Muted', 'Microphone muted — tap Unmute to speak');
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        try { ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } })); } catch (_) {}
+      }
+    } else if (activeSources.size === 0) {
+      setStatus('listening', 'Listening…', `Listening to you, ${CFG.learner_name || 'friend'}…`);
+    }
+  });
+
+  btnEnd.addEventListener('click', () => {
+    userEnded = true;
+    cleanupAudioAndSocket();
+    setStatus('ended', 'Call Ended', 'Call ended. Click "Start New Call" above to chat again!');
+    addSystemNote('Call ended.');
+    btnStart.disabled = true;
+    btnStart.textContent = 'Click "Start New Call" Above';
+  });
+
+  function sendQuickNote() {
+    const val = textNote.value.trim();
+    if (!val || !ws || ws.readyState !== WebSocket.OPEN) return;
+    appendTranscript('user', val);
+    finalizeTurn();
+    ws.send(JSON.stringify({ realtimeInput: { text: val } }));
+    textNote.value = '';
+  }
+
+  btnSendText.addEventListener('click', sendQuickNote);
+  textNote.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') sendQuickNote();
+  });
+
+  btnCopy.addEventListener('click', () => {
+    const fullText = transcriptHistory.map(t => `${t.speaker}: ${t.text}`).join('\n\n');
+    if (!fullText) return;
+    navigator.clipboard.writeText(fullText).then(() => {
+      const orig = btnCopy.textContent;
+      btnCopy.textContent = 'Copied!';
+      setTimeout(() => { btnCopy.textContent = orig; }, 1400);
+    }).catch(() => {});
+  });
+
+  window.addEventListener('beforeunload', () => {
+    userEnded = true;
+    cleanupAudioAndSocket();
+  });
+})();
+</script>
+</body>
+</html>

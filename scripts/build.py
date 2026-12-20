@@ -108,6 +108,7 @@ def task_compile():
         "static/templates/confetti.html",
         "static/templates/grammar_chart.html",
         "static/templates/phrase_loader.html",
+        "static/templates/live_friend.html",
         "data/german_phrases.json",
         "data/lsrw_cache.json",
         "data/questions_bank.json",

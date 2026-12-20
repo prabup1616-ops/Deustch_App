@@ -101,6 +101,28 @@ Vollständiges Goethe-Zertifikat B1 Prüfungstraining: <strong>Lesen</strong> (L
 
     st.markdown("<div style='margin-top: 14px;'></div>", unsafe_allow_html=True)
 
+    # 4b. Live German Friend (Real-Time Voice Conversation)
+    st.markdown("""<div class="module-card unlocked" style="border-top: 4px solid #7c3aed; background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);">
+<div>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+<span style="font-size: 2.5rem;">🎙️🎧💬</span>
+<span style="background: #ede9fe; color: #6d28d9; font-weight: 700; font-size: 0.82rem; padding: 4px 10px; border-radius: 999px;">
+● NEW / LIVE VOICE
+</span>
+</div>
+<h3 style="margin: 0; color: #4c1d95;">Live German Friend (Hands-Free Conversation)</h3>
+<p style="font-size: 0.9rem; color: #3730a3; margin: 8px 0 16px 0;">
+Put on your headphones and talk live in German with <strong>Lukas, Anna, Jonas, or Lea</strong>. They listen to your voice, answer right back out loud, show live transcripts, and gently help you sound natural!
+</p>
+</div>
+</div>""", unsafe_allow_html=True)
+    if st.button("🎙️ Talk to Your German Friend ➔", type="primary", use_container_width=True, key="btn_home_live_friend"):
+        st.session_state.app_view = "live_friend"
+        st.query_params["view"] = "live_friend"
+        st.rerun()
+
+    st.markdown("<div style='margin-top: 14px;'></div>", unsafe_allow_html=True)
+
     # 5. Learning Analytics & Goethe B1 Readiness Dashboard
     st.markdown("""<div class="module-card unlocked" style="border-top: 4px solid #10b981; background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);">
 <div>

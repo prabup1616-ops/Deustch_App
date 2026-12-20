@@ -21,6 +21,7 @@ from src.views import (
     render_lsrw_view,
     render_learning_view,
     render_analytics_view,
+    render_live_friend_view,
 )
 
 # 1. Page Configuration
@@ -179,12 +180,12 @@ def init_session_state():
 init_session_state()
 
 # 4. Top Navigation Bar
-col_nav_title, col_nav_links = st.columns([1, 2])
+col_nav_title, col_nav_links = st.columns([1, 2.5])
 with col_nav_title:
     st.markdown("### 🇩🇪 German B1 Master Hub")
 
 with col_nav_links:
-    c_home, c_learn, c_lsrw, c_ml = st.columns(4)
+    c_home, c_learn, c_lsrw, c_friend, c_ml = st.columns(5)
     with c_home:
         if st.button("🏠 Home", use_container_width=True, disabled=(st.session_state.app_view == "home")):
             st.session_state.app_view = "home"
@@ -205,6 +206,13 @@ with col_nav_links:
             st.session_state.lsrw_module = "hub"
             st.query_params["view"] = "lsrw"
             st.query_params["mod"] = "hub"
+            st.rerun()
+    with c_friend:
+        if st.button("🎙️ Friend", use_container_width=True, disabled=(st.session_state.app_view == "live_friend")):
+            st.session_state.app_view = "live_friend"
+            st.query_params["view"] = "live_friend"
+            if "mod" in st.query_params:
+                del st.query_params["mod"]
             st.rerun()
     with c_ml:
         if st.button("📊 Progress", use_container_width=True, disabled=(st.session_state.app_view == "analytics")):
@@ -240,5 +248,7 @@ elif st.session_state.app_view == "lsrw":
     render_lsrw_view()
 elif st.session_state.app_view == "analytics":
     render_analytics_view()
+elif st.session_state.app_view == "live_friend":
+    render_live_friend_view()
 elif st.session_state.app_view == "chart":
     render_chart_view()
