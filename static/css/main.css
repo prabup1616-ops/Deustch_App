@@ -863,6 +863,14 @@ html, body, .stApp {
         gap: 8px !important;
     }
 
+    /* Opt-in #6: LSRW active topic chip keeps delete ❌ inline on the right! */
+    [class*="st-key-lsrw_chip_"] [data-testid="stHorizontalBlock"] {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) 44px !important;
+        gap: 6px !important;
+        align-items: center !important;
+    }
+
     /* Ensure wide grammar tables scroll horizontally inside their container */
     [data-testid="stTable"], .stDataFrame, table {
         display: block !important;

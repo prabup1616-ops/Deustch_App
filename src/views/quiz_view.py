@@ -111,7 +111,7 @@ def render_quiz_view():
 
             st.markdown("<br>", unsafe_allow_html=True)
 
-            start_btn = st.button("🚀 START QUIZ NOW / క్విజ్ ప్రారంభించండి / ರಸಪ್ರಶ್ನೆ ಪ್ರಾರಂಭಿಸಿ", type="primary", use_container_width=True)
+            start_btn = st.button("🚀 START PRONOUN DUEL ➔", type="primary", use_container_width=True)
             if start_btn:
                 clean_name = active_player_name.strip()
                 if not is_player_ready or not clean_name:

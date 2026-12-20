@@ -19,9 +19,9 @@ def render_analytics_view():
     st.caption("Personalized performance analytics, spaced repetition memory tracking, and exam pass readiness.")
 
     tab_pred, tab_curve, tab_topics = st.tabs([
-        "🎯 Exam Readiness Predictor",
-        "🧠 Memory Retention Schedule",
-        "🔍 Grammar Strengths & Weaknesses"
+        "🎯 Readiness",
+        "🧠 Retention",
+        "🔍 Weak Topics"
     ])
 
     # --------------------------------------------------------------------------

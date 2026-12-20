@@ -271,18 +271,19 @@ def _render_hub():
             cols = st.columns(cols_per_row)
             for i, t in enumerate(row_topics):
                 with cols[i]:
-                    c_badge, c_del = st.columns([4, 1])
-                    with c_badge:
-                        st.markdown(f"""<div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 6px 10px; text-align: center; font-weight: 700; color: #1e40af; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{t}">
+                    with st.container(key=f"lsrw_chip_{re.sub(r'[^a-zA-Z0-9]', '_', t)}_{i}"):
+                        c_badge, c_del = st.columns([4, 1])
+                        with c_badge:
+                            st.markdown(f"""<div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 8px 10px; text-align: center; font-weight: 700; color: #1e40af; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{t}">
 ✅ {t}
 </div>""", unsafe_allow_html=True)
-                    with c_del:
-                        if st.button("❌", key=f"del_topic_{t}", help=f"'{t}' entfernen"):
-                            storage.remove_learned_topic(pid, t)
-                            for k in list(st.session_state.keys()):
-                                if k.startswith("lsrw_"):
-                                    st.session_state.pop(k, None)
-                            st.rerun()
+                        with c_del:
+                            if st.button("❌", key=f"del_topic_{t}", help=f"'{t}' entfernen", use_container_width=True):
+                                storage.remove_learned_topic(pid, t)
+                                for k in list(st.session_state.keys()):
+                                    if k.startswith("lsrw_"):
+                                        st.session_state.pop(k, None)
+                                st.rerun()
     else:
         st.info("🌱 Noch keine Themen aktiv. Wählen Sie unten Ihr erstes Thema aus oder geben Sie ein eigenes Thema ein, um frische LSRW-Übungen zu starten!")
 
