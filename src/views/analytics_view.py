@@ -42,16 +42,17 @@ def render_analytics_view():
         """, unsafe_allow_html=True)
 
         st.markdown("#### 📋 Skill Breakdown (4 Goethe B1 Competencies):")
-        c1, c2, c3, c4 = st.columns(4)
-        breakdown = pred["module_breakdown"]
-        with c1:
-            st.metric("📖 Reading (Lesen)", f"{breakdown['reading_pct']}%", delta="Passing (>=60%)" if breakdown['reading_pct'] >= 60 else "Needs Practice")
-        with c2:
-            st.metric("✍️ Writing (Schreiben)", f"{breakdown['writing_pct']}%", delta="Passing (>=60%)" if breakdown['writing_pct'] >= 60 else "Needs Practice")
-        with c3:
-            st.metric("🎧 Listening (Hören)", f"{breakdown['listening_pct']}%", delta="Passing (>=60%)" if breakdown['listening_pct'] >= 60 else "Needs Practice")
-        with c4:
-            st.metric("🗣️ Speaking (Sprechen)", f"{breakdown['speaking_pct']}%", delta="Passing (>=60%)" if breakdown['speaking_pct'] >= 60 else "Needs Practice")
+        with st.container(key="analytics_kpi_grid"):
+            c1, c2, c3, c4 = st.columns(4)
+            breakdown = pred["module_breakdown"]
+            with c1:
+                st.metric("📖 Reading (Lesen)", f"{breakdown['reading_pct']}%", delta="Passing (>=60%)" if breakdown['reading_pct'] >= 60 else "Needs Practice")
+            with c2:
+                st.metric("✍️ Writing (Schreiben)", f"{breakdown['writing_pct']}%", delta="Passing (>=60%)" if breakdown['writing_pct'] >= 60 else "Needs Practice")
+            with c3:
+                st.metric("🎧 Listening (Hören)", f"{breakdown['listening_pct']}%", delta="Passing (>=60%)" if breakdown['listening_pct'] >= 60 else "Needs Practice")
+            with c4:
+                st.metric("🗣️ Speaking (Sprechen)", f"{breakdown['speaking_pct']}%", delta="Passing (>=60%)" if breakdown['speaking_pct'] >= 60 else "Needs Practice")
 
         st.info(f"📌 **Official Goethe-Zertifikat B1 Requirement:** To pass the overall exam, a candidate must score at least **60% in each individual module**. Your current status: **{pred['modules_at_pass_threshold']}**.")
 

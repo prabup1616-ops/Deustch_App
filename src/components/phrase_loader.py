@@ -101,9 +101,9 @@ def render_phrase_loader(status_text: str = "Prüfungsunterlagen werden vorberei
             border: 2px solid #3b82f6 !important;
             border-radius: 18px !important;
             padding: 22px 26px !important;
-            width: 32vw !important;
+            width: min(92vw, 460px) !important;
             max-width: 490px !important;
-            min-width: 320px !important;
+            min-width: 0 !important;
             box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), 0 0 30px rgba(59, 130, 246, 0.35) !important;
             color: #ffffff !important;
             box-sizing: border-box !important;

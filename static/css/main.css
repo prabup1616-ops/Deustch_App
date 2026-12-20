@@ -757,20 +757,42 @@ html, body, .stApp {
         box-sizing: border-box !important;
     }
 
+    /* ======================================================================
+       UNIVERSAL MOBILE COLUMN STACK: Every st.columns() row stacks cleanly
+       full-width on Android & iOS (zero cramped strips, zero overflow!)
+       ====================================================================== */
+    [data-testid="stHorizontalBlock"] {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 10px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+    [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        flex: 1 1 100% !important;
+        padding: 0 !important;
+    }
+
     /* Brand title centered & compact */
     .nav-brand-3d {
         font-size: 1.08rem !important;
         text-align: center !important;
-        padding: 2px 0 4px 0 !important;
+        padding: 2px 0 2px 0 !important;
         margin: 0 !important;
         width: 100% !important;
     }
 
-    /* Keep TOP navigation bar as a sleek 4-pill CSS Grid row on phones — zero clipping! */
+    /* Opt-in #1: Top navigation bar — sleek FULL-WIDTH 4-pill row! */
+    .st-key-top_header_row > [data-testid="stHorizontalBlock"] {
+        gap: 6px !important;
+    }
     .st-key-top_nav_links [data-testid="stHorizontalBlock"] {
         display: grid !important;
         grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-        gap: 5px !important;
+        gap: 6px !important;
         width: 100% !important;
         max-width: 100% !important;
     }
@@ -783,40 +805,68 @@ html, body, .stApp {
     .st-key-top_nav_links button {
         width: 100% !important;
         min-width: 0 !important;
-        padding: 6px 2px !important;
-        min-height: 36px !important;
-        border-radius: 11px !important;
+        padding: 7px 3px !important;
+        min-height: 38px !important;
+        border-radius: 12px !important;
         border-bottom-width: 3px !important;
         overflow: hidden !important;
     }
     .st-key-top_nav_links button p {
-        font-size: 0.7rem !important;
+        font-size: 0.74rem !important;
         line-height: 1.1 !important;
         margin: 0 !important;
         white-space: nowrap !important;
     }
 
-    /* Stack Pronoun Duel & Gender Duel full-width on phones */
-    .st-key-home_arenas_grid [data-testid="stHorizontalBlock"] {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 10px !important;
-    }
-    .st-key-home_arenas_grid [data-testid="stColumn"] {
-        width: 100% !important;
-        max-width: 100% !important;
-        flex: 1 1 100% !important;
-    }
-
-    /* Show the 4 Reference & Exam Prep cards in a crisp 2x2 grid on phones */
+    /* Opt-in #2: Home 4 Reference & Exam Prep cards — crisp equal-height 2x2 grid */
     .st-key-home_ref_grid [data-testid="stHorizontalBlock"] {
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 10px !important;
+        align-items: stretch !important;
     }
     .st-key-home_ref_grid [data-testid="stColumn"] {
         width: 100% !important;
         min-width: 0 !important;
+        max-width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+    .st-key-home_ref_grid [data-testid="stColumn"] > div {
+        flex: 1 1 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+    }
+    .st-key-home_ref_grid .module-card {
+        min-height: 165px !important;
+    }
+
+    /* Opt-in #3: Live Friend 4 persona cards — crisp 2x2 grid */
+    .st-key-lf_persona_grid [data-testid="stHorizontalBlock"] {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+    }
+
+    /* Opt-in #4: Analytics 4 KPI metrics — crisp 2x2 grid */
+    .st-key-analytics_kpi_grid [data-testid="stHorizontalBlock"] {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+
+    /* Opt-in #5: LSRW quick 4-module switcher — crisp 2x2 grid */
+    .st-key-lsrw_quick_nav [data-testid="stHorizontalBlock"] {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+
+    /* Ensure wide grammar tables scroll horizontally inside their container */
+    [data-testid="stTable"], .stDataFrame, table {
+        display: block !important;
+        overflow-x: auto !important;
         max-width: 100% !important;
     }
 
@@ -927,7 +977,7 @@ html, body, .stApp {
     }
     .home-hero h1 { font-size: 1.18rem !important; }
     .module-card { padding: 12px 12px !important; }
-    [data-testid="stHorizontalBlock"] [data-testid="stHorizontalBlock"] button p {
-        font-size: 0.62rem !important;
+    .st-key-top_nav_links button p {
+        font-size: 0.68rem !important;
     }
 }

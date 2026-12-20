@@ -513,19 +513,20 @@ Aktuelles Modul: <strong>{curr_label}</strong> | Nächster Schritt: <strong>{nex
             st.rerun()
 
     # Direktnavigation zwischen den 4 LSRW-Modulen
-    c1, c2, c3, c4 = st.columns(4)
-    modules_nav = [
-        ("reading", "📖 1. Lesen", c1),
-        ("writing", "✍️ 2. Schreiben", c2),
-        ("listening", "🎧 3. Hören", c3),
-        ("speaking", "🗣️ 4. Sprechen", c4),
-    ]
-    for mod_id, mod_label, col in modules_nav:
-        with col:
-            is_active = (current_module == mod_id)
-            btn_txt = f"▶ {mod_label}" if is_active else mod_label
-            if st.button(btn_txt, key=f"nav_quick_{mod_id}_{position}", use_container_width=True, disabled=is_active):
-                _switch_to_module(mod_id, loop_topic)
+    with st.container(key="lsrw_quick_nav"):
+        c1, c2, c3, c4 = st.columns(4)
+        modules_nav = [
+            ("reading", "📖 1. Lesen", c1),
+            ("writing", "✍️ 2. Schreiben", c2),
+            ("listening", "🎧 3. Hören", c3),
+            ("speaking", "🗣️ 4. Sprechen", c4),
+        ]
+        for mod_id, mod_label, col in modules_nav:
+            with col:
+                is_active = (current_module == mod_id)
+                btn_txt = f"▶ {mod_label}" if is_active else mod_label
+                if st.button(btn_txt, key=f"nav_quick_{mod_id}_{position}", use_container_width=True, disabled=is_active):
+                    _switch_to_module(mod_id, loop_topic)
 
 
 # ==============================================================================

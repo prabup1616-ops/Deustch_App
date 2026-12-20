@@ -162,27 +162,28 @@ def render_live_friend_view():
     # ------------------------------------------------------------------
     st.markdown("### 1. Choose Your German Friend")
     persona_ids = list(FRIEND_PERSONAS.keys())
-    cols = st.columns(len(persona_ids), gap="medium")
-    for idx, pid_key in enumerate(persona_ids):
-        p = FRIEND_PERSONAS[pid_key]
-        is_sel = selected_persona == pid_key
-        border = f"3px solid {p['accent']}" if is_sel else "1px solid #cbd5e1"
-        bg = "#f8fafc" if is_sel else "#ffffff"
-        with cols[idx]:
-            st.markdown(f"""
-            <div style="background: {bg}; border: {border}; border-radius: 14px; padding: 14px 12px;
-                        text-align: center; min-height: 152px; margin-bottom: 8px;">
-                <div style="font-size: 2.3rem; margin-bottom: 4px;">{p['avatar']}</div>
-                <div style="font-size: 1.05rem; font-weight: 800; color: #0f172a;">{p['name']}</div>
-                <div style="font-size: 0.78rem; font-weight: 700; color: {p['accent']}; margin-bottom: 6px;">{p['city']}</div>
-                <div style="font-size: 0.78rem; color: #475569; line-height: 1.35;">{p['tagline']}</div>
-            </div>
-            """, unsafe_allow_html=True)
-            btn_label = f"✅ {p['name']}" if is_sel else f"Select {p['name']}"
-            if st.button(btn_label, key=f"btn_pick_friend_{pid_key}", use_container_width=True,
-                         type=("primary" if is_sel else "secondary")):
-                st.session_state["live_friend_persona"] = pid_key
-                st.rerun()
+    with st.container(key="lf_persona_grid"):
+        cols = st.columns(len(persona_ids), gap="medium")
+        for idx, pid_key in enumerate(persona_ids):
+            p = FRIEND_PERSONAS[pid_key]
+            is_sel = selected_persona == pid_key
+            border = f"3px solid {p['accent']}" if is_sel else "1px solid #cbd5e1"
+            bg = "#f8fafc" if is_sel else "#ffffff"
+            with cols[idx]:
+                st.markdown(f"""
+                <div style="background: {bg}; border: {border}; border-radius: 14px; padding: 14px 12px;
+                            text-align: center; min-height: 152px; margin-bottom: 8px;">
+                    <div style="font-size: 2.3rem; margin-bottom: 4px;">{p['avatar']}</div>
+                    <div style="font-size: 1.05rem; font-weight: 800; color: #0f172a;">{p['name']}</div>
+                    <div style="font-size: 0.78rem; font-weight: 700; color: {p['accent']}; margin-bottom: 6px;">{p['city']}</div>
+                    <div style="font-size: 0.78rem; color: #475569; line-height: 1.35;">{p['tagline']}</div>
+                </div>
+                """, unsafe_allow_html=True)
+                btn_label = f"✅ {p['name']}" if is_sel else f"Select {p['name']}"
+                if st.button(btn_label, key=f"btn_pick_friend_{pid_key}", use_container_width=True,
+                             type=("primary" if is_sel else "secondary")):
+                    st.session_state["live_friend_persona"] = pid_key
+                    st.rerun()
 
     st.markdown("<div style='margin-top: 10px;'></div>", unsafe_allow_html=True)
     st.markdown("### 2. Set Level & Conversation Topic")
