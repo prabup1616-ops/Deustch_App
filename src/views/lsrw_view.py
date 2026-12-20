@@ -290,33 +290,43 @@ def _render_hub():
     else:
         st.info("🌱 Noch keine Themen aktiv. Wählen Sie unten Ihr erstes Thema aus oder geben Sie ein eigenes Thema ein, um frische LSRW-Übungen zu starten!")
 
-    col_add1, col_add2 = st.columns([2, 1])
+    def _activate_topic(topic_str: str) -> None:
+        clean_t = topic_str.strip()
+        if not clean_t:
+            return
+        storage.add_learned_topic(pid, clean_t)
+        for cache_key in (
+            "lsrw_reading_data",
+            "lsrw_writing_data",
+            "lsrw_listening_data",
+            "lsrw_real_data",
+            "lsrw_speaking_cards",
+        ):
+            st.session_state.pop(cache_key, None)
+        st.rerun()
+
+    col_add1, col_add2 = st.columns([3, 2], gap="medium")
     with col_add1:
-        new_topic = st.selectbox(
-            "Neues Thema hinzufügen:",
-            options=[""] + [t for t in PRESET_TOPICS if t not in topic_names] + ["✏️ Eigenes Thema eingeben..."],
-            key="lsrw_add_topic_select"
-        )
+        with st.form("lsrw_custom_topic_form", clear_on_submit=True):
+            custom = st.text_input(
+                "✏️ Neues Thema eingeben (frei wählbar):",
+                placeholder="z.B. Time Prepositions, Temporale Präpositionen, Konjunktiv II...",
+                key="lsrw_custom_topic",
+            )
+            if st.form_submit_button("➕ Eigenes Thema hinzufügen", type="primary", use_container_width=True):
+                if custom.strip():
+                    _activate_topic(custom)
+                else:
+                    st.warning("Bitte geben Sie ein Grammatikthema ein.")
     with col_add2:
-        if new_topic == "✏️ Eigenes Thema eingeben...":
-            custom = st.text_input("Themenname:", key="lsrw_custom_topic")
-            if st.button("Hinzufügen", key="btn_add_custom") and custom.strip():
-                storage.add_learned_topic(pid, custom.strip())
-                st.session_state.pop("lsrw_reading_data", None)
-                st.session_state.pop("lsrw_writing_data", None)
-                st.session_state.pop("lsrw_listening_data", None)
-                st.session_state.pop("lsrw_real_data", None)
-                st.session_state.pop("lsrw_speaking_cards", None)
-                st.rerun()
-        elif new_topic:
-            if st.button(f"➕ '{new_topic}' aktivieren", key="btn_add_preset"):
-                storage.add_learned_topic(pid, new_topic)
-                st.session_state.pop("lsrw_reading_data", None)
-                st.session_state.pop("lsrw_writing_data", None)
-                st.session_state.pop("lsrw_listening_data", None)
-                st.session_state.pop("lsrw_real_data", None)
-                st.session_state.pop("lsrw_speaking_cards", None)
-                st.rerun()
+        preset_options = [""] + [t for t in PRESET_TOPICS if t not in topic_names]
+        new_topic = st.selectbox(
+            "📚 Oder B1-Vorschlag wählen:",
+            options=preset_options,
+            key="lsrw_add_topic_select",
+        )
+        if st.button("➕ Vorschlag aktivieren", key="btn_add_preset", use_container_width=True, disabled=(not new_topic)):
+            _activate_topic(new_topic)
 
     if not topic_names:
         st.warning("⚠️ Bitte aktivieren Sie mindestens ein Grammatikthema oben, um zu beginnen.")
