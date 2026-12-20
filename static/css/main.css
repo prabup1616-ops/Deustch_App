@@ -230,12 +230,17 @@ html, body, [class*="css"] {
 @keyframes stageEnter3D_0 {
     0% {
         opacity: 0;
-        transform: perspective(1200px) translateY(20px) rotateX(2.4deg) scale(0.985);
-        filter: blur(2px);
+        transform: perspective(1000px) translateX(28px) translateY(16px) rotateY(-4deg) rotateX(3deg) scale(0.96);
+        filter: blur(3px);
+    }
+    55% {
+        opacity: 1;
+        transform: perspective(1000px) translateX(-4px) translateY(-2px) rotateY(0.8deg) rotateX(-0.6deg) scale(1.006);
+        filter: blur(0);
     }
     100% {
         opacity: 1;
-        transform: perspective(1200px) translateY(0) rotateX(0deg) scale(1);
+        transform: perspective(1000px) translateX(0) translateY(0) rotateY(0deg) rotateX(0deg) scale(1);
         filter: blur(0);
     }
 }
@@ -243,79 +248,132 @@ html, body, [class*="css"] {
 @keyframes stageEnter3D_1 {
     0% {
         opacity: 0;
-        transform: perspective(1200px) translateY(20px) rotateX(-2.2deg) scale(0.985);
-        filter: blur(2px);
+        transform: perspective(1000px) translateX(-28px) translateY(16px) rotateY(4deg) rotateX(3deg) scale(0.96);
+        filter: blur(3px);
+    }
+    55% {
+        opacity: 1;
+        transform: perspective(1000px) translateX(4px) translateY(-2px) rotateY(-0.8deg) rotateX(-0.6deg) scale(1.006);
+        filter: blur(0);
     }
     100% {
         opacity: 1;
-        transform: perspective(1200px) translateY(0) rotateX(0deg) scale(1);
+        transform: perspective(1000px) translateX(0) translateY(0) rotateY(0deg) rotateX(0deg) scale(1);
         filter: blur(0);
     }
 }
 
+@keyframes cardPop3D_0 {
+    0% { opacity: 0; transform: perspective(900px) translateY(26px) rotateX(10deg) scale(0.94); }
+    65% { opacity: 1; transform: perspective(900px) translateY(-4px) rotateX(-1.5deg) scale(1.015); }
+    100% { opacity: 1; transform: perspective(900px) translateY(0) rotateX(0deg) scale(1); }
+}
+@keyframes cardPop3D_1 {
+    0% { opacity: 0; transform: perspective(900px) translateY(26px) rotateX(-10deg) scale(0.94); }
+    65% { opacity: 1; transform: perspective(900px) translateY(-4px) rotateX(1.5deg) scale(1.015); }
+    100% { opacity: 1; transform: perspective(900px) translateY(0) rotateX(0deg) scale(1); }
+}
+
 @keyframes ribbonSweep_0 {
     0%   { transform: scaleX(0); opacity: 1; transform-origin: left; }
-    65%  { transform: scaleX(1); opacity: 1; transform-origin: left; }
+    60%  { transform: scaleX(1); opacity: 1; transform-origin: left; }
     100% { transform: scaleX(1); opacity: 0; transform-origin: right; }
 }
 @keyframes ribbonSweep_1 {
     0%   { transform: scaleX(0); opacity: 1; transform-origin: left; }
-    65%  { transform: scaleX(1); opacity: 1; transform-origin: left; }
+    60%  { transform: scaleX(1); opacity: 1; transform-origin: left; }
     100% { transform: scaleX(1); opacity: 0; transform-origin: right; }
 }
+
+@keyframes curtainFlash_0 {
+    0%   { opacity: 0; transform: scale(1.02); }
+    20%  { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0.98); visibility: hidden; }
+}
+@keyframes curtainFlash_1 {
+    0%   { opacity: 0; transform: scale(1.02); }
+    20%  { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0.98); visibility: hidden; }
+}
+
+.route-transition-curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 999995;
+    background: radial-gradient(circle at 50% 42%, rgba(99, 102, 241, 0.22) 0%, rgba(15, 23, 42, 0.14) 70%, transparent 100%);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    pointer-events: none;
+}
+.rtc-0 { animation: curtainFlash_0 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.rtc-1 { animation: curtainFlash_1 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
 .route-transition-ribbon {
     position: fixed;
     top: 0;
     left: 0;
     width: 100vw;
-    height: 4px;
+    height: 5px;
     z-index: 999999;
     background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899, #10b981);
-    box-shadow: 0 2px 12px rgba(99, 102, 241, 0.55);
+    box-shadow: 0 3px 16px rgba(99, 102, 241, 0.65);
     pointer-events: none;
 }
-.rtr-0 { animation: ribbonSweep_0 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-.rtr-1 { animation: ribbonSweep_1 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.rtr-0 { animation: ribbonSweep_0 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.rtr-1 { animation: ribbonSweep_1 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
 @keyframes toastGlide_0 {
-    0%   { opacity: 0; transform: translate(-50%, -26px) perspective(600px) rotateX(20deg) scale(0.92); }
-    18%  { opacity: 1; transform: translate(-50%, 0) perspective(600px) rotateX(0deg) scale(1); }
-    72%  { opacity: 1; transform: translate(-50%, 0) perspective(600px) rotateX(0deg) scale(1); }
-    100% { opacity: 0; transform: translate(-50%, -18px) perspective(600px) rotateX(-14deg) scale(0.94); }
+    0%   { opacity: 0; transform: translate(-50%, 30%) perspective(700px) rotateX(28deg) scale(0.8); }
+    22%  { opacity: 1; transform: translate(-50%, 0%) perspective(700px) rotateX(0deg) scale(1.04); }
+    35%  { opacity: 1; transform: translate(-50%, 0%) perspective(700px) rotateX(0deg) scale(1); }
+    72%  { opacity: 1; transform: translate(-50%, 0%) perspective(700px) rotateX(0deg) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -32px) perspective(700px) rotateX(-20deg) scale(0.88); visibility: hidden; }
 }
 @keyframes toastGlide_1 {
-    0%   { opacity: 0; transform: translate(-50%, -26px) perspective(600px) rotateX(20deg) scale(0.92); }
-    18%  { opacity: 1; transform: translate(-50%, 0) perspective(600px) rotateX(0deg) scale(1); }
-    72%  { opacity: 1; transform: translate(-50%, 0) perspective(600px) rotateX(0deg) scale(1); }
-    100% { opacity: 0; transform: translate(-50%, -18px) perspective(600px) rotateX(-14deg) scale(0.94); }
+    0%   { opacity: 0; transform: translate(-50%, 30%) perspective(700px) rotateX(28deg) scale(0.8); }
+    22%  { opacity: 1; transform: translate(-50%, 0%) perspective(700px) rotateX(0deg) scale(1.04); }
+    35%  { opacity: 1; transform: translate(-50%, 0%) perspective(700px) rotateX(0deg) scale(1); }
+    72%  { opacity: 1; transform: translate(-50%, 0%) perspective(700px) rotateX(0deg) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -32px) perspective(700px) rotateX(-20deg) scale(0.88); visibility: hidden; }
 }
 
 .route-transition-toast {
     position: fixed;
-    top: 18px;
+    top: 42vh;
     left: 50%;
     z-index: 999998;
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    padding: 10px 22px;
+    gap: 12px;
+    padding: 14px 28px;
     border-radius: 999px;
-    background: linear-gradient(135deg, #0f172a 0%, #312e81 100%);
+    background: linear-gradient(135deg, #0f172a 0%, #3730a3 60%, #4f46e5 100%);
     color: #ffffff;
-    font-size: 0.92rem;
-    font-weight: 700;
+    font-size: 1.08rem;
+    font-weight: 800;
     letter-spacing: 0.01em;
-    border: 1px solid rgba(165, 180, 252, 0.45);
+    border: 1.5px solid rgba(199, 210, 254, 0.55);
     box-shadow:
-        0 14px 32px rgba(15, 23, 42, 0.35),
-        0 4px 0 rgba(30, 27, 75, 0.85),
-        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        0 24px 55px rgba(15, 23, 42, 0.45),
+        0 6px 0 rgba(30, 27, 75, 0.9),
+        inset 0 2px 0 rgba(255, 255, 255, 0.3);
     pointer-events: none;
+    white-space: nowrap;
 }
-.rtt-0 { animation: toastGlide_0 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-.rtt-1 { animation: toastGlide_1 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-.rtt-icon { font-size: 1.12rem; }
+.rtt-0 { animation: toastGlide_0 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.rtt-1 { animation: toastGlide_1 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.rtt-icon { font-size: 1.38rem; }
+
+/* Card subtle continuous specular sheen on hover */
+@keyframes heroFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-4px); }
+}
+
+@keyframes sheenMove {
+    0% { transform: translateX(-120%) rotate(18deg); }
+    100% { transform: translateX(260%) rotate(18deg); }
+}
 
 /* ==============================================================================
    3D Tactile Push Buttons
@@ -438,10 +496,11 @@ div[data-testid="stExpander"] {
     position: absolute;
     top: -40%;
     left: -30%;
-    width: 60%;
+    width: 45%;
     height: 180%;
-    background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.14) 50%, transparent 100%);
+    background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.18) 50%, transparent 100%);
     transform: rotate(18deg);
+    animation: sheenMove 6s ease-in-out infinite;
     pointer-events: none;
 }
 .home-hero h1 {
@@ -475,12 +534,15 @@ div[data-testid="stExpander"] {
     justify-content: space-between;
     animation: slideUpFade 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.module-card:hover {
-    transform: perspective(1000px) translateY(-8px) rotateX(2.4deg) rotateY(-1deg) scale(1.012);
-    box-shadow:
-        0 26px 50px -12px rgba(30, 58, 138, 0.2),
-        0 10px 22px rgba(15, 23, 42, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 1);
+/* Desktop-only 3D hover tilt (prevents sticky hover on Android/iOS touch) */
+@media (hover: hover) {
+    .module-card:hover {
+        transform: perspective(1000px) translateY(-9px) rotateX(2.8deg) rotateY(-1.2deg) scale(1.015);
+        box-shadow:
+            0 26px 50px -12px rgba(30, 58, 138, 0.22),
+            0 10px 22px rgba(15, 23, 42, 0.08),
+            inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
 }
 .module-card.unlocked {
     border-color: #93c5fd;
@@ -643,4 +705,152 @@ footer {
 
 [data-testid="stStatusWidget"] {
     visibility: visible !important;
+}
+
+/* ==============================================================================
+   Android & iOS Responsive Optimization (compact, native-app feel)
+   ============================================================================== */
+html, body, .stApp {
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    touch-action: manipulation;
+}
+
+/* Desktop container polish */
+[data-testid="stMainBlockContainer"] {
+    padding-top: 1.5rem !important;
+    padding-bottom: 3rem !important;
+}
+
+@media (max-width: 768px) {
+    [data-testid="stMainBlockContainer"] {
+        padding: 0.6rem 0.7rem calc(2rem + env(safe-area-inset-bottom, 0px)) 0.7rem !important;
+        max-width: 100vw !important;
+    }
+
+    /* Reduce bulky vertical spacing between Streamlit blocks */
+    [data-testid="stVerticalBlock"] {
+        gap: 0.5rem !important;
+    }
+
+    /* Brand title centered & compact */
+    .nav-brand-3d {
+        font-size: 1.12rem !important;
+        text-align: center !important;
+        padding: 2px 0 4px 0 !important;
+        margin: 0 !important;
+    }
+
+    /* Keep TOP navigation bar as a sleek 4-pill horizontal row on phones! */
+    [data-testid="stMainBlockContainer"] > div > div > [data-testid="stHorizontalBlock"]:first-of-type [data-testid="stHorizontalBlock"] {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        gap: 5px !important;
+        width: 100% !important;
+    }
+    [data-testid="stMainBlockContainer"] > div > div > [data-testid="stHorizontalBlock"]:first-of-type [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+        width: 25% !important;
+    }
+    [data-testid="stMainBlockContainer"] > div > div > [data-testid="stHorizontalBlock"]:first-of-type [data-testid="stHorizontalBlock"] button {
+        padding: 7px 2px !important;
+        font-size: 0.72rem !important;
+        min-height: 38px !important;
+        border-radius: 12px !important;
+        white-space: nowrap !important;
+        border-bottom-width: 3px !important;
+    }
+    [data-testid="stMainBlockContainer"] > div > div > [data-testid="stHorizontalBlock"]:first-of-type [data-testid="stHorizontalBlock"] button p {
+        font-size: 0.72rem !important;
+        margin: 0 !important;
+    }
+
+    /* Compact hero banner */
+    .home-hero {
+        padding: 18px 14px !important;
+        border-radius: 16px !important;
+        border-bottom-width: 4px !important;
+        margin-bottom: 12px !important;
+    }
+    .home-hero h1 {
+        font-size: 1.42rem !important;
+        line-height: 1.2 !important;
+    }
+    .home-hero p {
+        font-size: 0.84rem !important;
+        margin-top: 6px !important;
+        line-height: 1.35 !important;
+    }
+
+    /* Sleek compact module cards */
+    .module-card {
+        padding: 14px 14px !important;
+        border-radius: 15px !important;
+        border-bottom-width: 4px !important;
+        margin-bottom: 2px !important;
+    }
+    .module-card h3 {
+        font-size: 1.05rem !important;
+        line-height: 1.25 !important;
+    }
+    .module-card h4 {
+        font-size: 0.96rem !important;
+    }
+    .module-card p {
+        font-size: 0.82rem !important;
+        margin: 6px 0 8px 0 !important;
+        line-height: 1.38 !important;
+    }
+
+    /* Compact headings */
+    h2 { font-size: 1.28rem !important; margin: 0.4rem 0 !important; }
+    h3 { font-size: 1.08rem !important; margin: 0.4rem 0 !important; }
+
+    /* Tactile thumb-friendly buttons */
+    .stButton > button {
+        padding: 9px 12px !important;
+        font-size: 0.84rem !important;
+        min-height: 40px !important;
+        border-radius: 12px !important;
+        border-bottom-width: 3px !important;
+    }
+
+    /* Compact prompt & results cards */
+    .prompt-box-te, .prompt-box-kn {
+        font-size: 1.15rem !important;
+        padding: 12px 14px !important;
+        margin: 10px 0 14px 0 !important;
+    }
+    .question-card-anim {
+        padding: 14px !important;
+        border-radius: 15px !important;
+    }
+    .score-burst-card {
+        padding: 22px 16px !important;
+        border-radius: 18px !important;
+    }
+    .score-number {
+        font-size: 2.8rem !important;
+    }
+    .avatar-icon {
+        font-size: 3.4rem !important;
+    }
+    .route-transition-toast {
+        font-size: 0.9rem !important;
+        padding: 11px 20px !important;
+        max-width: 90vw !important;
+    }
+}
+
+@media (max-width: 420px) {
+    [data-testid="stMainBlockContainer"] {
+        padding: 0.5rem 0.55rem 2rem 0.55rem !important;
+    }
+    .home-hero h1 { font-size: 1.26rem !important; }
+    .module-card { padding: 12px 12px !important; }
+    [data-testid="stMainBlockContainer"] > div > div > [data-testid="stHorizontalBlock"]:first-of-type [data-testid="stHorizontalBlock"] button p {
+        font-size: 0.67rem !important;
+    }
 }

@@ -256,6 +256,7 @@ if _prev_route is not None and _prev_route != _curr_route:
     st.session_state["_transition_seq"] = _seq
     _r_icon, _r_label = _ROUTE_META.get(_curr_route, ("✨", _curr_view.title()))
     st.markdown(f"""
+    <div class="route-transition-curtain rtc-{_seq % 2}"></div>
     <div class="route-transition-ribbon rtr-{_seq % 2}"></div>
     <div class="route-transition-toast rtt-{_seq % 2}">
         <span class="rtt-icon">{_r_icon}</span>
@@ -265,7 +266,18 @@ if _prev_route is not None and _prev_route != _curr_route:
 
 st.session_state["_transition_prev_route"] = _curr_route
 _anim_parity = st.session_state.get("_transition_seq", 0) % 2
-st.markdown(f"<style>[data-testid='stMainBlockContainer'] {{ animation: stageEnter3D_{_anim_parity} 0.48s cubic-bezier(0.22, 1, 0.36, 1); }}</style>", unsafe_allow_html=True)
+st.markdown(f"""<style>
+[data-testid='stMainBlockContainer'] {{
+    animation: stageEnter3D_{_anim_parity} 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}}
+.module-card, .question-card-anim, .podium-card, .avatar-stage {{
+    animation: cardPop3D_{_anim_parity} 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}}
+[data-testid="stColumn"]:nth-child(1) .module-card {{ animation-delay: 0.04s; }}
+[data-testid="stColumn"]:nth-child(2) .module-card {{ animation-delay: 0.11s; }}
+[data-testid="stColumn"]:nth-child(3) .module-card {{ animation-delay: 0.18s; }}
+[data-testid="stColumn"]:nth-child(4) .module-card {{ animation-delay: 0.25s; }}
+</style>""", unsafe_allow_html=True)
 
 # 5. Route to Views
 if st.session_state.app_view == "home":
