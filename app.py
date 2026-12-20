@@ -19,7 +19,6 @@ from src.views import (
     render_quiz_view,
     render_gender_view,
     render_lsrw_view,
-    render_learning_view,
     render_analytics_view,
     render_live_friend_view,
 )
@@ -104,6 +103,10 @@ def init_session_state():
     last_view = st.session_state.get("_last_synced_view", None)
     last_mod = st.session_state.get("_last_synced_mod", None)
 
+    if qp_view == "learning":
+        qp_view = "home"
+        st.query_params["view"] = "home"
+
     if last_view is None:
         # First load from URL
         st.session_state.app_view = qp_view
@@ -179,24 +182,17 @@ def init_session_state():
 
 init_session_state()
 
-# 4. Top Navigation Bar
-col_nav_title, col_nav_links = st.columns([1, 2.5])
+# 4. Top Navigation Bar (3D Pill Bar)
+col_nav_title, col_nav_links = st.columns([1.2, 2.2])
 with col_nav_title:
-    st.markdown("### 🇩🇪 German B1 Master Hub")
+    st.markdown("<div class='nav-brand-3d'>🇩🇪 German B1 Master Hub</div>", unsafe_allow_html=True)
 
 with col_nav_links:
-    c_home, c_learn, c_lsrw, c_friend, c_ml = st.columns(5)
+    c_home, c_lsrw, c_friend, c_ml = st.columns(4)
     with c_home:
         if st.button("🏠 Home", use_container_width=True, disabled=(st.session_state.app_view == "home")):
             st.session_state.app_view = "home"
             st.query_params["view"] = "home"
-            if "mod" in st.query_params:
-                del st.query_params["mod"]
-            st.rerun()
-    with c_learn:
-        if st.button("🧠 Lernen", use_container_width=True, disabled=(st.session_state.app_view == "learning")):
-            st.session_state.app_view = "learning"
-            st.query_params["view"] = "learning"
             if "mod" in st.query_params:
                 del st.query_params["mod"]
             st.rerun()
@@ -235,11 +231,45 @@ else:
     if "mod" in st.query_params:
         del st.query_params["mod"]
 
+# 4b. Smooth 3D Module / View Transition Effect
+_curr_view = st.session_state.app_view
+_curr_mod = st.session_state.get("lsrw_module", "hub") if _curr_view == "lsrw" else ""
+_curr_route = f"{_curr_view}:{_curr_mod}"
+_prev_route = st.session_state.get("_transition_prev_route")
+
+_ROUTE_META = {
+    "home:": ("🏠", "Home Dashboard"),
+    "quiz:": ("🎯", "Pronoun Duel"),
+    "gender:": ("🏷️", "Gender Duel"),
+    "lsrw:hub": ("🎓", "LSRW Meisterstudio"),
+    "lsrw:reading": ("📖", "Lesen (Reading)"),
+    "lsrw:writing": ("✍️", "Schreiben (Writing)"),
+    "lsrw:listening": ("🎧", "Hören (Listening)"),
+    "lsrw:speaking": ("🗣️", "Sprechen (Speaking)"),
+    "live_friend:": ("🎙️", "Live German Friend"),
+    "analytics:": ("📊", "Progress & Readiness"),
+    "chart:": ("📚", "Grammar Chart"),
+}
+
+if _prev_route is not None and _prev_route != _curr_route:
+    _seq = st.session_state.get("_transition_seq", 0) + 1
+    st.session_state["_transition_seq"] = _seq
+    _r_icon, _r_label = _ROUTE_META.get(_curr_route, ("✨", _curr_view.title()))
+    st.markdown(f"""
+    <div class="route-transition-ribbon rtr-{_seq % 2}"></div>
+    <div class="route-transition-toast rtt-{_seq % 2}">
+        <span class="rtt-icon">{_r_icon}</span>
+        <span>{_r_label}</span>
+    </div>
+    """, unsafe_allow_html=True)
+
+st.session_state["_transition_prev_route"] = _curr_route
+_anim_parity = st.session_state.get("_transition_seq", 0) % 2
+st.markdown(f"<style>[data-testid='stMainBlockContainer'] {{ animation: stageEnter3D_{_anim_parity} 0.48s cubic-bezier(0.22, 1, 0.36, 1); }}</style>", unsafe_allow_html=True)
+
 # 5. Route to Views
 if st.session_state.app_view == "home":
     render_home_view()
-elif st.session_state.app_view == "learning":
-    render_learning_view()
 elif st.session_state.app_view == "quiz":
     render_quiz_view()
 elif st.session_state.app_view == "gender":
@@ -252,3 +282,5 @@ elif st.session_state.app_view == "live_friend":
     render_live_friend_view()
 elif st.session_state.app_view == "chart":
     render_chart_view()
+else:
+    render_home_view()

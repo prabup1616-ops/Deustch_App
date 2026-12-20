@@ -62,7 +62,7 @@ def _get_active_player_id():
 def render_lsrw_view():
     """LSRW Hauptnavigation: Übersicht (Hub) oder aktives Modul."""
     qp_mod = st.query_params.get("mod", "hub") or "hub"
-    if st.session_state.get("lsrw_module") != qp_mod and qp_mod in ("hub", "learning", "reading", "writing", "listening", "speaking"):
+    if st.session_state.get("lsrw_module") != qp_mod and qp_mod in ("hub", "reading", "writing", "listening", "speaking"):
         st.session_state.lsrw_module = qp_mod
 
     # URL-Parameter zur Beibehaltung nach Aktualisierung (F5 Refresh / History)
@@ -86,11 +86,7 @@ def render_lsrw_view():
     render_api_key_banner()
 
     module = st.session_state.lsrw_module
-    if module == "learning":
-        from src.views.learning_view import render_learning_view
-        render_learning_view()
-        return
-    elif module == "reading":
+    if module == "reading":
         _render_reading_module()
     elif module == "writing":
         _render_writing_module()
@@ -332,32 +328,12 @@ def _render_hub():
         st.warning("⚠️ Bitte aktivieren Sie mindestens ein Grammatikthema oben, um zu beginnen.")
         return
 
-    # Verbindung zum eigenständigen Grammatik-Lernstudio (Lernen)
     st.markdown("---")
-    st.markdown("""<div style="background: linear-gradient(135deg, #faf5ff 0%, #ede9fe 100%); border: 2px solid #8b5cf6; border-radius: 14px; padding: 16px 22px; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
-<div style="display: flex; align-items: center; gap: 14px;">
-    <span style="font-size: 2.5rem;">🧠</span>
-    <div>
-        <h4 style="margin: 0 0 4px 0; color: #5b21b6; font-size: 1.1rem;">Möchten Sie zuerst Grammatik lernen? / వ్యాకరణం నేర్చుకోవాలా? / ವ್ಯಾಕರಣ ಕಲಿಯಬೇಕೆ?</h4>
-        <p style="margin: 0; font-size: 0.88rem; color: #6b21a8;">
-            Wechseln Sie zum eigenständigen <strong>Grammatik-Lernstudio</strong> für zweisprachige Erklärungen (Telugu & Kannada, Overview / In-Detail) vor dem Prüfungstraining.
-        </p>
-    </div>
-</div>
-</div>""", unsafe_allow_html=True)
-    col_hub_act1, col_hub_act2 = st.columns([1, 1], gap="medium")
-    with col_hub_act1:
-        if st.button("🧠 Zum Grammatik-Lernstudio (వ్యాకరణం / ವ್ಯಾಕರಣ) ➔", use_container_width=True, key="btn_goto_learning_from_hub"):
-            st.session_state.app_view = "learning"
-            st.query_params["view"] = "learning"
-            st.query_params.pop("mod", None)
-            st.rerun()
-    with col_hub_act2:
-        if st.button("📊 View Progress & Exam Readiness ➔", use_container_width=True, key="btn_goto_analytics_from_hub"):
-            st.session_state.app_view = "analytics"
-            st.query_params["view"] = "analytics"
-            st.query_params.pop("mod", None)
-            st.rerun()
+    if st.button("📊 View Progress & Exam Readiness ➔", use_container_width=True, key="btn_goto_analytics_from_hub"):
+        st.session_state.app_view = "analytics"
+        st.query_params["view"] = "analytics"
+        st.query_params.pop("mod", None)
+        st.rerun()
 
     # Die 4 Prüfungsmodule (LSRW)
     st.markdown("---")
@@ -498,7 +474,6 @@ def _render_loop_navigation_banner(current_module: str, position: str = "top"):
         st.session_state.lsrw_loop_queue = queue
 
     module_names = {
-        "learning": "🧠 Lernen (Learning)",
         "reading": "📖 Lesen (Reading)",
         "writing": "✍️ Schreiben (Writing)",
         "listening": "🎧 Hören (Listening)",
@@ -530,15 +505,11 @@ Aktuelles Modul: <strong>{curr_label}</strong> | Nächster Schritt: <strong>{nex
             _switch_to_module(next_mod, loop_topic)
 
     with col_new:
-        if st.button("➕ Neues Thema im Lernstudio", use_container_width=True, key=f"btn_loop_new_{current_module}_{position}"):
+        if st.button("➕ Neues Thema (LSRW-Übersicht)", use_container_width=True, key=f"btn_loop_new_{current_module}_{position}"):
             st.session_state.lsrw_loop_queue = []
             st.session_state.lsrw_loop_topic = None
-            st.session_state.pop("learn_active_topic", None)
-            st.session_state.pop("learn_depth", None)
-            st.session_state.pop("learn_explanation_text", None)
-            st.session_state.app_view = "learning"
-            st.query_params["view"] = "learning"
-            st.query_params.pop("mod", None)
+            st.session_state.lsrw_module = "hub"
+            st.query_params["mod"] = "hub"
             st.rerun()
 
     # Direktnavigation zwischen den 4 LSRW-Modulen
@@ -555,18 +526,6 @@ Aktuelles Modul: <strong>{curr_label}</strong> | Nächster Schritt: <strong>{nex
             btn_txt = f"▶ {mod_label}" if is_active else mod_label
             if st.button(btn_txt, key=f"nav_quick_{mod_id}_{position}", use_container_width=True, disabled=is_active):
                 _switch_to_module(mod_id, loop_topic)
-
-
-# ==============================================================================
-# MODUL 0: LERNEN (LEARNING) — Zweisprachiges Grammatikstudio (Telugu & Kannada)
-# ==============================================================================
-
-def _render_learning_module():
-    """Delegiert an das eigenständige Grammatik-Lernstudio."""
-    from src.views.learning_view import render_learning_view
-    render_learning_view()
-
-
 
 
 # ==============================================================================
