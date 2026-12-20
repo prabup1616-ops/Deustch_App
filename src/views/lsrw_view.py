@@ -718,51 +718,57 @@ def _render_reading_module():
 
     if not submitted:
         if st.button("🚀 Leseverstehen abgeben & bewerten", type="primary", use_container_width=True, key="btn_submit_reading"):
-            score = 0
-            for i, q in enumerate(blanks):
-                user_ans = st.session_state.get(f"reading_blank_{i}", "")
-                if user_ans and user_ans.strip().lower() == q.get("answer", "").strip().lower():
-                    score += 1
-            for i, q in enumerate(mcqs):
-                user_ans = st.session_state.get(f"reading_mcq_{i}", "")
-                if user_ans and user_ans.strip().lower() == q.get("answer", "").strip().lower():
-                    score += 1
-            total = len(blanks) + len(mcqs)
-            answers = {}
-            for i, q in enumerate(blanks):
-                answers[f"Lücke {i+1}"] = {
-                    "question": q.get("sentence"),
-                    "user_ans": st.session_state.get(f"reading_blank_{i}", ""),
-                    "correct": q.get("answer"),
-                    "exp": q.get("explanation_de")
-                }
-            for i, q in enumerate(mcqs):
-                answers[f"Frage {i+1}"] = {
-                    "question": q.get("question"),
-                    "user_ans": st.session_state.get(f"reading_mcq_{i}", ""),
-                    "correct": q.get("answer"),
-                    "exp": q.get("explanation_de")
-                }
-            active_topic = chosen_topic if chosen_topic and "Alle" not in chosen_topic else (topics[0] if topics else "Lesen")
-            storage.save_lsrw_submission(
-                pid,
-                "reading",
-                active_topic,
-                prompt_data={
-                    "paragraph1": data.get("paragraph1", {}),
-                    "paragraph2": data.get("paragraph2", {}),
-                    "blanks": blanks,
-                    "mcqs": mcqs
-                },
-                user_submission=json.dumps(answers, ensure_ascii=False),
-                feedback=f"Score: {score} / {total} Punkte ({round(score/total*100)}%).",
-                score=score,
-                total=total
-            )
-            st.session_state.lsrw_reading_score = score
-            st.session_state.lsrw_reading_total = total
-            st.session_state.lsrw_reading_submitted = True
-            st.rerun()
+            render_phrase_loader("📖 Leseverstehen wird ausgewertet und gespeichert...")
+            try:
+                score = 0
+                for i, q in enumerate(blanks):
+                    user_ans = st.session_state.get(f"reading_blank_{i}", "")
+                    if user_ans and user_ans.strip().lower() == q.get("answer", "").strip().lower():
+                        score += 1
+                for i, q in enumerate(mcqs):
+                    user_ans = st.session_state.get(f"reading_mcq_{i}", "")
+                    if user_ans and user_ans.strip().lower() == q.get("answer", "").strip().lower():
+                        score += 1
+                total = len(blanks) + len(mcqs)
+                answers = {}
+                for i, q in enumerate(blanks):
+                    answers[f"Lücke {i+1}"] = {
+                        "question": q.get("sentence"),
+                        "user_ans": st.session_state.get(f"reading_blank_{i}", ""),
+                        "correct": q.get("answer"),
+                        "exp": q.get("explanation_de")
+                    }
+                for i, q in enumerate(mcqs):
+                    answers[f"Frage {i+1}"] = {
+                        "question": q.get("question"),
+                        "user_ans": st.session_state.get(f"reading_mcq_{i}", ""),
+                        "correct": q.get("answer"),
+                        "exp": q.get("explanation_de")
+                    }
+                pct_val = round(score / total * 100) if total > 0 else 0
+                active_topic = chosen_topic if chosen_topic and "Alle" not in chosen_topic else (topics[0] if topics else "Lesen")
+                storage.save_lsrw_submission(
+                    pid,
+                    "reading",
+                    active_topic,
+                    prompt_data={
+                        "paragraph1": data.get("paragraph1", {}),
+                        "paragraph2": data.get("paragraph2", {}),
+                        "blanks": blanks,
+                        "mcqs": mcqs
+                    },
+                    user_submission=json.dumps(answers, ensure_ascii=False),
+                    feedback=f"Score: {score} / {total} Punkte ({pct_val}%).",
+                    score=score,
+                    total=total
+                )
+                st.session_state.lsrw_reading_score = score
+                st.session_state.lsrw_reading_total = total
+                st.session_state.lsrw_reading_submitted = True
+                st.rerun()
+            except Exception as e:
+                dismiss_phrase_loader()
+                st.error(f"Fehler beim Speichern der Auswertung: {e}")
     else:
         score = st.session_state.get("lsrw_reading_score", 0)
         total = st.session_state.get("lsrw_reading_total", 10)
@@ -919,33 +925,34 @@ def _render_writing_module():
             if not user_text.strip():
                 st.warning("Bitte schreiben Sie zuerst einen Text, bevor Sie ihn einreichen!")
             else:
-                with st.spinner("👩‍🏫 Prüfer analysiert Ihren Text und bewertet die Grammatik..."):
-                    try:
-                        feedback = evaluate_writing_submission(api_key, data, user_text, topics, lang="de")
-                        st.session_state.lsrw_writing_feedback = feedback
-                        st.session_state.lsrw_writing_evaluated = True
-                        st.session_state.lsrw_writing_user_text = user_text
-                        score = 8
-                        match = re.search(r'(\d+[\.,]?\d*)\s*/\s*10', feedback)
-                        if match:
-                            try:
-                                score = int(round(float(match.group(1).replace(",", "."))))
-                            except Exception:
-                                pass
-                        active_topic = chosen_topic if chosen_topic and "Alle" not in chosen_topic else (topics[0] if topics else "Schreiben")
-                        storage.save_lsrw_submission(
-                            pid,
-                            "writing",
-                            active_topic,
-                            prompt_data=data,
-                            user_submission=user_text,
-                            feedback=feedback,
-                            score=score,
-                            total=10
-                        )
-                        st.rerun()
-                    except Exception as e:
-                        st.error(f"Bewertungsfehler: {e}")
+                render_phrase_loader("👩‍🏫 Prüfer analysiert Ihren Text und bewertet die Grammatik...")
+                try:
+                    feedback = evaluate_writing_submission(api_key, data, user_text, topics, lang="de")
+                    st.session_state.lsrw_writing_feedback = feedback
+                    st.session_state.lsrw_writing_evaluated = True
+                    st.session_state.lsrw_writing_user_text = user_text
+                    score = 8
+                    match = re.search(r'(\d+[\.,]?\d*)\s*/\s*10', feedback)
+                    if match:
+                        try:
+                            score = int(round(float(match.group(1).replace(",", "."))))
+                        except Exception:
+                            pass
+                    active_topic = chosen_topic if chosen_topic and "Alle" not in chosen_topic else (topics[0] if topics else "Schreiben")
+                    storage.save_lsrw_submission(
+                        pid,
+                        "writing",
+                        active_topic,
+                        prompt_data=data,
+                        user_submission=user_text,
+                        feedback=feedback,
+                        score=score,
+                        total=10
+                    )
+                    st.rerun()
+                except Exception as e:
+                    dismiss_phrase_loader()
+                    st.error(f"Bewertungsfehler: {e}")
     else:
         st.markdown("**Ihr eingereichter Text:**")
         st.markdown(f"> {st.session_state.get('lsrw_writing_user_text', '')}")
@@ -1153,27 +1160,32 @@ window.speechSynthesis.speak(u);
             )
 
         if st.button("🚀 Alle 5 Antworten abgeben", type="primary", use_container_width=True, key="btn_submit_easy_hoeren"):
-            score = 0
-            for i, item in enumerate(items):
-                user_ans = st.session_state.get(f"listening_q_{i}", "")
-                correct = item.get("answer", "")
-                if user_ans and user_ans.strip().lower() == correct.strip().lower():
-                    score += 1
-            user_answers = {f"Frage {i+1}": {"question": itm.get("question_de"), "spoken": itm.get("spoken_sentence_de"), "user_ans": st.session_state.get(f"listening_q_{i}", ""), "correct": itm.get("answer"), "exp": itm.get("explanation_de")} for i, itm in enumerate(items)}
-            active_topic = chosen_topic if chosen_topic and "Alle" not in chosen_topic else (topics[0] if topics else "Hören")
-            storage.save_lsrw_submission(
-                pid,
-                "listening",
-                active_topic,
-                prompt_data={"mode": "easy", "items": items},
-                user_submission=json.dumps(user_answers, ensure_ascii=False),
-                feedback=f"Score: {score} / {len(items)} Richtige Antworten.",
-                score=score,
-                total=len(items)
-            )
-            st.session_state.lsrw_listening_score = score
-            st.session_state.lsrw_listening_submitted = True
-            st.rerun()
+            render_phrase_loader("🎧 Hörverstehen wird ausgewertet und gespeichert...")
+            try:
+                score = 0
+                for i, item in enumerate(items):
+                    user_ans = st.session_state.get(f"listening_q_{i}", "")
+                    correct = item.get("answer", "")
+                    if user_ans and user_ans.strip().lower() == correct.strip().lower():
+                        score += 1
+                user_answers = {f"Frage {i+1}": {"question": itm.get("question_de"), "spoken": itm.get("spoken_sentence_de"), "user_ans": st.session_state.get(f"listening_q_{i}", ""), "correct": itm.get("answer"), "exp": itm.get("explanation_de")} for i, itm in enumerate(items)}
+                active_topic = chosen_topic if chosen_topic and "Alle" not in chosen_topic else (topics[0] if topics else "Hören")
+                storage.save_lsrw_submission(
+                    pid,
+                    "listening",
+                    active_topic,
+                    prompt_data={"mode": "easy", "items": items},
+                    user_submission=json.dumps(user_answers, ensure_ascii=False),
+                    feedback=f"Score: {score} / {len(items)} Richtige Antworten.",
+                    score=score,
+                    total=len(items)
+                )
+                st.session_state.lsrw_listening_score = score
+                st.session_state.lsrw_listening_submitted = True
+                st.rerun()
+            except Exception as e:
+                dismiss_phrase_loader()
+                st.error(f"Fehler beim Speichern der Auswertung: {e}")
 
     else:
         score = st.session_state.get("lsrw_listening_score", 0)
@@ -1332,27 +1344,33 @@ if ('speechSynthesis' in window) {{
             st.markdown("<div style='margin-bottom: 8px;'></div>", unsafe_allow_html=True)
 
         if st.button("🚀 Prüfungsergebnis abgeben & auswerten", type="primary", use_container_width=True, key="btn_submit_real_exam"):
-            score = 0
-            for i, q in enumerate(questions):
-                user_ans = st.session_state.get(f"real_exam_q_{i}", "")
-                correct = q.get("answer", "")
-                if user_ans and user_ans.strip().lower() == correct.strip().lower():
-                    score += 1
-            user_answers = {f"Frage {i+1}": {"question": q.get("question_de"), "user_ans": st.session_state.get(f"real_exam_q_{i}", ""), "correct": q.get("answer"), "exp": q.get("explanation_de")} for i, q in enumerate(questions)}
-            active_topic = chosen_topic if chosen_topic and "Alle" not in chosen_topic else (topics[0] if topics else "Hören")
-            storage.save_lsrw_submission(
-                pid,
-                "listening",
-                active_topic,
-                prompt_data={"mode": "real_exam", "passage_de": data.get("passage_de", ""), "questions": questions},
-                user_submission=json.dumps(user_answers, ensure_ascii=False),
-                feedback=f"Score: {score} / {len(questions)} Richtige Antworten ({round(score/len(questions)*100)}%).",
-                score=score,
-                total=len(questions)
-            )
-            st.session_state.lsrw_real_score = score
-            st.session_state.lsrw_real_submitted = True
-            st.rerun()
+            render_phrase_loader("🎧 Prüfungsergebnis wird ausgewertet und gespeichert...")
+            try:
+                score = 0
+                for i, q in enumerate(questions):
+                    user_ans = st.session_state.get(f"real_exam_q_{i}", "")
+                    correct = q.get("answer", "")
+                    if user_ans and user_ans.strip().lower() == correct.strip().lower():
+                        score += 1
+                user_answers = {f"Frage {i+1}": {"question": q.get("question_de"), "user_ans": st.session_state.get(f"real_exam_q_{i}", ""), "correct": q.get("answer"), "exp": q.get("explanation_de")} for i, q in enumerate(questions)}
+                pct_val = round(score / len(questions) * 100) if questions else 0
+                active_topic = chosen_topic if chosen_topic and "Alle" not in chosen_topic else (topics[0] if topics else "Hören")
+                storage.save_lsrw_submission(
+                    pid,
+                    "listening",
+                    active_topic,
+                    prompt_data={"mode": "real_exam", "passage_de": data.get("passage_de", ""), "questions": questions},
+                    user_submission=json.dumps(user_answers, ensure_ascii=False),
+                    feedback=f"Score: {score} / {len(questions)} Richtige Antworten ({pct_val}%).",
+                    score=score,
+                    total=len(questions)
+                )
+                st.session_state.lsrw_real_score = score
+                st.session_state.lsrw_real_submitted = True
+                st.rerun()
+            except Exception as e:
+                dismiss_phrase_loader()
+                st.error(f"Fehler beim Speichern der Auswertung: {e}")
 
     else:
         score = st.session_state.get("lsrw_real_score", 0)
@@ -1527,72 +1545,76 @@ box-shadow: 0 8px 30px rgba(124,58,237,0.3);">
                          key="btn_submit_speaking", disabled=(audio_capture is None)):
                 raw_bytes = audio_capture.getvalue()
                 audio_mime = audio_capture.type or "audio/wav"
-                with st.spinner("🎧 Prüfer hört Ihre Aufnahme an und bewertet Aussprache und Grammatik..."):
-                    try:
-                        feedback = evaluate_speaking_response(
-                            api_key, topic_de, grammar,
-                            lang="de",
-                            raw_audio=raw_bytes,
-                            audio_mime=audio_mime
-                        )
-                        st.session_state.lsrw_speaking_feedback = feedback
-                        st.session_state.lsrw_speaking_evaluated = True
-                        score = 8
-                        match = re.search(r'(\d+[\.,]?\d*)\s*/\s*10', feedback)
-                        if match:
-                            try:
-                                score = int(round(float(match.group(1).replace(",", "."))))
-                            except Exception:
-                                pass
-                        active_topic = chosen_topic if chosen_topic and "Alle" not in chosen_topic else (topics[0] if topics else "Sprechen")
-                        storage.save_lsrw_submission(
-                            pid,
-                            "speaking",
-                            active_topic,
-                            prompt_data=revealed if isinstance(revealed, dict) else {"topic_de": topic_de},
-                            user_submission=f"Sprachaufnahme ({audio_mime}) erfolgreich eingereicht.",
-                            feedback=feedback,
-                            score=score,
-                            total=10
-                        )
-                        st.rerun()
-                    except Exception as e:
-                        st.error(f"Bewertungsfehler: {e}")
+                render_phrase_loader("🎧 Prüfer hört Ihre Aufnahme an und bewertet Aussprache & Grammatik...")
+                try:
+                    feedback = evaluate_speaking_response(
+                        api_key, topic_de, grammar,
+                        lang="de",
+                        raw_audio=raw_bytes,
+                        audio_mime=audio_mime
+                    )
+                    st.session_state.lsrw_speaking_feedback = feedback
+                    st.session_state.lsrw_speaking_evaluated = True
+                    score = 8
+                    match = re.search(r'(\d+[\.,]?\d*)\s*/\s*10', feedback)
+                    if match:
+                        try:
+                            score = int(round(float(match.group(1).replace(",", "."))))
+                        except Exception:
+                            pass
+                    active_topic = chosen_topic if chosen_topic and "Alle" not in chosen_topic else (topics[0] if topics else "Sprechen")
+                    storage.save_lsrw_submission(
+                        pid,
+                        "speaking",
+                        active_topic,
+                        prompt_data=revealed if isinstance(revealed, dict) else {"topic_de": topic_de},
+                        user_submission=f"Sprachaufnahme ({audio_mime}) erfolgreich eingereicht.",
+                        feedback=feedback,
+                        score=score,
+                        total=10
+                    )
+                    st.rerun()
+                except Exception as e:
+                    dismiss_phrase_loader()
+                    st.error(f"Bewertungsfehler: {e}")
 
         with col_text:
             with st.expander("⌨️ Textuelle Eingabe (falls kein Mikrofon verfügbar)"):
                 typed = st.text_input("Geben Sie Ihren gesprochenen Text ein:", key="speaking_typed_fallback")
                 if st.button("Text absenden", key="btn_speaking_typed"):
-                    if typed.strip():
-                        with st.spinner("Bewerte mündlichen Text..."):
-                            try:
-                                feedback = evaluate_speaking_response(
-                                    api_key, topic_de, grammar,
-                                    lang="de", typed_text=typed.strip()
-                                )
-                                st.session_state.lsrw_speaking_feedback = feedback
-                                st.session_state.lsrw_speaking_evaluated = True
-                                score = 8
-                                match = re.search(r'(\d+[\.,]?\d*)\s*/\s*10', feedback)
-                                if match:
-                                    try:
-                                        score = int(round(float(match.group(1).replace(",", "."))))
-                                    except Exception:
-                                        pass
-                                active_topic = chosen_topic if chosen_topic and "Alle" not in chosen_topic else (topics[0] if topics else "Sprechen")
-                                storage.save_lsrw_submission(
-                                    pid,
-                                    "speaking",
-                                    active_topic,
-                                    prompt_data=revealed if isinstance(revealed, dict) else {"topic_de": topic_de},
-                                    user_submission=typed.strip(),
-                                    feedback=feedback,
-                                    score=score,
-                                    total=10
-                                )
-                                st.rerun()
-                            except Exception as e:
-                                st.error(f"Bewertungsfehler: {e}")
+                    if not typed.strip():
+                        st.warning("Bitte geben Sie zuerst Ihren gesprochenen Text ein.")
+                    else:
+                        render_phrase_loader("📝 Prüfer bewertet Ihren mündlichen Text...")
+                        try:
+                            feedback = evaluate_speaking_response(
+                                api_key, topic_de, grammar,
+                                lang="de", typed_text=typed.strip()
+                            )
+                            st.session_state.lsrw_speaking_feedback = feedback
+                            st.session_state.lsrw_speaking_evaluated = True
+                            score = 8
+                            match = re.search(r'(\d+[\.,]?\d*)\s*/\s*10', feedback)
+                            if match:
+                                try:
+                                    score = int(round(float(match.group(1).replace(",", "."))))
+                                except Exception:
+                                    pass
+                            active_topic = chosen_topic if chosen_topic and "Alle" not in chosen_topic else (topics[0] if topics else "Sprechen")
+                            storage.save_lsrw_submission(
+                                pid,
+                                "speaking",
+                                active_topic,
+                                prompt_data=revealed if isinstance(revealed, dict) else {"topic_de": topic_de},
+                                user_submission=typed.strip(),
+                                feedback=feedback,
+                                score=score,
+                                total=10
+                            )
+                            st.rerun()
+                        except Exception as e:
+                            dismiss_phrase_loader()
+                            st.error(f"Bewertungsfehler: {e}")
 
     else:
         st.markdown("### 📝 Bewertung des mündlichen Ausdrucks")
