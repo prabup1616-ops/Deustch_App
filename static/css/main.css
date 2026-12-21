@@ -376,9 +376,10 @@ html, body, [class*="css"] {
 }
 
 /* ==============================================================================
-   3D Tactile Push Buttons
+   3D Tactile Push Buttons (regular + form submit buttons)
    ============================================================================== */
-.stButton > button {
+.stButton > button,
+[data-testid="stFormSubmitButton"] > button {
     border-radius: 14px !important;
     font-weight: 700 !important;
     letter-spacing: 0.01em !important;
@@ -392,7 +393,8 @@ html, body, [class*="css"] {
     transform: translateY(0) !important;
     transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, filter 0.14s ease !important;
 }
-.stButton > button:hover:not(:disabled) {
+.stButton > button:hover:not(:disabled),
+[data-testid="stFormSubmitButton"] > button:hover:not(:disabled) {
     transform: translateY(-2px) !important;
     border-color: #6366f1 !important;
     border-bottom-color: #4f46e5 !important;
@@ -400,12 +402,16 @@ html, body, [class*="css"] {
         0 12px 22px rgba(79, 70, 229, 0.18),
         inset 0 1px 0 rgba(255, 255, 255, 1) !important;
 }
-.stButton > button:active:not(:disabled) {
+.stButton > button:active:not(:disabled),
+[data-testid="stFormSubmitButton"] > button:active:not(:disabled) {
     transform: translateY(2px) !important;
     border-bottom-width: 1px !important;
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12) !important;
 }
-.stButton > button[kind="primary"] {
+.stButton > button[kind="primary"],
+.stButton > button[data-testid="stBaseButton-primary"],
+[data-testid="stFormSubmitButton"] > button[kind="primary"],
+[data-testid="stFormSubmitButton"] > button[data-testid="stBaseButton-primaryFormSubmit"] {
     background: linear-gradient(180deg, #3b82f6 0%, #2563eb 55%, #1d4ed8 100%) !important;
     color: #ffffff !important;
     border: 1px solid #2563eb !important;
@@ -414,14 +420,18 @@ html, body, [class*="css"] {
         0 8px 20px rgba(37, 99, 235, 0.32),
         inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
 }
-.stButton > button[kind="primary"]:hover:not(:disabled) {
+.stButton > button[kind="primary"]:hover:not(:disabled),
+.stButton > button[data-testid="stBaseButton-primary"]:hover:not(:disabled),
+[data-testid="stFormSubmitButton"] > button[kind="primary"]:hover:not(:disabled),
+[data-testid="stFormSubmitButton"] > button[data-testid="stBaseButton-primaryFormSubmit"]:hover:not(:disabled) {
     transform: translateY(-2px) !important;
     filter: brightness(1.06) !important;
     box-shadow:
         0 14px 28px rgba(37, 99, 235, 0.4),
         inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
 }
-.stButton > button:disabled {
+.stButton > button:disabled,
+[data-testid="stFormSubmitButton"] > button:disabled {
     background: linear-gradient(180deg, #e0e7ff 0%, #c7d2fe 100%) !important;
     color: #3730a3 !important;
     border: 1px solid #a5b4fc !important;
@@ -440,7 +450,10 @@ html, body, [class*="css"] {
     letter-spacing: 0.01em !important;
 }
 
-div[data-baseweb="select"] > div {
+div[data-baseweb="select"] > div,
+[data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+[data-testid="stMultiSelect"] div[data-baseweb="select"] > div,
+[data-testid="stSelectbox"] [role="combobox"] {
     background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%) !important;
     border: 2px solid #3b82f6 !important;
     border-bottom: 4px solid #1d4ed8 !important;
@@ -452,6 +465,10 @@ div[data-baseweb="select"] > div {
         0 8px 18px -4px rgba(37, 99, 235, 0.2),
         inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
     transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease !important;
+}
+div[data-baseweb="select"] > div > div,
+[data-testid="stSelectbox"] [data-baseweb="select"] > div > div {
+    background: transparent !important;
 }
 div[data-baseweb="select"] > div * {
     color: #0f172a !important;

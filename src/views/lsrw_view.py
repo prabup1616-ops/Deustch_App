@@ -329,14 +329,7 @@ def _render_hub():
         st.warning("⚠️ Bitte aktivieren Sie mindestens ein Grammatikthema oben, um zu beginnen.")
         return
 
-    st.markdown("---")
-    if st.button("📊 View Progress & Exam Readiness ➔", use_container_width=True, key="btn_goto_analytics_from_hub"):
-        st.session_state.app_view = "analytics"
-        st.query_params["view"] = "analytics"
-        st.query_params.pop("mod", None)
-        st.rerun()
-
-    # Die 4 Prüfungsmodule (LSRW)
+    # Die 4 Prüfungsmodule (LSRW) — directly below topics for instant access
     st.markdown("---")
     st.markdown("### 🎯 Die 4 Goethe B1 Prüfungsmodule (LSRW)")
     st.caption(f"Die Übungen testen alle Ihre {len(topic_names)} aktiven Themen: {', '.join(topic_names)}")
@@ -398,6 +391,13 @@ def _render_hub():
             st.query_params["mod"] = "speaking"
             st.session_state.pop("lsrw_speaking_cards", None)
             st.rerun()
+
+    st.markdown("<div style='margin-top: 12px;'></div>", unsafe_allow_html=True)
+    if st.button("📊 View Progress & Exam Readiness ➔", use_container_width=True, key="btn_goto_analytics_from_hub"):
+        st.session_state.app_view = "analytics"
+        st.query_params["view"] = "analytics"
+        st.query_params.pop("mod", None)
+        st.rerun()
 
     # Detailliertes Prüfungsarchiv & Verlauf (Submissions & AI Corrections)
     _render_module_history("all", pid)
