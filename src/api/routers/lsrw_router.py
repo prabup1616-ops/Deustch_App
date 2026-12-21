@@ -219,3 +219,27 @@ async def clear_submissions(player_id: str):
     """
     storage.clear_lsrw_submissions(player_id)
     return {"status": "cleared", "player_id": player_id}
+
+
+@router.post("/prefetch", summary="Trigger background SQL preloading for all LSRW modules")
+async def start_background_prefetch(topics: List[str], exclude_module: Optional[str] = None):
+    """
+    Asynchronously preloads missing Reading, Writing, Listening, and Speaking exercises
+    into PostgreSQL `exercise_bank` so switching modules loads instantaneously.
+    """
+    from src.services.lsrw_prefetch import trigger_prefetch
+    api_key = storage.get_gemini_api_key()
+    if not api_key:
+        raise HTTPException(status_code=400, detail="Gemini API key is not configured.")
+    status_map = trigger_prefetch(api_key, topics, exclude_module=exclude_module)
+    return {"topics": topics, "status": status_map}
+
+
+@router.get("/prefetch-status", summary="Check SQL preload status per LSRW module")
+async def check_prefetch_status(topics: str = Query(..., description="Comma-separated grammar topics")):
+    """
+    Returns instant per-module readiness ('ready', 'generating', 'pending', 'error').
+    """
+    from src.services.lsrw_prefetch import get_prefetch_status
+    topic_list = [t.strip() for t in topics.split(",") if t.strip()]
+    return {"topics": topic_list, "status": get_prefetch_status(topic_list)}

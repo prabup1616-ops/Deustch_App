@@ -9,7 +9,8 @@ import re
 import streamlit as st
 import streamlit.components.v1 as components
 import storage
-from src.lsrw_cache import get_bank_count, get_bank_previous_exercise
+from src.lsrw_cache import get_bank_count, get_bank_previous_exercise, get_cached_exercise
+from src.services.lsrw_prefetch import trigger_prefetch, get_ui_module_badges
 from src.components import (
     render_phrase_loader,
     dismiss_phrase_loader,
@@ -300,6 +301,11 @@ def _render_hub():
             "lsrw_speaking_cards",
         ):
             st.session_state.pop(cache_key, None)
+        # Immediately kick off background SQL preloading for the new topic!
+        if api_key:
+            updated_topics = [t["topic"] for t in storage.get_learned_topics(pid)]
+            if updated_topics:
+                trigger_prefetch(api_key, updated_topics)
         st.rerun()
 
     col_add1, col_add2 = st.columns([3, 2], gap="medium")
@@ -329,6 +335,11 @@ def _render_hub():
         st.warning("⚠️ Bitte aktivieren Sie mindestens ein Grammatikthema oben, um zu beginnen.")
         return
 
+    # Silently ensure all 4 modules are preloading / saved in SQL for current topics
+    if api_key and topic_names:
+        trigger_prefetch(api_key, topic_names)
+    _hub_badges = get_ui_module_badges(topic_names) if topic_names else {}
+
     # Die 4 Prüfungsmodule (LSRW) — directly below topics for instant access
     st.markdown("---")
     st.markdown("### 🎯 Die 4 Goethe B1 Prüfungsmodule (LSRW)")
@@ -343,7 +354,8 @@ def _render_hub():
 <p style="font-size: 0.88rem; color: #475569; margin: 0;">2 Lesetexte + 10 Lückenaufgaben + 10 Multiple-Choice-Verständnisfragen.</p>
 </div>
 </div>""", unsafe_allow_html=True)
-        if st.button("📖 Leseverstehen starten ➔", type="primary", use_container_width=True, key="btn_start_reading"):
+        _r_lbl = f"📖 Leseverstehen starten {_hub_badges.get('reading', '')} ➔".replace("  ", " ")
+        if st.button(_r_lbl, type="primary", use_container_width=True, key="btn_start_reading"):
             st.session_state.lsrw_module = "reading"
             st.query_params["mod"] = "reading"
             st.session_state.pop("lsrw_reading_data", None)
@@ -357,7 +369,8 @@ def _render_hub():
 <p style="font-size: 0.88rem; color: #475569; margin: 0;">E-Mail oder Forumsbeitrag nach Goethe-Kriterien mit automatischer KI-Korrektur.</p>
 </div>
 </div>""", unsafe_allow_html=True)
-        if st.button("✍️ Schriftlichen Ausdruck starten ➔", type="primary", use_container_width=True, key="btn_start_writing"):
+        _w_lbl = f"✍️ Schriftlichen Ausdruck starten {_hub_badges.get('writing', '')} ➔".replace("  ", " ")
+        if st.button(_w_lbl, type="primary", use_container_width=True, key="btn_start_writing"):
             st.session_state.lsrw_module = "writing"
             st.query_params["mod"] = "writing"
             st.session_state.pop("lsrw_writing_data", None)
@@ -372,7 +385,8 @@ def _render_hub():
 <p style="font-size: 0.88rem; color: #475569; margin: 0;">Reines Audio (Blind-Modus). Wählen Sie zwischen Einzelsätzen (Einfach) oder echtem Goethe-Prüfungstext (max. 2x hören, 10 Fragen).</p>
 </div>
 </div>""", unsafe_allow_html=True)
-        if st.button("🎧 Hörverstehen starten ➔", type="primary", use_container_width=True, key="btn_start_listening"):
+        _l_lbl = f"🎧 Hörverstehen starten {_hub_badges.get('listening', '')} ➔".replace("  ", " ")
+        if st.button(_l_lbl, type="primary", use_container_width=True, key="btn_start_listening"):
             st.session_state.lsrw_module = "listening"
             st.query_params["mod"] = "listening"
             st.session_state.pop("lsrw_listening_data", None)
@@ -386,7 +400,8 @@ def _render_hub():
 <p style="font-size: 0.88rem; color: #475569; margin: 0;">Solitär-Karten aufdecken und spontan auf Deutsch ins Mikrofon sprechen (kein Text, nur Sprache).</p>
 </div>
 </div>""", unsafe_allow_html=True)
-        if st.button("🗣️ Mündlichen Ausdruck starten ➔", type="primary", use_container_width=True, key="btn_start_speaking"):
+        _s_lbl = f"🗣️ Mündlichen Ausdruck starten {_hub_badges.get('speaking', '')} ➔".replace("  ", " ")
+        if st.button(_s_lbl, type="primary", use_container_width=True, key="btn_start_speaking"):
             st.session_state.lsrw_module = "speaking"
             st.query_params["mod"] = "speaking"
             st.session_state.pop("lsrw_speaking_cards", None)
@@ -513,7 +528,8 @@ Aktuelles Modul: <strong>{curr_label}</strong> | Nächster Schritt: <strong>{nex
             st.query_params["mod"] = "hub"
             st.rerun()
 
-    # Direktnavigation zwischen den 4 LSRW-Modulen
+    # Direktnavigation zwischen den 4 LSRW-Modulen (shows ⚡ when instant from SQL, ⏳ when preloading)
+    _nav_badges = get_ui_module_badges([loop_topic]) if loop_topic else {}
     with st.container(key="lsrw_quick_nav"):
         c1, c2, c3, c4 = st.columns(4)
         modules_nav = [
@@ -525,7 +541,8 @@ Aktuelles Modul: <strong>{curr_label}</strong> | Nächster Schritt: <strong>{nex
         for mod_id, mod_label, col in modules_nav:
             with col:
                 is_active = (current_module == mod_id)
-                btn_txt = f"▶ {mod_label}" if is_active else mod_label
+                b_icon = "" if is_active else f" {_nav_badges.get(mod_id, '')}".rstrip()
+                btn_txt = f"▶ {mod_label}" if is_active else f"{mod_label}{b_icon}"
                 if st.button(btn_txt, key=f"nav_quick_{mod_id}_{position}", use_container_width=True, disabled=is_active):
                     _switch_to_module(mod_id, loop_topic)
 
@@ -588,25 +605,34 @@ def _render_reading_module():
             render_api_key_prompt("Leseverstehen (Reading)")
             return
         force_r = st.session_state.pop("lsrw_force_refresh_reading", False)
-        past_subs = storage.get_lsrw_submissions(pid, module="reading", limit=25)
-        topic_past = [s for s in past_subs if s.get("topic") == chosen_topic or chosen_topic in str(s.get("topic"))]
-        past_scenarios = [s.get("prompt_data", {}).get("paragraph1", {}).get("title") for s in topic_past if s.get("prompt_data")]
-        prior_topics = [t for t in learned_list if t != chosen_topic]
-        # Full-Screen Blur Modal Overlay with Catching Phrases (25s rotation)
-        render_phrase_loader("📖 Erstelle Lesetexte und Aufgaben zu Ihren Grammatikthemen...")
-        try:
-            data = generate_reading_exercise(
-                api_key, active_topics, lang="de",
-                force_refresh=force_r,
-                exclude_scenarios=past_scenarios,
-                prior_topics=prior_topics
-            )
-            st.session_state.lsrw_reading_data = data
+        prior_topics = [t for t in learned_list if t not in active_topics]
+        # Instant SQL / cache hit check — zero loading overlay & zero rerun loop!
+        cached_r = None if force_r else get_cached_exercise("reading", active_topics)
+        if cached_r:
+            st.session_state.lsrw_reading_data = cached_r
             st.session_state.lsrw_reading_submitted = False
-            st.rerun()
-        except Exception as e:
-            st.error(f"Fehler bei der Aufgabenerstellung: {e}")
-            return
+        else:
+            past_subs = storage.get_lsrw_submissions(pid, module="reading", limit=25)
+            topic_past = [s for s in past_subs if s.get("topic") == chosen_topic or chosen_topic in str(s.get("topic"))]
+            past_scenarios = [s.get("prompt_data", {}).get("paragraph1", {}).get("title") for s in topic_past if s.get("prompt_data")]
+            render_phrase_loader("📖 Erstelle Lesetexte und Aufgaben zu Ihren Grammatikthemen...")
+            try:
+                data = generate_reading_exercise(
+                    api_key, active_topics, lang="de",
+                    force_refresh=force_r,
+                    exclude_scenarios=past_scenarios,
+                    prior_topics=prior_topics
+                )
+                st.session_state.lsrw_reading_data = data
+                st.session_state.lsrw_reading_submitted = False
+            except Exception as e:
+                dismiss_phrase_loader()
+                st.error(f"Fehler bei der Aufgabenerstellung: {e}")
+                return
+
+    # Silently prefetch Writing, Listening & Speaking into SQL while user reads!
+    if api_key and active_topics:
+        trigger_prefetch(api_key, active_topics, exclude_module="reading", prior_topics=[t for t in learned_list if t not in active_topics])
 
     dismiss_phrase_loader()
     data = st.session_state.lsrw_reading_data
@@ -821,30 +847,39 @@ def _render_writing_module():
             render_api_key_prompt("Schriftlicher Ausdruck (Writing)")
             return
         force_r = st.session_state.pop("lsrw_force_refresh_writing", False)
-        past_subs = storage.get_lsrw_submissions(pid, module="writing", limit=25)
-        topic_past = [s for s in past_subs if s.get("topic") == chosen_topic or chosen_topic in str(s.get("topic"))]
-        past_scenarios = []
-        for s in topic_past:
-            pd = s.get("prompt_data", {})
-            sc = pd.get("scenario_de") or pd.get("type") or pd.get("instructions_de")
-            if sc and sc not in past_scenarios:
-                past_scenarios.append(sc[:80])
-        prior_topics = [t for t in learned_list if t != chosen_topic]
-        # Full-Screen Blur Modal Overlay with Catching Phrases (25s rotation)
-        render_phrase_loader("✍️ Erstelle Prüfungsaufgabe (Schreiben)...")
-        try:
-            data = generate_writing_prompt(
-                api_key, active_topics, lang="de",
-                force_refresh=force_r,
-                exclude_scenarios=past_scenarios,
-                prior_topics=prior_topics
-            )
-            st.session_state.lsrw_writing_data = data
+        prior_topics = [t for t in learned_list if t not in active_topics]
+        # Instant SQL / cache hit check — zero loading overlay & zero rerun loop!
+        cached_w = None if force_r else get_cached_exercise("writing", active_topics)
+        if cached_w:
+            st.session_state.lsrw_writing_data = cached_w
             st.session_state.lsrw_writing_evaluated = False
-            st.rerun()
-        except Exception as e:
-            st.error(f"Fehler bei der Aufgabenerstellung: {e}")
-            return
+        else:
+            past_subs = storage.get_lsrw_submissions(pid, module="writing", limit=25)
+            topic_past = [s for s in past_subs if s.get("topic") == chosen_topic or chosen_topic in str(s.get("topic"))]
+            past_scenarios = []
+            for s in topic_past:
+                pd = s.get("prompt_data", {})
+                sc = pd.get("scenario_de") or pd.get("type") or pd.get("instructions_de")
+                if sc and sc not in past_scenarios:
+                    past_scenarios.append(sc[:80])
+            render_phrase_loader("✍️ Erstelle Prüfungsaufgabe (Schreiben)...")
+            try:
+                data = generate_writing_prompt(
+                    api_key, active_topics, lang="de",
+                    force_refresh=force_r,
+                    exclude_scenarios=past_scenarios,
+                    prior_topics=prior_topics
+                )
+                st.session_state.lsrw_writing_data = data
+                st.session_state.lsrw_writing_evaluated = False
+            except Exception as e:
+                dismiss_phrase_loader()
+                st.error(f"Fehler bei der Aufgabenerstellung: {e}")
+                return
+
+    # Silently prefetch Reading, Listening & Speaking into SQL while user writes!
+    if api_key and active_topics:
+        trigger_prefetch(api_key, active_topics, exclude_module="writing", prior_topics=[t for t in learned_list if t not in active_topics])
 
     dismiss_phrase_loader()
     data = st.session_state.lsrw_writing_data
@@ -1045,26 +1080,33 @@ Klicken Sie auf 🔊, um den Satz anzuhören. Der Satztext bleibt verborgen!
 
     if "lsrw_listening_data" not in st.session_state:
         force_r = st.session_state.pop("lsrw_force_refresh_listening_easy", False)
-        past_subs = storage.get_lsrw_submissions(pid, module="listening", limit=25)
-        topic_past = [s for s in past_subs if s.get("topic") in topics or any(t in str(s.get("topic")) for t in topics)]
-        past_scenarios = [s.get("prompt_data", {}).get("title") for s in topic_past if s.get("prompt_data")]
         learned_list = [t["topic"] for t in storage.get_learned_topics(pid)]
         prior_topics = [t for t in learned_list if t not in topics]
-        # Full-Screen Blur Modal Overlay with Catching Phrases (25s rotation)
-        render_phrase_loader("🎧 Erstelle 5 Hörübungen zu Ihren Grammatikthemen...")
-        try:
-            data = generate_listening_exercise(
-                api_key, topics, lang="de",
-                force_refresh=force_r,
-                exclude_scenarios=past_scenarios,
-                prior_topics=prior_topics
-            )
-            st.session_state.lsrw_listening_data = data
+        cached_le = None if force_r else get_cached_exercise("listening_easy", topics)
+        if cached_le:
+            st.session_state.lsrw_listening_data = cached_le
             st.session_state.lsrw_listening_submitted = False
-            st.rerun()
-        except Exception as e:
-            st.error(f"Fehler bei der Audioerstellung: {e}")
-            return
+        else:
+            past_subs = storage.get_lsrw_submissions(pid, module="listening", limit=25)
+            topic_past = [s for s in past_subs if s.get("topic") in topics or any(t in str(s.get("topic")) for t in topics)]
+            past_scenarios = [s.get("prompt_data", {}).get("title") for s in topic_past if s.get("prompt_data")]
+            render_phrase_loader("🎧 Erstelle 5 Hörübungen zu Ihren Grammatikthemen...")
+            try:
+                data = generate_listening_exercise(
+                    api_key, topics, lang="de",
+                    force_refresh=force_r,
+                    exclude_scenarios=past_scenarios,
+                    prior_topics=prior_topics
+                )
+                st.session_state.lsrw_listening_data = data
+                st.session_state.lsrw_listening_submitted = False
+            except Exception as e:
+                dismiss_phrase_loader()
+                st.error(f"Fehler bei der Audioerstellung: {e}")
+                return
+
+    if api_key and topics:
+        trigger_prefetch(api_key, topics, exclude_module="listening_easy")
 
     dismiss_phrase_loader()
     data = st.session_state.lsrw_listening_data
@@ -1202,27 +1244,35 @@ Nach dem zweiten Mal ist das Abspielen gesperrt. Beantworten Sie anschließend d
 
     if "lsrw_real_data" not in st.session_state:
         force_r = st.session_state.pop("lsrw_force_refresh_listening_real", False)
-        past_subs = storage.get_lsrw_submissions(pid, module="listening", limit=25)
-        topic_past = [s for s in past_subs if s.get("topic") in topics or any(t in str(s.get("topic")) for t in topics)]
-        past_scenarios = [s.get("prompt_data", {}).get("title") for s in topic_past if s.get("prompt_data")]
         learned_list = [t["topic"] for t in storage.get_learned_topics(pid)]
         prior_topics = [t for t in learned_list if t not in topics]
-        # Full-Screen Blur Modal Overlay with Catching Phrases (25s rotation)
-        render_phrase_loader("🎧 Generiere zusammenhängenden Goethe-Prüfungstext und 5 Fragen...")
-        try:
-            data = generate_real_listening_exam(
-                api_key, topics,
-                force_refresh=force_r,
-                exclude_scenarios=past_scenarios,
-                prior_topics=prior_topics
-            )
-            st.session_state.lsrw_real_data = data
+        cached_lr = None if force_r else get_cached_exercise("listening_real", topics)
+        if cached_lr:
+            st.session_state.lsrw_real_data = cached_lr
             st.session_state.lsrw_real_submitted = False
             st.session_state["lsrw_real_play_count"] = 0
-            st.rerun()
-        except Exception as e:
-            st.error(f"Fehler bei der Prüfungserstellung: {e}")
-            return
+        else:
+            past_subs = storage.get_lsrw_submissions(pid, module="listening", limit=25)
+            topic_past = [s for s in past_subs if s.get("topic") in topics or any(t in str(s.get("topic")) for t in topics)]
+            past_scenarios = [s.get("prompt_data", {}).get("title") for s in topic_past if s.get("prompt_data")]
+            render_phrase_loader("🎧 Generiere zusammenhängenden Goethe-Prüfungstext und 5 Fragen...")
+            try:
+                data = generate_real_listening_exam(
+                    api_key, topics,
+                    force_refresh=force_r,
+                    exclude_scenarios=past_scenarios,
+                    prior_topics=prior_topics
+                )
+                st.session_state.lsrw_real_data = data
+                st.session_state.lsrw_real_submitted = False
+                st.session_state["lsrw_real_play_count"] = 0
+            except Exception as e:
+                dismiss_phrase_loader()
+                st.error(f"Fehler bei der Prüfungserstellung: {e}")
+                return
+
+    if api_key and topics:
+        trigger_prefetch(api_key, topics, exclude_module="listening_real")
 
     dismiss_phrase_loader()
     data = st.session_state.lsrw_real_data
@@ -1433,26 +1483,34 @@ Sprechen Sie anschließend frei und auf Deutsch über das Thema in Ihr Mikrofon 
             render_api_key_prompt("Mündlicher Ausdruck (Sprechen)")
             return
         force_r = st.session_state.pop("lsrw_force_refresh_speaking", False)
-        past_subs = storage.get_lsrw_submissions(pid, module="speaking", limit=25)
-        topic_past = [s for s in past_subs if s.get("topic") == chosen_topic or chosen_topic in str(s.get("topic"))]
-        past_scenarios = [s.get("prompt_data", {}).get("card_title") for s in topic_past if s.get("prompt_data")]
-        prior_topics = [t for t in learned_list if t != chosen_topic]
-        # Full-Screen Blur Modal Overlay with Catching Phrases (25s rotation)
-        render_phrase_loader("🃏 Generiere 8 Prüfungskarten...")
-        try:
-            cards = generate_speaking_cards(
-                api_key, active_topics,
-                force_refresh=force_r,
-                exclude_scenarios=past_scenarios,
-                prior_topics=prior_topics
-            )
-            st.session_state.lsrw_speaking_cards = cards
+        prior_topics = [t for t in learned_list if t not in active_topics]
+        cached_sp = None if force_r else get_cached_exercise("speaking", active_topics)
+        if cached_sp:
+            st.session_state.lsrw_speaking_cards = cached_sp
             st.session_state.lsrw_speaking_revealed = None
             st.session_state.lsrw_speaking_evaluated = False
-            st.rerun()
-        except Exception as e:
-            st.error(f"Fehler beim Erstellen der Karten: {e}")
-            return
+        else:
+            past_subs = storage.get_lsrw_submissions(pid, module="speaking", limit=25)
+            topic_past = [s for s in past_subs if s.get("topic") == chosen_topic or chosen_topic in str(s.get("topic"))]
+            past_scenarios = [s.get("prompt_data", {}).get("card_title") for s in topic_past if s.get("prompt_data")]
+            render_phrase_loader("🃏 Generiere 8 Prüfungskarten...")
+            try:
+                cards = generate_speaking_cards(
+                    api_key, active_topics,
+                    force_refresh=force_r,
+                    exclude_scenarios=past_scenarios,
+                    prior_topics=prior_topics
+                )
+                st.session_state.lsrw_speaking_cards = cards
+                st.session_state.lsrw_speaking_revealed = None
+                st.session_state.lsrw_speaking_evaluated = False
+            except Exception as e:
+                dismiss_phrase_loader()
+                st.error(f"Fehler beim Erstellen der Karten: {e}")
+                return
+
+    if api_key and active_topics:
+        trigger_prefetch(api_key, active_topics, exclude_module="speaking", prior_topics=[t for t in learned_list if t not in active_topics])
 
     dismiss_phrase_loader()
     cards = st.session_state.lsrw_speaking_cards

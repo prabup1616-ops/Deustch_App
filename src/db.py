@@ -5,11 +5,16 @@ and graceful offline fallback to local JSON.
 """
 import os
 import json
+import time
 import logging
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List, Optional, Set
 from datetime import datetime
 
 logger = logging.getLogger(__name__)
+
+# Short TTL cache so we don't open a brand-new Neon TCP+TLS connection on every helper call
+_DB_STATUS_CACHE: Dict[str, Any] = {"ok": False, "ts": 0.0}
+_DB_STATUS_TTL_SEC = 60.0
 
 try:
     import psycopg2
@@ -59,18 +64,25 @@ def get_database_url() -> str:
     return ""
 
 
-def is_db_connected() -> bool:
-    """Checks whether a valid database connection can be established."""
+def is_db_connected(force_check: bool = False) -> bool:
+    """Checks whether a valid database connection can be established (cached 60s)."""
     if not PSYCOPG2_AVAILABLE:
         return False
     url = get_database_url()
     if not url:
         return False
+    now = time.time()
+    if not force_check and (now - _DB_STATUS_CACHE["ts"]) < _DB_STATUS_TTL_SEC:
+        return bool(_DB_STATUS_CACHE["ok"])
     try:
         conn = psycopg2.connect(url, connect_timeout=3)
         conn.close()
+        _DB_STATUS_CACHE["ok"] = True
+        _DB_STATUS_CACHE["ts"] = now
         return True
     except Exception:
+        _DB_STATUS_CACHE["ok"] = False
+        _DB_STATUS_CACHE["ts"] = now
         return False
 
 
@@ -347,14 +359,14 @@ def db_save_exercise_to_bank(module: str, topic: str, exercise_data: Dict[str, A
 
 
 def db_count_bank_exercises(module: str, topic: str) -> int:
-    """Returns number of saved exercises available in the bank for a topic."""
+    """Returns number of saved exercises available in the bank for a topic (case-insensitive)."""
     conn = _get_connection()
     if not conn:
         return 0
     try:
         with conn.cursor() as cur:
             cur.execute("""
-            SELECT COUNT(*) FROM exercise_bank WHERE module = %s AND topic = %s;
+            SELECT COUNT(*) FROM exercise_bank WHERE LOWER(module) = LOWER(%s) AND LOWER(topic) = LOWER(%s);
             """, (module, topic))
             row = cur.fetchone()
             return row[0] if row else 0
@@ -365,8 +377,26 @@ def db_count_bank_exercises(module: str, topic: str) -> int:
         conn.close()
 
 
+def db_get_cached_modules_for_topic(topic: str) -> Set[str]:
+    """Returns the set of module names that already have saved exercises for this topic in SQL."""
+    conn = _get_connection()
+    if not conn:
+        return set()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+            SELECT DISTINCT LOWER(module) FROM exercise_bank WHERE LOWER(topic) = LOWER(%s);
+            """, (topic,))
+            return {row[0] for row in cur.fetchall() if row and row[0]}
+    except Exception as e:
+        logger.error(f"db_get_cached_modules_for_topic error: {e}")
+        return set()
+    finally:
+        conn.close()
+
+
 def db_get_bank_exercises(module: str, topic: str) -> List[Dict[str, Any]]:
-    """Retrieves all saved exercises for a topic in the bank."""
+    """Retrieves all saved exercises for a topic in the bank (case-insensitive)."""
     conn = _get_connection()
     if not conn:
         return []
@@ -374,7 +404,7 @@ def db_get_bank_exercises(module: str, topic: str) -> List[Dict[str, Any]]:
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
             cur.execute("""
             SELECT id, exercise_data, created_at FROM exercise_bank
-            WHERE module = %s AND topic = %s
+            WHERE LOWER(module) = LOWER(%s) AND LOWER(topic) = LOWER(%s)
             ORDER BY created_at DESC;
             """, (module, topic))
             rows = cur.fetchall()
