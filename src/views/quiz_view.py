@@ -35,12 +35,8 @@ def render_quiz_view():
     # SUB-STAGE 1: LOBBY (Player Selection & Quiz Setup)
     # ==========================================================================
     if st.session_state.quiz_stage == "lobby":
-        st.markdown("""
-        <div class="home-hero" style="padding: 24px 30px;">
-            <h1 style="font-size: 2.2rem;">🎯 German B1 Daily Duel</h1>
-            <p style="font-size: 1.05rem;">162 Goethe B1 Questions • 50s Timer Per Question • Multi-Attempt Normalization</p>
-        </div>
-        """, unsafe_allow_html=True)
+        st.title("🎯 German B1 Daily Duel")
+        st.caption("162 Goethe B1 Questions • 50s Timer Per Question • Multi-Attempt Normalization")
 
         col_setup, col_preview = st.columns([3, 2], gap="large")
 
@@ -109,7 +105,7 @@ def render_quiz_view():
             else:
                 active_topic = "Possessivartikel (Baseline)"
 
-            st.markdown("<br>", unsafe_allow_html=True)
+            st.write("")
 
             start_btn = st.button("🚀 START PRONOUN DUEL ➔", type="primary", use_container_width=True)
             if start_btn:
@@ -155,10 +151,12 @@ def render_quiz_view():
                 st.write(f"**Today's Leaderboard ({len(today_board)} player(s) played):**")
                 for rank, p in enumerate(today_board[:5], start=1):
                     medal = "🥇" if rank == 1 else "🥈" if rank == 2 else "🥉" if rank == 3 else f"#{rank}"
-                    st.markdown(f"""<div style="display: flex; justify-content: space-between; align-items: center; background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 14px; margin-bottom: 8px;">
-<div><strong>{medal} {p['avatar']} {p['name']}</strong> ({p['attempts_count']} attempts)</div>
-<div style="font-weight: 700; color: #2563eb;">{p['average_score']:.2f} / 5.0</div>
-</div>""", unsafe_allow_html=True)
+                    with st.container(border=True):
+                        c_lb1, c_lb2 = st.columns([3, 1])
+                        with c_lb1:
+                            st.markdown(f"**{medal} {p['avatar']} {p['name']}** ({p['attempts_count']} attempts)")
+                        with c_lb2:
+                            st.markdown(f"**{p['average_score']:.2f} / 5.0**")
             else:
                 st.info("No one has taken today's challenge yet. Be the first to set the high score!")
 
@@ -186,16 +184,13 @@ def render_quiz_view():
 
         current_q = st.session_state.active_questions[curr_idx]
 
-        st.markdown(f"""
-        <div style="background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 100%); padding: 14px 20px; border-radius: 14px; color: white; display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-            <div style="font-size: 1.15rem; font-weight: 700;">
-                {p_avatar} Player: <strong>{p_name}</strong> | 🎯 {pack_title} • 📚 {st.session_state.get('active_topic', 'Possessivartikel')}
-            </div>
-            <div style="font-size: 0.95rem; background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px;">
-                Language: <strong>{'Telugu (తెలుగు)' if lang == 'te' else 'Kannada (ಕನ್ನಡ)'}</strong>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+        with st.container(border=True):
+            c_h1, c_h2 = st.columns([3, 1])
+            with c_h1:
+                st.markdown(f"**{p_avatar} Player:** {p_name} | 🎯 {pack_title} • 📚 {st.session_state.get('active_topic', 'Possessivartikel')}")
+            with c_h2:
+                lang_label = "Telugu (తెలుగు)" if lang == "te" else "Kannada (ಕನ್ನಡ)"
+                st.markdown(f"**Language:** {lang_label}")
 
         if st.session_state.get("retake_notice"):
             st.info(st.session_state.retake_notice)
@@ -205,15 +200,15 @@ def render_quiz_view():
         # 50s Countdown Timer strictly per question
         render_50sec_timer(curr_idx, st.session_state.q_start_time)
 
-        # Question Card with Language Isolation
-        prompt_html = f'<div class="prompt-box-te">నెం. {curr_idx + 1}: {current_q["prompt_te"]}</div>' if lang == "te" else f'<div class="prompt-box-kn">ಸಂ. {curr_idx + 1}: {current_q["prompt_kn"]}</div>'
-        st.markdown(f"""<div class="question-card-anim">
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-<span style="font-weight: 800; color: #1e3a8a; font-size: 1.25rem;">QUESTION {curr_idx + 1} OF 5</span>
-<span style="color: #64748b; font-size: 0.9rem; font-weight: 600;">50 Seconds Limit</span>
-</div>
-{prompt_html}
-</div>""", unsafe_allow_html=True)
+        # Question Card with Language Isolation (native Streamlit components)
+        prompt_text = f"నెం. {curr_idx + 1}: {current_q['prompt_te']}" if lang == "te" else f"ಸಂ. {curr_idx + 1}: {current_q['prompt_kn']}"
+        with st.container(border=True):
+            c_q1, c_q2 = st.columns([3, 1])
+            with c_q1:
+                st.markdown(f"**QUESTION {curr_idx + 1} OF 5**")
+            with c_q2:
+                st.caption("50 Seconds Limit")
+            st.subheader(prompt_text)
 
         choice_key = f"q_step_{curr_idx}_{current_q['id']}"
         selected_option = st.radio(
@@ -315,25 +310,17 @@ def render_quiz_view():
 
         badge_title = "🎉 AUSGEZEICHNET! (PERFECT SCORE)" if score == 5 else "👏 SEHR GUT! (GREAT JOB)" if score >= 3 else "💪 GUTER VERSUCH! (GOOD EFFORT)"
 
-        st.markdown(f"""<div class="score-burst-card">
-<h2 style="margin: 0; color: #fef08a; font-size: 1.6rem;">{badge_title}</h2>
-<div class="score-number">{score} <span style="font-size: 2rem; color: #cbd5e1;">/ 5</span></div>
-<p style="font-size: 1.25rem; font-weight: 600; margin: 4px 0 16px 0;">{p_avatar} {p_name}</p>
-<div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
-<div style="background: rgba(255,255,255,0.12); padding: 8px 18px; border-radius: 12px;">
-<div style="font-size: 0.85rem; color: #cbd5e1;">Normalized Daily Average</div>
-<div style="font-size: 1.4rem; font-weight: 700; color: #67e8f9;">{stats['average_score']:.2f} / 5.0</div>
-</div>
-<div style="background: rgba(255,255,255,0.12); padding: 8px 18px; border-radius: 12px;">
-<div style="font-size: 0.85rem; color: #cbd5e1;">Attempts on this Set</div>
-<div style="font-size: 1.4rem; font-weight: 700; color: #a7f3d0;">{stats['attempts_count']}</div>
-</div>
-<div style="background: rgba(255,255,255,0.12); padding: 8px 18px; border-radius: 12px;">
-<div style="font-size: 0.85rem; color: #cbd5e1;">Best Score</div>
-<div style="font-size: 1.4rem; font-weight: 700; color: #fde047;">{stats['best_score']} / 5</div>
-</div>
-</div>
-</div>""", unsafe_allow_html=True)
+        with st.container(border=True):
+            st.subheader(badge_title)
+            st.markdown(f"## {score} / 5")
+            st.markdown(f"**{p_avatar} {p_name}**")
+            c_m1, c_m2, c_m3 = st.columns(3)
+            with c_m1:
+                st.metric("Normalized Daily Average", f"{stats['average_score']:.2f} / 5.0")
+            with c_m2:
+                st.metric("Attempts on this Set", f"{stats['attempts_count']}")
+            with c_m3:
+                st.metric("Best Score", f"{stats['best_score']} / 5")
 
         col_b1, col_b2, col_b3 = st.columns(3)
         with col_b1:
@@ -379,31 +366,22 @@ def render_quiz_view():
         if board:
             cols = st.columns(min(len(board), 3))
             medals = ["🥇 1st Place", "🥈 2nd Place", "🥉 3rd Place"]
-            border_colors = ["#f59e0b", "#94a3b8", "#b45309"]
 
             for idx in range(min(len(board), 3)):
                 entry = board[idx]
                 is_active = (entry["name"].lower() == p_name.lower())
                 with cols[idx]:
-                    st.markdown(f"""
-                    <div class="podium-card" style="border-color: {'#2563eb' if is_active else border_colors[idx]}; {'background: #f8fafc;' if is_active else ''}">
-                        <div style="font-size: 2.4rem;">{entry['avatar']}</div>
-                        <h3 style="margin: 4px 0; color: #1e293b;">{entry['name']} {'(You)' if is_active else ''}</h3>
-                        <span style="font-weight: 700; color: {border_colors[idx]}; font-size: 0.95rem;">{medals[idx]}</span>
-                        <hr style="margin: 10px 0; border: none; border-top: 1px solid #e2e8f0;">
-                        <div style="font-size: 1.7rem; font-weight: 800; color: #2563eb;">
-                            {entry['average_score']:.2f} <span style="font-size: 0.95rem; color: #64748b;">/ 5.0</span>
-                        </div>
-                        <div style="font-size: 0.85rem; color: #64748b; margin-top: 4px;">Normalized Average</div>
-                        <div style="background: #f1f5f9; border-radius: 8px; padding: 6px; font-size: 0.82rem; text-align: left; margin-top: 8px;">
-                            <div>🎯 <strong>Attempts:</strong> {entry['attempts_count']}</div>
-                            <div>⭐ <strong>Best:</strong> {entry['best_score']} / 5</div>
-                            <div>📊 <strong>Log:</strong> {entry['scores']}</div>
-                        </div>
-                    </div>
-                    """, unsafe_allow_html=True)
+                    with st.container(border=True):
+                        st.markdown(f"### {entry['avatar']} {entry['name']} {'(You)' if is_active else ''}")
+                        st.caption(medals[idx])
+                        st.metric("Normalized Average", f"{entry['average_score']:.2f} / 5.0")
+                        st.markdown(
+                            f"- 🎯 **Attempts:** {entry['attempts_count']}\n"
+                            f"- ⭐ **Best:** {entry['best_score']} / 5\n"
+                            f"- 📊 **Log:** {entry['scores']}"
+                        )
 
-            st.markdown("<br>", unsafe_allow_html=True)
+            st.write("")
             table_rows = []
             for rank, b_entry in enumerate(board, start=1):
                 table_rows.append({
@@ -440,7 +418,7 @@ def render_quiz_view():
                 tts_button(q["target_de"], f"rev_btn_{q['id']}")
 
                 if not is_right:
-                    st.markdown(f"<span style='color: #dc2626; font-weight: 600;'>Your Answer: {u_ans}</span>", unsafe_allow_html=True)
+                    st.error(f"Your Answer: {u_ans}")
 
                 st.markdown(f"""**Grammar Breakdown:**
 {q['explanation']}
