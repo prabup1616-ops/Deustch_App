@@ -18,10 +18,16 @@ _DB_STATUS_TTL_SEC = 60.0
 
 try:
     import psycopg2
+    from psycopg2 import pool as pg_pool
     from psycopg2.extras import RealDictCursor, Json
     PSYCOPG2_AVAILABLE = True
 except ImportError:
     PSYCOPG2_AVAILABLE = False
+
+import threading
+_CONN_POOL = None
+_CONN_POOL_LOCK = threading.Lock()
+_CONN_POOL_URL = ""
 
 
 def get_database_url() -> str:
@@ -86,16 +92,75 @@ def is_db_connected(force_check: bool = False) -> bool:
         return False
 
 
+def _get_pool(url: str):
+    """Returns a thread-safe reusable Neon PostgreSQL connection pool."""
+    global _CONN_POOL, _CONN_POOL_URL
+    if _CONN_POOL is not None and _CONN_POOL_URL == url:
+        return _CONN_POOL
+    with _CONN_POOL_LOCK:
+        if _CONN_POOL is not None and _CONN_POOL_URL == url:
+            return _CONN_POOL
+        if _CONN_POOL is not None:
+            try:
+                _CONN_POOL.closeall()
+            except Exception:
+                pass
+        _CONN_POOL = pg_pool.ThreadedConnectionPool(
+            minconn=1,
+            maxconn=8,
+            dsn=url,
+            connect_timeout=5,
+        )
+        _CONN_POOL_URL = url
+        return _CONN_POOL
+
+
+class _PooledConn:
+    """Thin proxy so existing `conn.close()` returns the connection to the pool."""
+    def __init__(self, raw_conn, pool_ref):
+        self._conn = raw_conn
+        self._pool = pool_ref
+        self._returned = False
+
+    def __getattr__(self, name):
+        return getattr(self._conn, name)
+
+    def close(self):
+        if self._returned:
+            return
+        self._returned = True
+        try:
+            if self._conn.closed:
+                self._pool.putconn(self._conn, close=True)
+            else:
+                self._pool.putconn(self._conn)
+        except Exception:
+            try:
+                self._conn.close()
+            except Exception:
+                pass
+
+
 def _get_connection():
-    """Returns an active PostgreSQL database connection."""
+    """Returns a warm pooled PostgreSQL connection (falls back to direct connect)."""
     url = get_database_url()
-    if not url:
+    if not url or not PSYCOPG2_AVAILABLE:
         return None
     try:
-        return psycopg2.connect(url, connect_timeout=5)
+        pool_ref = _get_pool(url)
+        raw = pool_ref.getconn()
+        # Neon can drop idle connections; transparently replace closed ones
+        if raw.closed != 0:
+            pool_ref.putconn(raw, close=True)
+            raw = pool_ref.getconn()
+        return _PooledConn(raw, pool_ref)
     except Exception as e:
-        logger.warning(f"Database connection error: {e}")
-        return None
+        logger.warning(f"Database connection pool error, trying direct connect: {e}")
+        try:
+            return psycopg2.connect(url, connect_timeout=5)
+        except Exception as e2:
+            logger.warning(f"Database connection error: {e2}")
+            return None
 
 
 def init_db():

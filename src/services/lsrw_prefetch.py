@@ -14,7 +14,7 @@ import time
 from typing import Any, Dict, List, Optional, Set
 
 from src.db import db_get_cached_modules_for_topic, is_db_connected
-from src.lsrw_cache import get_cached_exercise
+from src.lsrw_cache import _get_cache_key, load_cache
 from src.ai_service import (
     generate_listening_exercise,
     generate_reading_exercise,
@@ -40,6 +40,8 @@ _LOCK = threading.Lock()
 _JOB_STATUS: Dict[str, Dict[str, str]] = {}      # topic_key -> {mod: "pending"|"generating"|"ready"|"error"}
 _LAST_ERROR: Dict[str, Dict[str, str]] = {}      # topic_key -> {mod: error_msg}
 _RETRY_AFTER: Dict[str, Dict[str, float]] = {}   # topic_key -> {mod: unix_ts}
+_READY_CACHE: Dict[str, tuple] = {}              # topic_key -> (timestamp, set_of_ready_mods)
+_READY_CACHE_TTL_SEC = 15.0
 _RETRY_COOLDOWN_SEC = 180.0
 
 
@@ -54,25 +56,40 @@ def _canonical_topic_list(topics: List[str]) -> List[str]:
     return [unique[k] for k in sorted(unique.keys())]
 
 
-def _detect_ready_modules(topics: List[str]) -> Set[str]:
-    """Single-query SQL check + local cache fallback for all already-saved modules."""
+def _detect_ready_modules(topics: List[str], force_refresh: bool = False) -> Set[str]:
+    """Single-query SQL check + local JSON cache check, cached for 15s to eliminate lag."""
     ready: Set[str] = set()
     clean_list = _canonical_topic_list(topics)
     if not clean_list:
         return ready
+    topic_key = normalize_topic_key(clean_list)
+    now = time.time()
+    if not force_refresh:
+        with _LOCK:
+            cached_entry = _READY_CACHE.get(topic_key)
+            if cached_entry and (now - cached_entry[0]) < _READY_CACHE_TTL_SEC:
+                return set(cached_entry[1])
+
     topic_str = ", ".join(sorted(clean_list))
     if is_db_connected():
         try:
             ready.update(db_get_cached_modules_for_topic(topic_str))
         except Exception:
             pass
-    for mod in ALL_PREFETCH_MODULES:
-        if mod not in ready:
-            try:
-                if get_cached_exercise(mod, clean_list):
+
+    # Check ONLY local JSON cache (no extra SQL round-trips!)
+    try:
+        local_data = load_cache()
+        for mod in ALL_PREFETCH_MODULES:
+            if mod not in ready:
+                key = _get_cache_key(mod, clean_list)
+                if local_data.get(mod, {}).get(key):
                     ready.add(mod)
-            except Exception:
-                pass
+    except Exception:
+        pass
+
+    with _LOCK:
+        _READY_CACHE[topic_key] = (now, set(ready))
     return ready
 
 
@@ -85,10 +102,12 @@ def _run_prefetch_job(
 ) -> None:
     """Worker thread: generates a single LSRW module and saves it straight to SQL + cache."""
     try:
+        from src.lsrw_cache import get_cached_exercise as _bg_get_cached
         # Double-check cache right before spending an AI call
-        if get_cached_exercise(mod, topics):
+        if _bg_get_cached(mod, topics):
             with _LOCK:
                 _JOB_STATUS.setdefault(topic_key, {})[mod] = "ready"
+                _READY_CACHE.pop(topic_key, None)
             return
 
         if mod == "reading":
@@ -104,6 +123,7 @@ def _run_prefetch_job(
 
         with _LOCK:
             _JOB_STATUS.setdefault(topic_key, {})[mod] = "ready"
+            _READY_CACHE.pop(topic_key, None)
             _LAST_ERROR.get(topic_key, {}).pop(mod, None)
     except Exception as err:
         logger.warning(f"Background prefetch failed for ({topic_key}, {mod}): {err}")
@@ -191,9 +211,9 @@ def get_prefetch_status(topics: List[str]) -> Dict[str, str]:
         return result
 
 
-def get_ui_module_badges(topics: List[str]) -> Dict[str, str]:
+def get_ui_module_badges(topics: List[str], status_map: Optional[Dict[str, str]] = None) -> Dict[str, str]:
     """Returns compact icon badges for the 4 main LSRW modules ('reading','writing','listening','speaking')."""
-    st_map = get_prefetch_status(topics)
+    st_map = status_map if status_map is not None else get_prefetch_status(topics)
     def _icon(val: str) -> str:
         if val == "ready":
             return "⚡"

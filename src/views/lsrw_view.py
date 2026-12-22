@@ -369,9 +369,8 @@ def _render_hub():
         _switch_to_module("reading", _next_topic)
 
     # Silently ensure all 4 modules are preloading / saved in SQL for current topics
-    if api_key and topic_names:
-        trigger_prefetch(api_key, topic_names)
-    _hub_badges = get_ui_module_badges(topic_names) if topic_names else {}
+    _prefetch_status = trigger_prefetch(api_key, topic_names) if (api_key and topic_names) else None
+    _hub_badges = get_ui_module_badges(topic_names, status_map=_prefetch_status) if topic_names else {}
 
     # Die 4 Prüfungsmodule (LSRW) — directly below topics for instant access
     st.markdown("---")
