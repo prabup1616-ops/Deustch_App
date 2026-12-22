@@ -1197,4 +1197,37 @@ html, body, .stApp {
         font-size: 0.78rem !important;
         padding: 7px 8px !important;
     }
+
+    /* Mobile-optimized Sign In / Create Account page */
+    .st-key-login_page_shell > [data-testid="stHorizontalBlock"] {
+        gap: 0 !important;
+    }
+    .st-key-login_page_shell > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:empty,
+    .st-key-login_page_shell > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:not(:has(*)) {
+        display: none !important;
+    }
+    .st-key-auth_mode_switcher [data-testid="stHorizontalBlock"] {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+        width: 100% !important;
+    }
+    .st-key-auth_mode_switcher button {
+        min-height: 44px !important;
+        font-size: 0.88rem !important;
+        font-weight: 800 !important;
+    }
+    .login-hero {
+        padding: 14px 12px !important;
+        margin-bottom: 8px !important;
+    }
+}
+
+/* Desktop auth switcher polish */
+.st-key-auth_mode_switcher {
+    margin-bottom: 8px;
+}
+.st-key-auth_mode_switcher button {
+    min-height: 44px !important;
+    font-weight: 800 !important;
 }
