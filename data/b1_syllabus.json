@@ -1,0 +1,286 @@
+{
+  "sources": [
+    {
+      "label": "Klett Linie 1 (A1–B2 Grammar)",
+      "url": "https://www.klett-sprachen.de/downloads/12572/linie-1-grammatikthemen-a1-a2-b1-b2/pdf"
+    },
+    {
+      "label": "Hueber Motive B1",
+      "url": "https://legacy.hueber.de/shared/elka/Internet_Inhaltsverz/Red1/9783190018826_Inhalt.pdf"
+    },
+    {
+      "label": "Hueber Momente B1.2",
+      "url": "https://www.hueber.de/media/36/Momente_KB_B1_2_Inhalt.pdf"
+    },
+    {
+      "label": "telc einfach gut! B1 Grammar",
+      "url": "https://www.telc.net/fileadmin/user_upload/Demos/einfach_gut_b1_demo/documents/pdf/Grammatik_B1_Grammatik.pdf"
+    },
+    {
+      "label": "Goethe-Zertifikat B1 Official Word List (~2,400 words)",
+      "url": "https://www.goethe.de/pro/relaunch/prf/en/Goethe-Zertifikat_B1_Wortliste.pdf"
+    }
+  ],
+  "parts": [
+    {
+      "id": "part1",
+      "title": "Part 1: A2 Revision (Check for Gaps)",
+      "categories": [
+        {
+          "id": "a2_cases",
+          "title": "Cases",
+          "topics": [
+            { "id": "a2_dative_articles_poss", "label": "Dative articles and possessives", "lsrw_topic": "Dativ Artikel und Possessivartikel" },
+            { "id": "a2_verbs_dat_akk", "label": "Verbs with dative + accusative", "lsrw_topic": "Verben mit Dativ und Akkusativ" },
+            { "id": "a2_two_way_preps", "label": "Two-way prepositions (Wechselpräpositionen)", "lsrw_topic": "Präpositionen (Wechselpräpositionen)" },
+            { "id": "a2_position_verbs", "label": "Position verbs (stehen/stellen, liegen/legen, sitzen/setzen, hängen)", "lsrw_topic": "Positionsverben (stehen/stellen, liegen/legen, sitzen/setzen, hängen)" }
+          ]
+        },
+        {
+          "id": "a2_prepositions",
+          "title": "Prepositions",
+          "topics": [
+            { "id": "a2_akk_preps", "label": "Accusative prepositions (für, gegen, ohne, durch)", "lsrw_topic": "Präpositionen mit Akkusativ (für, gegen, ohne, durch)" },
+            { "id": "a2_local_preps", "label": "Local prepositions", "lsrw_topic": "Lokale Präpositionen" },
+            { "id": "a2_time_preps", "label": "Time prepositions", "lsrw_topic": "Temporale Präpositionen" }
+          ]
+        },
+        {
+          "id": "a2_adjectives",
+          "title": "Adjectives",
+          "topics": [
+            { "id": "a2_adj_def_indef", "label": "Adjective endings after definite and indefinite articles", "lsrw_topic": "Adjektivdeklination" },
+            { "id": "a2_comparative", "label": "Comparative", "lsrw_topic": "Komparativ und Superlativ" },
+            { "id": "a2_superlative", "label": "Superlative", "lsrw_topic": "Komparativ und Superlativ" },
+            { "id": "a2_als_so_wie", "label": "Comparisons: als / so … wie", "lsrw_topic": "Vergleiche mit als und so wie" }
+          ]
+        },
+        {
+          "id": "a2_verbs",
+          "title": "Verbs",
+          "topics": [
+            { "id": "a2_perfekt", "label": "Perfekt", "lsrw_topic": "Perfekt" },
+            { "id": "a2_praeteritum_modals", "label": "Präteritum (including modals)", "lsrw_topic": "Perfekt vs Präteritum" },
+            { "id": "a2_reflexive_verbs", "label": "Reflexive verbs", "lsrw_topic": "Reflexive Verben" },
+            { "id": "a2_verbs_preps", "label": "Verbs with prepositions", "lsrw_topic": "Verben mit Präpositionen" },
+            { "id": "a2_werden", "label": "werden", "lsrw_topic": "Das Verb werden" },
+            { "id": "a2_lassen", "label": "lassen", "lsrw_topic": "Das Verb lassen" },
+            { "id": "a2_future_present", "label": "Future with the present tense", "lsrw_topic": "Zukunft mit Präsens" }
+          ]
+        },
+        {
+          "id": "a2_konjunktiv2",
+          "title": "Konjunktiv II",
+          "topics": [
+            { "id": "a2_k2_polite_advice", "label": "Polite requests and advice", "lsrw_topic": "Konjunktiv II (höfliche Bitten und Ratschläge)" }
+          ]
+        },
+        {
+          "id": "a2_clauses",
+          "title": "Clauses",
+          "topics": [
+            { "id": "a2_weil", "label": "weil", "lsrw_topic": "Nebensatz (dass, ob, weil)" },
+            { "id": "a2_dass", "label": "dass", "lsrw_topic": "Nebensatz (dass, ob, weil)" },
+            { "id": "a2_wenn_als", "label": "wenn / als", "lsrw_topic": "wenn vs als" },
+            { "id": "a2_bevor", "label": "bevor", "lsrw_topic": "Temporale Nebensätze (bevor)" },
+            { "id": "a2_damit", "label": "damit", "lsrw_topic": "weil / obwohl / damit" },
+            { "id": "a2_ob_indirect", "label": "ob and indirect questions", "lsrw_topic": "Indirekte Fragen mit ob und W-Wörtern" },
+            { "id": "a2_deshalb", "label": "deshalb", "lsrw_topic": "Konnektoren (deshalb, darum, deswegen)" },
+            { "id": "a2_rel_nom", "label": "Relative clauses (nominative)", "lsrw_topic": "Relativsatz" }
+          ]
+        },
+        {
+          "id": "a2_words",
+          "title": "Words",
+          "topics": [
+            { "id": "a2_was_fuer_ein", "label": "Was für ein?", "lsrw_topic": "Was für ein?" },
+            { "id": "a2_dieser", "label": "dieser / diese / dieses", "lsrw_topic": "Demonstrativartikel (dieser/diese/dieses)" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part2",
+      "title": "Part 2: B1 Grammar",
+      "categories": [
+        {
+          "id": "b1_tenses",
+          "title": "Tenses",
+          "topics": [
+            { "id": "b1_praet_perf_modals", "label": "Präteritum (consolidate) and Perfekt with modal verbs", "lsrw_topic": "Präteritum und Perfekt mit Modalverben" },
+            { "id": "b1_plusquamperfekt", "label": "Plusquamperfekt", "lsrw_topic": "Plusquamperfekt" },
+            { "id": "b1_futur1", "label": "Futur I", "lsrw_topic": "Futur I" }
+          ]
+        },
+        {
+          "id": "b1_passive",
+          "title": "Passive (Passiv)",
+          "topics": [
+            { "id": "b1_passiv_pres_praet", "label": "Passive: Present and Präteritum", "lsrw_topic": "Passiv (Präsens und Präteritum)" },
+            { "id": "b1_passiv_perfekt", "label": "Passive: Perfekt", "lsrw_topic": "Passiv (Perfekt)" },
+            { "id": "b1_passiv_modals", "label": "Passive with modal verbs", "lsrw_topic": "Passiv mit Modalverben" },
+            { "id": "b1_passiv_von", "label": "Agent with von", "lsrw_topic": "Passiv mit von" }
+          ]
+        },
+        {
+          "id": "b1_konjunktiv2",
+          "title": "Konjunktiv II",
+          "topics": [
+            { "id": "b1_k2_wishes_conditions", "label": "Wishes and unreal conditions (wenn …)", "lsrw_topic": "Konjunktiv II (Wünsche und irreale Bedingungen)" },
+            { "id": "b1_k2_assumptions", "label": "Assumptions", "lsrw_topic": "Konjunktiv II (Vermutungen)" },
+            { "id": "b1_k2_past", "label": "Past (hätte/wäre + participle)", "lsrw_topic": "Konjunktiv II der Vergangenheit" },
+            { "id": "b1_k2_als_ob", "label": "als ob", "lsrw_topic": "Konjunktiv II mit als ob" }
+          ]
+        },
+        {
+          "id": "b1_subordinate",
+          "title": "Subordinate Clauses",
+          "topics": [
+            { "id": "b1_obwohl", "label": "obwohl", "lsrw_topic": "weil / obwohl / damit" },
+            { "id": "b1_als_immer_wenn", "label": "als / (immer) wenn", "lsrw_topic": "wenn vs als" },
+            { "id": "b1_waehrend_bevor_nachdem", "label": "während, bevor, nachdem", "lsrw_topic": "Temporale Nebensätze (während, bevor, nachdem)" },
+            { "id": "b1_seit_bis_sobald_solange", "label": "seit/seitdem, bis, sobald, solange", "lsrw_topic": "Temporale Nebensätze (seitdem, bis, sobald, solange)" },
+            { "id": "b1_da_falls", "label": "da, falls", "lsrw_topic": "Nebensätze mit da und falls" },
+            { "id": "b1_damit_um_zu", "label": "damit vs. um … zu", "lsrw_topic": "Finalsätze (damit vs. um … zu)" },
+            { "id": "b1_indem", "label": "indem", "lsrw_topic": "Modalsatz mit indem" },
+            { "id": "b1_so_dass", "label": "so …, dass", "lsrw_topic": "Konsekutivsatz (so …, dass)" }
+          ]
+        },
+        {
+          "id": "b1_infinitive",
+          "title": "Infinitive Constructions",
+          "topics": [
+            { "id": "b1_inf_zu", "label": "Infinitive with zu", "lsrw_topic": "Infinitiv mit zu" },
+            { "id": "b1_ohne_statt_zu", "label": "ohne … zu, (an)statt … zu, ohne dass, statt dass", "lsrw_topic": "ohne zu / anstatt zu / ohne dass / statt dass" },
+            { "id": "b1_brauchen_zu", "label": "nicht/nur/kein … brauchen zu", "lsrw_topic": "nicht brauchen zu" }
+          ]
+        },
+        {
+          "id": "b1_connectors",
+          "title": "Connectors",
+          "topics": [
+            { "id": "b1_deshalb_naemlich_trotzdem", "label": "deshalb, deswegen, daher, darum, nämlich, trotzdem", "lsrw_topic": "Konnektoren (deshalb, deswegen, daher, darum, nämlich, trotzdem)" },
+            { "id": "b1_sondern", "label": "sondern", "lsrw_topic": "Konnektor sondern" },
+            { "id": "b1_sowohl_nicht_nur", "label": "sowohl … als auch, nicht nur … sondern auch", "lsrw_topic": "Doppelkonnektoren (sowohl … als auch, nicht nur … sondern auch)" },
+            { "id": "b1_entweder_weder_zwar", "label": "entweder … oder, weder … noch, zwar … aber", "lsrw_topic": "Doppelkonnektoren (entweder … oder, weder … noch, zwar … aber)" },
+            { "id": "b1_je_desto", "label": "je … desto/umso", "lsrw_topic": "je … desto / umso" }
+          ]
+        },
+        {
+          "id": "b1_relative",
+          "title": "Relative Clauses",
+          "topics": [
+            { "id": "b1_rel_akk_dat", "label": "Relative clauses: accusative and dative", "lsrw_topic": "Relativsatz (Akkusativ und Dativ)" },
+            { "id": "b1_rel_preps", "label": "Relative clauses with prepositions", "lsrw_topic": "Relativsatz mit Präpositionen" },
+            { "id": "b1_rel_was_wo", "label": "Relative clauses with was and wo", "lsrw_topic": "Relativsatz mit was und wo" },
+            { "id": "b1_rel_genitive", "label": "Relative clauses: genitive (dessen, deren)", "lsrw_topic": "Relativsatz im Genitiv (dessen, deren)" }
+          ]
+        },
+        {
+          "id": "b1_nouns_cases_adj",
+          "title": "Nouns, Cases & Adjectives",
+          "topics": [
+            { "id": "b1_genitive", "label": "Genitive", "lsrw_topic": "Genitiv" },
+            { "id": "b1_genitive_preps", "label": "Genitive prepositions (wegen, trotz, während, innerhalb, außerhalb, oberhalb, unterhalb)", "lsrw_topic": "Präpositionen mit Genitiv (wegen, trotz, während, innerhalb, außerhalb)" },
+            { "id": "b1_n_deklination", "label": "n-Deklination", "lsrw_topic": "n-Deklination" },
+            { "id": "b1_adj_gen_no_art", "label": "Adjective endings: genitive and without article", "lsrw_topic": "Adjektivdeklination (Genitiv und Nullartikel)" },
+            { "id": "b1_comp_sup_nouns", "label": "Comparative and superlative before nouns", "lsrw_topic": "Komparativ und Superlativ vor Nomen" },
+            { "id": "b1_participle_adj", "label": "Participle I and II as adjectives", "lsrw_topic": "Partizip I und II als Adjektive" },
+            { "id": "b1_nominalisation", "label": "Nominalised verbs, adjectives and participles", "lsrw_topic": "Nominalisierung von Verben, Adjektiven und Partizipien" },
+            { "id": "b1_nouns_preps", "label": "Nouns with prepositions", "lsrw_topic": "Nomen mit Präpositionen" }
+          ]
+        },
+        {
+          "id": "b1_pronouns_verbs",
+          "title": "Pronouns & Verbs with Prepositions",
+          "topics": [
+            { "id": "b1_dar_wor", "label": "da(r)- and wo(r)- words; über wen? for people", "lsrw_topic": "Präpositionaladverbien (da(r)- / wo(r)-)" },
+            { "id": "b1_verbs_preps_dass", "label": "Verbs with prepositions + dass clause", "lsrw_topic": "Verben mit Präpositionen + dass-Satz" },
+            { "id": "b1_pronoun_order", "label": "Order of accusative and dative pronouns", "lsrw_topic": "Reihenfolge von Akkusativ- und Dativpronomen" },
+            { "id": "b1_reflexive_akk_dat", "label": "Reflexive pronouns: accusative vs. dative", "lsrw_topic": "Reflexivpronomen (Akkusativ vs. Dativ)" },
+            { "id": "b1_einander", "label": "einander", "lsrw_topic": "Reziprokpronomen einander" },
+            { "id": "b1_indef_pronouns", "label": "eins, keins, meins, welche; jemand, niemand, irgend-; manche", "lsrw_topic": "Indefinitpronomen (jemand, niemand, irgend-, manche, welche)" }
+          ]
+        },
+        {
+          "id": "b1_word_formation",
+          "title": "Word Formation",
+          "topics": [
+            { "id": "b1_word_formation_all", "label": "-heit, -keit, -lich, -isch, -los, -ei, un-, miss-, compounds", "lsrw_topic": "Wortbildung (-heit, -keit, -lich, -isch, -los, -ei, un-, miss-, Komposita)" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part3",
+      "title": "Part 3: Vocabulary Themes (~2,400 Words)",
+      "categories": [
+        {
+          "id": "voc_daily",
+          "title": "Daily Life",
+          "topics": [
+            { "id": "voc_housing", "label": "Housing", "lsrw_topic": "Wohnen und Wohnungssuche" },
+            { "id": "voc_shopping", "label": "Shopping", "lsrw_topic": "Einkaufen und Konsum" },
+            { "id": "voc_health", "label": "Health", "lsrw_topic": "Gesundheit und Arztbesuch" },
+            { "id": "voc_food", "label": "Food", "lsrw_topic": "Essen und Ernährung" },
+            { "id": "voc_transport", "label": "Transport", "lsrw_topic": "Verkehr und Mobilität" },
+            { "id": "voc_banks_insurance", "label": "Banks and insurance", "lsrw_topic": "Banken und Versicherungen" },
+            { "id": "voc_gov_offices", "label": "Government offices", "lsrw_topic": "Ämter und Behörden" }
+          ]
+        },
+        {
+          "id": "voc_work_study",
+          "title": "Work and Study",
+          "topics": [
+            { "id": "voc_job", "label": "Job", "lsrw_topic": "Beruf und Arbeitswelt" },
+            { "id": "voc_job_search", "label": "Job search", "lsrw_topic": "Arbeitssuche" },
+            { "id": "voc_applications", "label": "Applications", "lsrw_topic": "Bewerbung und Vorstellungsgespräch" },
+            { "id": "voc_school", "label": "School", "lsrw_topic": "Schule und Bildung" },
+            { "id": "voc_training", "label": "Training", "lsrw_topic": "Ausbildung und Weiterbildung" },
+            { "id": "voc_child_education", "label": "Children's education", "lsrw_topic": "Erziehung und Kinder" }
+          ]
+        },
+        {
+          "id": "voc_people",
+          "title": "People",
+          "topics": [
+            { "id": "voc_biographies", "label": "Biographies", "lsrw_topic": "Lebensläufe und Biografien" },
+            { "id": "voc_relationships", "label": "Relationships", "lsrw_topic": "Beziehungen und Freundschaft" },
+            { "id": "voc_politeness", "label": "Behaviour and politeness", "lsrw_topic": "Verhalten und Höflichkeit" },
+            { "id": "voc_happiness", "label": "Happiness", "lsrw_topic": "Glück und Gefühle" },
+            { "id": "voc_success_failure", "label": "Success and failure", "lsrw_topic": "Erfolg und Misserfolg" }
+          ]
+        },
+        {
+          "id": "voc_world",
+          "title": "World",
+          "topics": [
+            { "id": "voc_travel", "label": "Travel", "lsrw_topic": "Reisen und Urlaub" },
+            { "id": "voc_emigration", "label": "Emigration", "lsrw_topic": "Auswandern und Migration" },
+            { "id": "voc_nature", "label": "Nature", "lsrw_topic": "Natur und Wetter" },
+            { "id": "voc_animals", "label": "Animals", "lsrw_topic": "Tiere und Haustiere" },
+            { "id": "voc_environment", "label": "Environment", "lsrw_topic": "Umwelt und Klimaschutz" },
+            { "id": "voc_media", "label": "Media", "lsrw_topic": "Medien und Nachrichten" },
+            { "id": "voc_fake_news", "label": "Fake news", "lsrw_topic": "Fake News und Medienkompetenz" },
+            { "id": "voc_technology", "label": "Technology", "lsrw_topic": "Technik und Digitalisierung" }
+          ]
+        },
+        {
+          "id": "voc_society",
+          "title": "Society and Culture",
+          "topics": [
+            { "id": "voc_politics", "label": "Politics", "lsrw_topic": "Politik und Gesellschaft" },
+            { "id": "voc_history", "label": "History", "lsrw_topic": "Geschichte" },
+            { "id": "voc_law_crime", "label": "Law and crime", "lsrw_topic": "Recht und Kriminalität" },
+            { "id": "voc_art", "label": "Art", "lsrw_topic": "Kunst und Kultur" },
+            { "id": "voc_film", "label": "Film", "lsrw_topic": "Film und Kino" },
+            { "id": "voc_advertising", "label": "Advertising", "lsrw_topic": "Werbung und Konsum" },
+            { "id": "voc_fashion", "label": "Fashion", "lsrw_topic": "Mode und Kleidung" },
+            { "id": "voc_time", "label": "Time", "lsrw_topic": "Zeit und Alltag" },
+            { "id": "voc_future", "label": "The future", "lsrw_topic": "Die Zukunft und Ziele" }
+          ]
+        }
+      ]
+    }
+  ]
+}

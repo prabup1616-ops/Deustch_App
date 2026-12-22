@@ -7,6 +7,7 @@ from .analytics_view import render_analytics_view
 from .live_friend_view import render_live_friend_view
 from .login_view import render_login_view
 from .master_view import render_master_view
+from .checklist_view import render_checklist_view
 
 __all__ = [
     "render_home_view",
@@ -18,4 +19,5 @@ __all__ = [
     "render_live_friend_view",
     "render_login_view",
     "render_master_view",
+    "render_checklist_view",
 ]

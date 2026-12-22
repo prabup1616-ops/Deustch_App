@@ -276,6 +276,17 @@ def init_db():
             );
             """)
 
+            # 9. Per-User B1 Topics Checklist (todo / preparing / done)
+            cur.execute("""
+            CREATE TABLE IF NOT EXISTS user_topic_checklist (
+                player_id VARCHAR(100) NOT NULL,
+                topic_id VARCHAR(150) NOT NULL,
+                status VARCHAR(20) NOT NULL DEFAULT 'todo',
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (player_id, topic_id)
+            );
+            """)
+
             # Indexes for ultra-fast lookups
             cur.execute("""
             CREATE INDEX IF NOT EXISTS idx_scores_player ON player_scores(player_id);
@@ -501,6 +512,59 @@ def db_clear_exercise_bank() -> bool:
         return True
     except Exception as e:
         logger.error(f"db_clear_exercise_bank error: {e}")
+        conn.rollback()
+        return False
+    finally:
+        conn.close()
+
+
+# ==============================================================================
+# PER-USER B1 TOPIC CHECKLIST
+# ==============================================================================
+
+def db_get_topic_checklist(player_id: str) -> Dict[str, str]:
+    """Returns {topic_id: status} for the given user from PostgreSQL."""
+    conn = _get_connection()
+    if not conn:
+        return {}
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT topic_id, status FROM user_topic_checklist WHERE player_id = %s;",
+                (player_id,),
+            )
+            return {r[0]: r[1] for r in cur.fetchall() if r and r[0]}
+    except Exception as e:
+        logger.error(f"db_get_topic_checklist error: {e}")
+        return {}
+    finally:
+        conn.close()
+
+
+def db_set_topic_checklist_status(player_id: str, topic_id: str, status: str) -> bool:
+    """Upserts a topic's status ('todo', 'preparing', 'done') for a user."""
+    conn = _get_connection()
+    if not conn:
+        return False
+    clean_status = status if status in ("todo", "preparing", "done") else "todo"
+    try:
+        with conn.cursor() as cur:
+            if clean_status == "todo":
+                cur.execute(
+                    "DELETE FROM user_topic_checklist WHERE player_id = %s AND topic_id = %s;",
+                    (player_id, topic_id),
+                )
+            else:
+                cur.execute("""
+                INSERT INTO user_topic_checklist (player_id, topic_id, status, updated_at)
+                VALUES (%s, %s, %s, CURRENT_TIMESTAMP)
+                ON CONFLICT (player_id, topic_id) DO UPDATE
+                SET status = EXCLUDED.status, updated_at = CURRENT_TIMESTAMP;
+                """, (player_id, topic_id, clean_status))
+        conn.commit()
+        return True
+    except Exception as e:
+        logger.error(f"db_set_topic_checklist_status error: {e}")
         conn.rollback()
         return False
     finally:

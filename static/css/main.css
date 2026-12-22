@@ -892,14 +892,14 @@ html, body, .stApp {
         width: 100% !important;
     }
 
-    /* Opt-in #1: Top navigation bar — sleek FULL-WIDTH 4-pill row! */
+    /* Opt-in #1: Top navigation bar — sleek FULL-WIDTH 5-pill row! */
     .st-key-top_header_row > [data-testid="stHorizontalBlock"] {
         gap: 6px !important;
     }
     .st-key-top_nav_links [data-testid="stHorizontalBlock"] {
         display: grid !important;
-        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-        gap: 6px !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        gap: 4px !important;
         width: 100% !important;
         max-width: 100% !important;
     }

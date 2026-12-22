@@ -22,10 +22,10 @@ import src.views as _mod_views
 
 # Guard against stale sys.modules cache during Streamlit Cloud hot-reloads
 if (
-    not hasattr(_mod_db, "db_list_user_accounts")
+    not hasattr(_mod_db, "db_get_topic_checklist")
     or not hasattr(_mod_auth, "is_master_user")
     or not hasattr(_mod_key_mgr, "_sync_shared_key_ip_quota")
-    or not hasattr(_mod_views, "render_master_view")
+    or not hasattr(_mod_views, "render_checklist_view")
 ):
     importlib.reload(_mod_db)
     importlib.reload(storage)
@@ -34,10 +34,12 @@ if (
     importlib.reload(_mod_duel_engine)
     import src.views.login_view as _mod_login_v
     import src.views.master_view as _mod_master_v
+    import src.views.checklist_view as _mod_check_v
     import src.views.quiz_view as _mod_quiz_v
     import src.views.gender_view as _mod_gender_v
     importlib.reload(_mod_login_v)
     importlib.reload(_mod_master_v)
+    importlib.reload(_mod_check_v)
     importlib.reload(_mod_quiz_v)
     importlib.reload(_mod_gender_v)
     importlib.reload(_mod_views)
@@ -53,6 +55,7 @@ render_analytics_view = _mod_views.render_analytics_view
 render_live_friend_view = _mod_views.render_live_friend_view
 render_login_view = _mod_views.render_login_view
 render_master_view = _mod_views.render_master_view
+render_checklist_view = _mod_views.render_checklist_view
 
 # 1. Page Configuration
 st.set_page_config(
@@ -236,11 +239,18 @@ with st.container(key="top_header_row"):
 
     with col_nav_links:
         with st.container(key="top_nav_links"):
-            c_home, c_lsrw, c_friend, c_ml = st.columns(4)
+            c_home, c_topics, c_lsrw, c_friend, c_ml = st.columns(5)
             with c_home:
                 if st.button("🏠 Home", use_container_width=True, disabled=(st.session_state.app_view == "home")):
                     st.session_state.app_view = "home"
                     st.query_params["view"] = "home"
+                    if "mod" in st.query_params:
+                        del st.query_params["mod"]
+                    st.rerun()
+            with c_topics:
+                if st.button("📋 Topics", use_container_width=True, disabled=(st.session_state.app_view == "topics")):
+                    st.session_state.app_view = "topics"
+                    st.query_params["view"] = "topics"
                     if "mod" in st.query_params:
                         del st.query_params["mod"]
                     st.rerun()
@@ -325,6 +335,7 @@ _prev_route = st.session_state.get("_transition_prev_route")
 
 _ROUTE_META = {
     "home:": ("🏠", "Home Dashboard"),
+    "topics:": ("📋", "B1 Topics Checklist"),
     "quiz:": ("🎯", "Pronoun Duel"),
     "gender:": ("🏷️", "Gender Duel"),
     "lsrw:hub": ("🎓", "LSRW Meisterstudio"),
@@ -381,6 +392,8 @@ elif st.session_state.app_view == "live_friend":
     render_live_friend_view()
 elif st.session_state.app_view == "chart":
     render_chart_view()
+elif st.session_state.app_view == "topics":
+    render_checklist_view()
 elif st.session_state.app_view == "master":
     render_master_view()
 else:
