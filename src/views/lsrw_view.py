@@ -670,11 +670,13 @@ def _render_reading_module():
     data = st.session_state.lsrw_reading_data
     submitted = st.session_state.get("lsrw_reading_submitted", False)
 
-    # 2 Lesetexte anzeigen
+    # Lesetext(e) anzeigen (skip empty paragraph blocks)
     for key in ["paragraph1", "paragraph2"]:
-        p = data.get(key, {})
+        p = data.get(key) or {}
+        text = str(p.get("text", "")).strip()
+        if not text:
+            continue
         title = p.get("title", "Lesetext")
-        text = p.get("text", "")
         st.markdown(f"""<div style="background: #f0fdf4; border: 2px solid #bbf7d0; border-radius: 14px; padding: 16px 20px; margin-bottom: 16px;">
 <h4 style="margin: 0 0 8px 0; color: #166534;">📄 {title}</h4>
 <p style="font-size: 1rem; color: #1e293b; line-height: 1.7; margin: 0;">{text}</p>
