@@ -1,10 +1,9 @@
 """
 Login & Create Account View.
-Provides secure Sign In and Account Creation (stored with salted password hashes in SQL)
-and displays the global public scoreboard so all learners can view standings.
+Provides secure Sign In and Account Creation (stored with salted password hashes in SQL).
+Scoreboards are displayed exclusively inside their respective duel modules.
 """
 
-from datetime import date
 import streamlit as st
 
 import storage
@@ -27,82 +26,8 @@ def _apply_authenticated_session(user: dict) -> None:
     storage.set_last_active_player(user["player_id"], st.session_state["player_name"])
 
 
-def _render_public_scoreboard() -> None:
-    """Renders global leaderboard visible to all visitors and learners."""
-    st.markdown("### 🏆 Global Learner Scoreboard")
-    st.caption("Visible to all learners — sign in to climb the rankings!")
-
-    tab_p, tab_g = st.tabs(["🎯 Pronoun Duel", "🏷️ Gender Duel"])
-
-    with tab_p:
-        today_p = storage.get_daily_leaderboard(date.today().isoformat(), category="pronoun")
-        if today_p:
-            st.markdown("**Today's Standings:**")
-            rows = []
-            for rank, p in enumerate(today_p[:10], start=1):
-                medal = "🥇" if rank == 1 else "🥈" if rank == 2 else "🥉" if rank == 3 else f"#{rank}"
-                rows.append({
-                    "Rank": medal,
-                    "Learner": f"{p['avatar']} {p['name']}",
-                    "Avg": f"{p['average_score']:.2f} / 5.0",
-                    "Best": f"{p['best_score']} / 5",
-                    "Tries": p["attempts_count"],
-                })
-            st.table(rows)
-        else:
-            st.info("No Pronoun Duel scores yet today — sign in and set the first record!")
-
-        all_p = storage.get_all_time_stats(category="pronoun", include_all_players=False)[:5]
-        if all_p:
-            st.markdown("**All-Time High Scores:**")
-            rows_all = []
-            for rank, p in enumerate(all_p, start=1):
-                medal = "🥇" if rank == 1 else "🥈" if rank == 2 else "🥉" if rank == 3 else f"#{rank}"
-                rows_all.append({
-                    "Rank": medal,
-                    "Learner": f"{p.get('avatar', '🦁')} {p.get('name', '')}",
-                    "Best": f"{p.get('best_score', 0)} / 5",
-                    "Avg": f"{p.get('overall_average', 0.0):.2f} / 5.0",
-                    "Tries": p.get("total_attempts", 0),
-                })
-            st.table(rows_all)
-
-    with tab_g:
-        today_g = storage.get_daily_leaderboard(f"gender-{date.today().isoformat()}", category="gender")
-        if today_g:
-            st.markdown("**Today's Standings:**")
-            rows = []
-            for rank, p in enumerate(today_g[:10], start=1):
-                medal = "🥇" if rank == 1 else "🥈" if rank == 2 else "🥉" if rank == 3 else f"#{rank}"
-                rows.append({
-                    "Rank": medal,
-                    "Learner": f"{p['avatar']} {p['name']}",
-                    "Avg": f"{p['average_score']:.2f} / 5.0",
-                    "Best": f"{p['best_score']} / 5",
-                    "Tries": p["attempts_count"],
-                })
-            st.table(rows)
-        else:
-            st.info("No Gender Duel scores yet today — sign in and take the lead!")
-
-        all_g = storage.get_all_time_stats(category="gender", include_all_players=False)[:5]
-        if all_g:
-            st.markdown("**All-Time High Scores:**")
-            rows_all_g = []
-            for rank, p in enumerate(all_g, start=1):
-                medal = "🥇" if rank == 1 else "🥈" if rank == 2 else "🥉" if rank == 3 else f"#{rank}"
-                rows_all_g.append({
-                    "Rank": medal,
-                    "Learner": f"{p.get('avatar', '🦁')} {p.get('name', '')}",
-                    "Best": f"{p.get('best_score', 0)} / 5",
-                    "Avg": f"{p.get('overall_average', 0.0):.2f} / 5.0",
-                    "Tries": p.get("total_attempts", 0),
-                })
-            st.table(rows_all_g)
-
-
 def render_login_view() -> None:
-    """Renders the Login / Create Account gate alongside the public scoreboard."""
+    """Renders a clean centered Login / Create Account gate."""
     st.markdown("""
     <div class="home-hero">
         <h1>🇩🇪 German B1 Master Hub</h1>
@@ -110,7 +35,7 @@ def render_login_view() -> None:
     </div>
     """, unsafe_allow_html=True)
 
-    col_auth, col_board = st.columns([1.15, 1], gap="large")
+    _, col_auth, _ = st.columns([1, 2.2, 1])
 
     with col_auth:
         with st.container(border=True):
@@ -193,7 +118,3 @@ def render_login_view() -> None:
             "⏱️ Visitors using the shared **Creator Key** receive **15 minutes per day per IP**. "
             "Add your own free personal key anytime inside the app for unlimited practice."
         )
-
-    with col_board:
-        with st.container(border=True):
-            _render_public_scoreboard()
