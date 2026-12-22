@@ -252,15 +252,25 @@ def _render_hub():
         st.markdown("### 📚 Ihre gelernten Grammatikthemen (Kumulativ)")
         st.caption("Themen sammeln sich an: Neue Übungen enthalten automatisch ALLE zuvor gelernten Themen.")
     with col_t2:
-        saved_all = storage.get_all_saved_players()
-        p_names = [p["name"] for p in saved_all] if saved_all else ["Prabu"]
         active_disp = st.session_state.get("player_name", "Prabu")
-        def_idx = p_names.index(active_disp) if active_disp in p_names else 0
-        switched = st.selectbox("👤 Lerner-Profil:", options=p_names, index=def_idx, key="lsrw_hub_player_select")
-        if switched != active_disp:
-            st.session_state.player_name = switched
-            storage.set_last_active_player(switched.lower().replace(" ", "_"), switched)
-            st.rerun()
+        if st.session_state.get("authenticated_user"):
+            st.markdown(
+                f"""<div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 10px 14px; font-weight: 700; color: #1e293b; text-align: center;">
+                👤 Lerner-Profil: {active_disp}
+                </div>""",
+                unsafe_allow_html=True,
+            )
+        else:
+            saved_all = storage.get_all_saved_players()
+            p_names = [p["name"] for p in saved_all] if saved_all else [active_disp]
+            if active_disp and active_disp not in p_names:
+                p_names = [active_disp] + p_names
+            def_idx = p_names.index(active_disp) if active_disp in p_names else 0
+            switched = st.selectbox("👤 Lerner-Profil:", options=p_names, index=def_idx, key="lsrw_hub_player_select")
+            if switched != active_disp:
+                st.session_state.player_name = switched
+                storage.set_last_active_player(switched.lower().replace(" ", "_"), switched)
+                st.rerun()
 
     learned = storage.get_learned_topics(pid)
     topic_names = [t["topic"] for t in learned]
