@@ -1096,3 +1096,94 @@ html, body, .stApp {
         font-size: 0.68rem !important;
     }
 }
+
+/* ==============================================================================
+   Highlighted Quiz Language Dropdown (High-Contrast Amber-Gold / Indigo Card)
+   ============================================================================== */
+.st-key-quiz_lang_highlight,
+.st-key-gender_lang_highlight {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 55%, #fde68a 100%) !important;
+    border: 2.5px solid #f59e0b !important;
+    border-bottom: 5px solid #b45309 !important;
+    border-radius: 18px !important;
+    padding: 16px 18px 18px 18px !important;
+    margin: 8px 0 12px 0 !important;
+    box-shadow:
+        0 12px 26px -6px rgba(217, 119, 6, 0.28),
+        0 0 0 4px rgba(251, 191, 36, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+.st-key-quiz_lang_highlight h3,
+.st-key-gender_lang_highlight h3 {
+    color: #78350f !important;
+    margin-top: 0 !important;
+}
+.st-key-quiz_lang_highlight [data-testid="stCaptionContainer"] p,
+.st-key-gender_lang_highlight [data-testid="stCaptionContainer"] p {
+    color: #92400e !important;
+    font-weight: 600 !important;
+}
+.st-key-quiz_lang_highlight [data-testid="stSelectbox"] label p,
+.st-key-gender_lang_highlight [data-testid="stSelectbox"] label p {
+    color: #78350f !important;
+    font-weight: 900 !important;
+    font-size: 0.98rem !important;
+}
+.st-key-quiz_lang_highlight div[data-baseweb="select"] > div,
+.st-key-gender_lang_highlight div[data-baseweb="select"] > div,
+.st-key-quiz_lang_highlight [data-testid="stSelectbox"] [role="combobox"],
+.st-key-gender_lang_highlight [data-testid="stSelectbox"] [role="combobox"] {
+    background: linear-gradient(180deg, #4f46e5 0%, #3730a3 100%) !important;
+    border: 2px solid #fbbf24 !important;
+    border-bottom: 4px solid #1e1b4b !important;
+    border-radius: 14px !important;
+    color: #ffffff !important;
+    box-shadow: 0 10px 22px -4px rgba(55, 48, 163, 0.38) !important;
+}
+.st-key-quiz_lang_highlight div[data-baseweb="select"] > div *,
+.st-key-gender_lang_highlight div[data-baseweb="select"] > div * {
+    color: #ffffff !important;
+    font-weight: 800 !important;
+}
+.st-key-quiz_lang_highlight div[data-baseweb="select"] > div svg,
+.st-key-gender_lang_highlight div[data-baseweb="select"] > div svg {
+    fill: #fde047 !important;
+    color: #fde047 !important;
+}
+.st-key-quiz_lang_highlight div[data-baseweb="select"] > div:hover,
+.st-key-gender_lang_highlight div[data-baseweb="select"] > div:hover {
+    background: linear-gradient(180deg, #4338ca 0%, #312e81 100%) !important;
+    border-color: #fde047 !important;
+    box-shadow: 0 14px 28px -4px rgba(49, 46, 129, 0.48), 0 0 0 3px rgba(251, 191, 36, 0.35) !important;
+}
+
+/* Header Logged-In User Pill & Logout */
+.nav-user-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: linear-gradient(180deg, #eef2ff 0%, #e0e7ff 100%);
+    border: 1.5px solid #a5b4fc;
+    border-bottom: 3px solid #6366f1;
+    border-radius: 12px;
+    padding: 7px 10px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: #312e81;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+@media (max-width: 768px) {
+    .st-key-auth_user_bar [data-testid="stHorizontalBlock"] {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) !important;
+        gap: 6px !important;
+        align-items: center !important;
+    }
+    .nav-user-pill {
+        font-size: 0.78rem !important;
+        padding: 7px 8px !important;
+    }
+}

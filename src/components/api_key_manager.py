@@ -5,34 +5,67 @@ All user-facing text in clear English.
 """
 import streamlit as st
 import storage
+from src.services.auth_service import (
+    DAILY_CREATOR_KEY_LIMIT_SECONDS,
+    format_seconds_mmss,
+    get_ip_daily_status,
+    tick_ip_creator_key_usage,
+)
+
+
+def _sync_shared_key_ip_quota() -> dict:
+    """Updates and caches the caller IP's 15-min daily allowance for Shared Creator Key."""
+    last_ts = st.session_state.get("creator_ip_last_ts")
+    status = tick_ip_creator_key_usage(session_last_ts=last_ts)
+    st.session_state["creator_ip_last_ts"] = status["now_ts"]
+    st.session_state["creator_ip_remaining"] = status["seconds_remaining"]
+    st.session_state["creator_ip_limit_exceeded"] = status["limit_exceeded"]
+    return status
 
 
 def render_api_key_banner():
     """
     Renders a compact top banner indicating whether a custom or shared key is in use,
-    with a button to change or switch keys.
+    enforces the 15-min/day per-IP allowance on Shared Creator Key,
+    and shows a button to change or switch keys.
     """
+    is_shared = storage.is_using_shared_key()
+    custom_key = st.session_state.get("user_gemini_api_key", "").strip()
+
+    if is_shared and not custom_key:
+        quota = _sync_shared_key_ip_quota()
+        rem_str = format_seconds_mmss(quota["seconds_remaining"])
+        if quota["limit_exceeded"]:
+            st.error(
+                "⏱️ **Daily 15-minute Shared Creator Key limit reached for your IP.** "
+                "Please enter your own free Gemini API key below for unlimited private access!"
+            )
+            st.session_state["show_api_key_dialog"] = True
+            with st.expander("🔑 Activate Your Own Free API Key", expanded=True):
+                render_api_key_prompt(is_dialog=True)
+            return
+    else:
+        rem_str = None
+
     active_key = storage.get_gemini_api_key()
     if not active_key:
         return
 
-    is_shared = storage.is_using_shared_key()
-
     col_info, col_action = st.columns([4, 1])
     with col_info:
         if is_shared:
-            st.markdown("""
-            <div style="background: #fefce8; border: 1px solid #fef08a; border-radius: 8px; padding: 6px 12px; font-size: 0.85rem; color: #854d0e; display: flex; align-items: center; gap: 8px;">
-                <span>🟡</span>
-                <span><strong>Creator Key Active (Shared Demo Mode):</strong> Shared rate limits apply. May be throttled when multiple users practice.</span>
+            st.markdown(f"""
+            <div style="background: #fefce8; border: 1.5px solid #f59e0b; border-radius: 10px; padding: 7px 12px; font-size: 0.85rem; color: #854d0e; display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
+                <span>⚠️</span>
+                <span><strong>Creator Key Active (Shared Demo Mode):</strong> Shared rate limits apply. Daily IP allowance left: <strong>{rem_str} / 15:00</strong>.</span>
             </div>
             """, unsafe_allow_html=True)
         else:
             masked = active_key[:6] + "••••••••" if len(active_key) > 6 else "••••••"
             st.markdown(f"""
-            <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 6px 12px; font-size: 0.85rem; color: #166534; display: flex; align-items: center; gap: 8px;">
+            <div style="background: #f0fdf4; border: 1.5px solid #22c55e; border-radius: 10px; padding: 7px 12px; font-size: 0.85rem; color: #166534; display: flex; align-items: center; gap: 8px;">
                 <span>🟢</span>
-                <span><strong>Personal API Key Active:</strong> <code>{masked}</code> (Full private unthrottled quota)</span>
+                <span><strong>Personal API Key Active:</strong> <code>{masked}</code> (Unlimited private quota)</span>
             </div>
             """, unsafe_allow_html=True)
 
@@ -138,20 +171,37 @@ def render_api_key_prompt(context_title: str = "This AI Module", is_dialog: bool
             </div>
             """, unsafe_allow_html=True)
 
-            st.markdown("""
+            ip_status = get_ip_daily_status()
+            rem_mmss = format_seconds_mmss(ip_status["seconds_remaining"])
+            st.markdown(f"""
             <div style="background: #fef2f2; border: 2px solid #ef4444; border-radius: 12px; padding: 12px 14px; margin: 8px 0 12px 0; font-size: 0.84rem; color: #991b1b; line-height: 1.5;">
-                ⚠️ <strong>DISCLAIMER & RATE-LIMIT NOTICE:</strong><br>
-                This key is shared across all visitors worldwide.
-                If multiple users practice simultaneously, the free rate limit (15 requests/min) <strong>may be throttled, delayed, or choked (HTTP 429 Too Many Requests)</strong>.<br>
-                <em>If generation fails or takes too long, please switch to Option 1 and use your own free personal key.</em>
+                ⚠️ <strong>WARNING — 15-MIN DAILY IP LIMIT & RATE-LIMIT NOTICE:</strong><br>
+                Each network IP can use the Creator Key for <strong>15 minutes per day</strong> (remaining today: <strong>{rem_mmss} / 15:00</strong>).<br>
+                This key is shared across visitors, so requests <strong>may be throttled or delayed (HTTP 429)</strong>.<br>
+                <em>For unlimited private access, use Option 1 with your own free personal key.</em>
             </div>
             """, unsafe_allow_html=True)
 
-            if st.button("⚡ Use Creator Key (Shared Demo Mode)", use_container_width=True, key="btn_use_shared_creator_key"):
-                st.session_state["user_gemini_api_key"] = ""
-                st.session_state["use_shared_creator_key"] = True
-                st.session_state["show_api_key_dialog"] = False
-                st.info("ℹ️ Creator key activated for this session.")
-                st.rerun()
+            if st.button(
+                "⚡ Use Creator Key (15 min/day Shared Demo)" if not ip_status["limit_exceeded"] else "⏱️ Daily 15-min IP Limit Reached",
+                use_container_width=True,
+                key="btn_use_shared_creator_key",
+                disabled=ip_status["limit_exceeded"],
+            ):
+                fresh = get_ip_daily_status()
+                if fresh["limit_exceeded"]:
+                    st.session_state["creator_ip_limit_exceeded"] = True
+                    st.error("⏱️ Your IP has already used its 15-minute daily allowance. Please use Option 1 (your own free API key).")
+                else:
+                    st.session_state["user_gemini_api_key"] = ""
+                    st.session_state["use_shared_creator_key"] = True
+                    st.session_state["creator_ip_limit_exceeded"] = False
+                    st.session_state["creator_ip_last_ts"] = __import__("time").time()
+                    st.session_state["show_api_key_dialog"] = False
+                    st.warning(
+                        f"⚠️ Creator Key activated with warning: shared rate limits apply. "
+                        f"Your IP has **{format_seconds_mmss(fresh['seconds_remaining'])}** remaining today."
+                    )
+                    st.rerun()
 
     st.markdown("<hr style='margin: 20px 0;'>", unsafe_allow_html=True)

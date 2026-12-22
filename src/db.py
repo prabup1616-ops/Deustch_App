@@ -181,6 +181,30 @@ def init_db():
             );
             """)
 
+            # 7. User Authentication Accounts (Salted PBKDF2-SHA256 hashes only)
+            cur.execute("""
+            CREATE TABLE IF NOT EXISTS user_accounts (
+                player_id VARCHAR(100) PRIMARY KEY,
+                username VARCHAR(100) NOT NULL UNIQUE,
+                display_name VARCHAR(100) NOT NULL,
+                email VARCHAR(200) DEFAULT '',
+                avatar VARCHAR(20) DEFAULT '🦁',
+                password_hash TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+            """)
+
+            # 8. Daily Per-IP Usage Quota (15 min/day for Shared Creator Key)
+            cur.execute("""
+            CREATE TABLE IF NOT EXISTS ip_usage_daily (
+                ip_address VARCHAR(64) NOT NULL,
+                usage_date VARCHAR(12) NOT NULL,
+                seconds_used INT NOT NULL DEFAULT 0,
+                last_seen_ts DOUBLE PRECISION NOT NULL DEFAULT 0,
+                PRIMARY KEY (ip_address, usage_date)
+            );
+            """)
+
             # Indexes for ultra-fast lookups
             cur.execute("""
             CREATE INDEX IF NOT EXISTS idx_scores_player ON player_scores(player_id);
@@ -190,6 +214,7 @@ def init_db():
             CREATE INDEX IF NOT EXISTS idx_qrepo_category ON questions_repo(category);
             CREATE INDEX IF NOT EXISTS idx_lsrw_sub_player ON lsrw_submissions(player_id);
             CREATE INDEX IF NOT EXISTS idx_lsrw_sub_module ON lsrw_submissions(module);
+            CREATE INDEX IF NOT EXISTS idx_user_accounts_email ON user_accounts(LOWER(email));
             """)
 
         conn.commit()
@@ -198,6 +223,120 @@ def init_db():
         logger.error(f"Error initializing database: {e}")
         conn.rollback()
         return False
+    finally:
+        conn.close()
+
+
+# ==============================================================================
+# AUTHENTICATION & PER-IP DAILY USAGE FUNCTIONS
+# ==============================================================================
+
+def db_create_user_account(
+    player_id: str,
+    username: str,
+    display_name: str,
+    email: str,
+    avatar: str,
+    password_hash: str,
+) -> bool:
+    """Inserts a new user account with salted password hash into PostgreSQL."""
+    conn = _get_connection()
+    if not conn:
+        return False
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+            INSERT INTO user_accounts (player_id, username, display_name, email, avatar, password_hash)
+            VALUES (%s, %s, %s, %s, %s, %s);
+            """, (player_id, username, display_name, email, avatar, password_hash))
+            cur.execute("""
+            INSERT INTO players (player_id, name, avatar, email)
+            VALUES (%s, %s, %s, %s)
+            ON CONFLICT (player_id) DO UPDATE
+            SET name = EXCLUDED.name, avatar = EXCLUDED.avatar, email = COALESCE(NULLIF(EXCLUDED.email, ''), players.email);
+            """, (player_id, display_name, avatar, email))
+        conn.commit()
+        return True
+    except Exception as e:
+        logger.error(f"db_create_user_account error: {e}")
+        conn.rollback()
+        return False
+    finally:
+        conn.close()
+
+
+def db_get_user_account(identifier: str) -> Optional[Dict[str, Any]]:
+    """Looks up a user account by player_id, username, or email (case-insensitive)."""
+    conn = _get_connection()
+    if not conn:
+        return None
+    clean = str(identifier).strip().lower()
+    if not clean:
+        return None
+    try:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("""
+            SELECT player_id, username, display_name, email, avatar, password_hash, created_at
+            FROM user_accounts
+            WHERE LOWER(player_id) = %s OR LOWER(username) = %s OR (email <> '' AND LOWER(email) = %s)
+            LIMIT 1;
+            """, (clean, clean, clean))
+            row = cur.fetchone()
+            return dict(row) if row else None
+    except Exception as e:
+        logger.error(f"db_get_user_account error: {e}")
+        return None
+    finally:
+        conn.close()
+
+
+def db_get_ip_usage(ip_address: str, usage_date: str) -> Dict[str, Any]:
+    """Gets current day's Shared Creator Key usage seconds for an IP."""
+    conn = _get_connection()
+    if not conn:
+        return {"seconds_used": 0, "last_seen_ts": 0.0}
+    try:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("""
+            SELECT seconds_used, last_seen_ts FROM ip_usage_daily
+            WHERE ip_address = %s AND usage_date = %s;
+            """, (ip_address, usage_date))
+            row = cur.fetchone()
+            if row:
+                return {
+                    "seconds_used": int(row.get("seconds_used") or 0),
+                    "last_seen_ts": float(row.get("last_seen_ts") or 0.0),
+                }
+            return {"seconds_used": 0, "last_seen_ts": 0.0}
+    except Exception as e:
+        logger.error(f"db_get_ip_usage error: {e}")
+        return {"seconds_used": 0, "last_seen_ts": 0.0}
+    finally:
+        conn.close()
+
+
+def db_update_ip_usage(ip_address: str, usage_date: str, add_seconds: int, now_ts: float) -> int:
+    """Atomically increments daily usage seconds for an IP and returns the new total."""
+    conn = _get_connection()
+    if not conn:
+        return 0
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+            INSERT INTO ip_usage_daily (ip_address, usage_date, seconds_used, last_seen_ts)
+            VALUES (%s, %s, %s, %s)
+            ON CONFLICT (ip_address, usage_date) DO UPDATE
+            SET seconds_used = ip_usage_daily.seconds_used + EXCLUDED.seconds_used,
+                last_seen_ts = EXCLUDED.last_seen_ts
+            RETURNING seconds_used;
+            """, (ip_address, usage_date, max(0, int(add_seconds)), float(now_ts)))
+            row = cur.fetchone()
+        conn.commit()
+        return int(row[0]) if row else 0
+    except Exception as e:
+        logger.error(f"db_update_ip_usage error: {e}")
+        conn.rollback()
+        return 0
     finally:
         conn.close()
 

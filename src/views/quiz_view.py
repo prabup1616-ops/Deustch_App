@@ -18,6 +18,50 @@ from src.components.duel_engine import (
 )
 
 
+_LANG_OPTIONS = ["English", "Telugu (తెలుగు)", "Kannada (ಕನ್ನಡ)"]
+_LANG_CODE_TO_IDX = {"en": 0, "te": 1, "kn": 2}
+_LANG_CODE_TO_LABEL = {"en": "English", "te": "Telugu (తెలుగు)", "kn": "Kannada (ಕನ್ನಡ)"}
+
+
+def _build_english_prompt(q: dict) -> tuple[str, str]:
+    """Builds a clean English quiz prompt & grammar hint without leaking the answer."""
+    if q.get("prompt_en"):
+        hint_parts = []
+        if q.get("topic"):
+            hint_parts.append(f"Topic: {q['topic']}")
+        if q.get("case"):
+            hint_parts.append(f"Case: {q['case']}")
+        return q["prompt_en"], " • ".join(hint_parts)
+
+    opts = q.get("options") or []
+    if len(opts) >= 2:
+        tokenized = [str(o).split() for o in opts]
+        min_len = min(len(t) for t in tokenized)
+        if min_len >= 2:
+            left = 0
+            while left < min_len and len({t[left] for t in tokenized}) == 1:
+                left += 1
+            right = 0
+            while right < (min_len - left) and len({t[-1 - right] for t in tokenized}) == 1:
+                right += 1
+            if left > 0 or right > 0:
+                ref = tokenized[0]
+                prefix = " ".join(ref[:left])
+                suffix = " ".join(ref[len(ref) - right:]) if right > 0 else ""
+                blanked = " ".join(p for p in [prefix, "_____", suffix] if p)
+                hint_parts = []
+                if q.get("topic"):
+                    hint_parts.append(f"Topic: {q['topic']}")
+                if q.get("b1_verb"):
+                    hint_parts.append(f"Key word: {q['b1_verb']}")
+                if q.get("case"):
+                    hint_parts.append(f"Case: {q['case']}")
+                return blanked, " • ".join(hint_parts)
+
+    fallback_hint = f"Case: {q.get('case', 'B1')} • Key word: {q.get('b1_verb', '-')}"
+    return f"Select the correct German sentence ({q.get('topic', 'B1 Grammar')})", fallback_hint
+
+
 def get_app_saved_players():
     """Safely retrieves all saved players even if module cache is stale."""
     if hasattr(storage, "get_all_saved_players"):
@@ -66,14 +110,22 @@ def render_quiz_view():
                 is_today_done = False
 
             st.markdown("---")
-            st.markdown("### 2. 🌐 Choose Prompt Language")
-            st.caption("STRICT ISOLATION: Selecting Telugu shows ONLY Telugu sentences. Selecting Kannada shows ONLY Kannada sentences.")
-
-            lang_input = st.radio(
-                "Select Language:",
-                options=["Telugu (తెలుగు)", "Kannada (ಕನ್ನಡ)"],
-                index=0 if st.session_state.lang_choice == "te" else 1
-            )
+            with st.container(key="quiz_lang_highlight"):
+                st.markdown("### 2. 🌐 Choose Quiz Language")
+                st.caption("Highlighted picker — English is default. Switch anytime to Telugu or Kannada:")
+                curr_lang_code = st.session_state.get("lang_choice", "en")
+                lang_input = st.selectbox(
+                    "Quiz Language",
+                    options=_LANG_OPTIONS,
+                    index=_LANG_CODE_TO_IDX.get(curr_lang_code, 0),
+                    key="quiz_lang_selectbox",
+                )
+                if "Telugu" in lang_input:
+                    st.session_state.lang_choice = "te"
+                elif "Kannada" in lang_input:
+                    st.session_state.lang_choice = "kn"
+                else:
+                    st.session_state.lang_choice = "en"
 
             st.markdown("---")
             st.markdown("### 3. 🎯 Choose Quiz Set")
@@ -122,7 +174,12 @@ def render_quiz_view():
                     st.session_state.player_name = canonical_name
                     st.session_state.player_avatar = saved_prof.get("avatar", avatar_input)
                     st.session_state.player_email = saved_prof.get("email", email_input.strip())
-                    st.session_state.lang_choice = "te" if "Telugu" in lang_input else "kn"
+                    if "Telugu" in lang_input:
+                        st.session_state.lang_choice = "te"
+                    elif "Kannada" in lang_input:
+                        st.session_state.lang_choice = "kn"
+                    else:
+                        st.session_state.lang_choice = "en"
                     st.session_state.pack_choice = pack_tag
                     st.session_state.pack_title = pack_title
                     st.session_state.active_topic = active_topic
@@ -189,7 +246,7 @@ def render_quiz_view():
             with c_h1:
                 st.markdown(f"**{p_avatar} Player:** {p_name} | 🎯 {pack_title} • 📚 {st.session_state.get('active_topic', 'Possessivartikel')}")
             with c_h2:
-                lang_label = "Telugu (తెలుగు)" if lang == "te" else "Kannada (ಕನ್ನಡ)"
+                lang_label = _LANG_CODE_TO_LABEL.get(lang, "English")
                 st.markdown(f"**Language:** {lang_label}")
 
         if st.session_state.get("retake_notice"):
@@ -200,15 +257,22 @@ def render_quiz_view():
         # 50s Countdown Timer strictly per question
         render_50sec_timer(curr_idx, st.session_state.q_start_time)
 
-        # Question Card with Language Isolation (native Streamlit components)
-        prompt_text = f"నెం. {curr_idx + 1}: {current_q['prompt_te']}" if lang == "te" else f"ಸಂ. {curr_idx + 1}: {current_q['prompt_kn']}"
+        # Question Card with Language Selection (native Streamlit components)
         with st.container(border=True):
             c_q1, c_q2 = st.columns([3, 1])
             with c_q1:
                 st.markdown(f"**QUESTION {curr_idx + 1} OF 5**")
             with c_q2:
                 st.caption("50 Seconds Limit")
-            st.subheader(prompt_text)
+            if lang == "te":
+                st.subheader(f"నెం. {curr_idx + 1}: {current_q['prompt_te']}")
+            elif lang == "kn":
+                st.subheader(f"ಸಂ. {curr_idx + 1}: {current_q['prompt_kn']}")
+            else:
+                en_prompt, en_hint = _build_english_prompt(current_q)
+                st.subheader(f"Q{curr_idx + 1}: {en_prompt}")
+                if en_hint:
+                    st.caption(en_hint)
 
         choice_key = f"q_step_{curr_idx}_{current_q['id']}"
         selected_option = st.radio(
@@ -410,8 +474,13 @@ def render_quiz_view():
             with st.expander(f"{status_badge} - Question {i}: {q['topic']} (Time: {elapsed_t}s / 50s)", expanded=True):
                 if lang == "te":
                     st.markdown(f"**తెలుగు వాక్యం:** *{q['prompt_te']}*")
-                else:
+                elif lang == "kn":
                     st.markdown(f"**ಕನ್ನಡ ವಾಕ್ಯ:** *{q['prompt_kn']}*")
+                else:
+                    en_p, en_h = _build_english_prompt(q)
+                    st.markdown(f"**Prompt (English):** *{en_p}*")
+                    if en_h:
+                        st.caption(en_h)
 
                 st.markdown(f"**Correct German:** `{q['target_de']}`")
 

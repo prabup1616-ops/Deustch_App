@@ -98,15 +98,23 @@ def render_gender_view():
                 is_today_done = False
 
             st.markdown("---")
-            st.markdown("### 2. 🌐 Meaning Annotations Language")
-            st.caption("Each question displays the German noun, its plural form, and English translation. Choose your preferred regional language annotation:")
-
-            lang_input = st.radio(
-                "Secondary Language Annotation:",
-                options=["Telugu (తెలుగు)", "Kannada (ಕನ್ನಡ)", "English Only"],
-                index=0 if st.session_state.lang_choice == "te" else 1,
-                key="gender_lang_choice"
-            )
+            with st.container(key="gender_lang_highlight"):
+                st.markdown("### 2. 🌐 Choose Quiz Language")
+                st.caption("Highlighted picker — English is default. Each question shows the German noun, plural, and English meaning; add Telugu or Kannada notes anytime:")
+                _g_lang_opts = ["English", "Telugu (తెలుగు)", "Kannada (ಕನ್ನಡ)"]
+                _g_lang_idx = {"en": 0, "te": 1, "kn": 2}.get(st.session_state.get("lang_choice", "en"), 0)
+                lang_input = st.selectbox(
+                    "Quiz Language",
+                    options=_g_lang_opts,
+                    index=_g_lang_idx,
+                    key="gender_lang_selectbox",
+                )
+                if "Telugu" in lang_input:
+                    st.session_state.lang_choice = "te"
+                elif "Kannada" in lang_input:
+                    st.session_state.lang_choice = "kn"
+                else:
+                    st.session_state.lang_choice = "en"
 
             st.markdown("---")
             st.markdown("### 3. 🎯 Choose Gender Quiz Set")
@@ -293,6 +301,10 @@ Wählen Sie die richtige Option für die Lücke:
             elif lang == "kn" and current_q.get("meaning_kn"):
                 st.markdown(f"""<div style="background: #fefce8; border-left: 4px solid #ca8a04; border-radius: 8px; padding: 10px 16px; margin-bottom: 14px; font-size: 0.95rem; color: #713f12;">
 🇮🇳 ಕನ್ನಡ ಸಂದರ್ಭ: <strong>{current_q['meaning_kn']}</strong>
+</div>""", unsafe_allow_html=True)
+            elif lang == "en" and current_q.get("meaning_en"):
+                st.markdown(f"""<div style="background: #eff6ff; border-left: 4px solid #2563eb; border-radius: 8px; padding: 10px 16px; margin-bottom: 14px; font-size: 0.95rem; color: #1e3a8a;">
+🇬🇧 English Context: <strong>{current_q['meaning_en']}</strong>
 </div>""", unsafe_allow_html=True)
 
             selected_option = st.radio(

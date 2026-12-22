@@ -13,6 +13,7 @@ import streamlit.components.v1 as components
 
 import storage
 from src.config import APP_ICON, APP_TITLE, load_css
+from src.components.api_key_manager import _sync_shared_key_ip_quota
 from src.views import (
     render_chart_view,
     render_home_view,
@@ -21,6 +22,7 @@ from src.views import (
     render_lsrw_view,
     render_analytics_view,
     render_live_friend_view,
+    render_login_view,
 )
 
 # 1. Page Configuration
@@ -140,7 +142,7 @@ def init_session_state():
         st.session_state.player_email = ""
 
     if "lang_choice" not in st.session_state:
-        st.session_state.lang_choice = "te"
+        st.session_state.lang_choice = "en"
 
     if "pack_choice" not in st.session_state:
         st.session_state.pack_choice = date.today().isoformat()
@@ -182,9 +184,23 @@ def init_session_state():
 
 init_session_state()
 
+# 3b. Authentication Gate (Sign In / Create Account + Public Scoreboard)
+if not st.session_state.get("authenticated_user"):
+    render_login_view()
+    st.stop()
+
+_auth_user = st.session_state["authenticated_user"]
+st.session_state.player_name = _auth_user.get("name", _auth_user.get("username", "Learner"))
+st.session_state.player_avatar = _auth_user.get("avatar", "🦁")
+st.session_state.player_email = _auth_user.get("email", "")
+
+# Keep Shared Creator Key 15-min/day IP allowance ticking across all views
+if storage.is_using_shared_key():
+    _sync_shared_key_ip_quota()
+
 # 4. Top Navigation Bar (3D Pill Bar)
 with st.container(key="top_header_row"):
-    col_nav_title, col_nav_links = st.columns([1.2, 2.2])
+    col_nav_title, col_nav_links, col_nav_user = st.columns([1.15, 2.0, 0.85])
     with col_nav_title:
         st.markdown("<div class='nav-brand-3d'>🇩🇪 German B1 Master Hub</div>", unsafe_allow_html=True)
 
@@ -218,6 +234,30 @@ with st.container(key="top_header_row"):
                     st.query_params["view"] = "analytics"
                     if "mod" in st.query_params:
                         del st.query_params["mod"]
+                    st.rerun()
+
+    with col_nav_user:
+        with st.container(key="auth_user_bar"):
+            c_uinfo, c_ulogout = st.columns([1.25, 1])
+            with c_uinfo:
+                st.markdown(
+                    f"<div class='nav-user-pill'>{st.session_state.player_avatar} {st.session_state.player_name}</div>",
+                    unsafe_allow_html=True,
+                )
+            with c_ulogout:
+                if st.button("🚪 Logout", key="btn_header_logout", use_container_width=True):
+                    for k in (
+                        "authenticated_user",
+                        "user_gemini_api_key",
+                        "use_shared_creator_key",
+                        "creator_ip_last_ts",
+                        "creator_ip_limit_exceeded",
+                        "creator_ip_remaining",
+                        "live_friend_session",
+                    ):
+                        st.session_state.pop(k, None)
+                    st.session_state.lang_choice = "en"
+                    st.session_state.app_view = "home"
                     st.rerun()
 
 # Sync query params with current navigation state (ONLY when view/mod actually changes to prevent history stack pollution)
