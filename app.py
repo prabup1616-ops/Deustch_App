@@ -1,3 +1,4 @@
+import importlib
 import os
 import sys
 import time
@@ -13,19 +14,45 @@ import streamlit.components.v1 as components
 
 import storage
 from src.config import APP_ICON, APP_TITLE, load_css
-from src.components.api_key_manager import _sync_shared_key_ip_quota
-from src.services.auth_service import is_master_user
-from src.views import (
-    render_chart_view,
-    render_home_view,
-    render_quiz_view,
-    render_gender_view,
-    render_lsrw_view,
-    render_analytics_view,
-    render_live_friend_view,
-    render_login_view,
-    render_master_view,
-)
+import src.db as _mod_db
+import src.components.api_key_manager as _mod_key_mgr
+import src.components.duel_engine as _mod_duel_engine
+import src.services.auth_service as _mod_auth
+import src.views as _mod_views
+
+# Guard against stale sys.modules cache during Streamlit Cloud hot-reloads
+if (
+    not hasattr(_mod_db, "db_list_user_accounts")
+    or not hasattr(_mod_auth, "is_master_user")
+    or not hasattr(_mod_key_mgr, "_sync_shared_key_ip_quota")
+    or not hasattr(_mod_views, "render_master_view")
+):
+    importlib.reload(_mod_db)
+    importlib.reload(storage)
+    importlib.reload(_mod_auth)
+    importlib.reload(_mod_key_mgr)
+    importlib.reload(_mod_duel_engine)
+    import src.views.login_view as _mod_login_v
+    import src.views.master_view as _mod_master_v
+    import src.views.quiz_view as _mod_quiz_v
+    import src.views.gender_view as _mod_gender_v
+    importlib.reload(_mod_login_v)
+    importlib.reload(_mod_master_v)
+    importlib.reload(_mod_quiz_v)
+    importlib.reload(_mod_gender_v)
+    importlib.reload(_mod_views)
+
+_sync_shared_key_ip_quota = _mod_key_mgr._sync_shared_key_ip_quota
+is_master_user = _mod_auth.is_master_user
+render_chart_view = _mod_views.render_chart_view
+render_home_view = _mod_views.render_home_view
+render_quiz_view = _mod_views.render_quiz_view
+render_gender_view = _mod_views.render_gender_view
+render_lsrw_view = _mod_views.render_lsrw_view
+render_analytics_view = _mod_views.render_analytics_view
+render_live_friend_view = _mod_views.render_live_friend_view
+render_login_view = _mod_views.render_login_view
+render_master_view = _mod_views.render_master_view
 
 # 1. Page Configuration
 st.set_page_config(
