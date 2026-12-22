@@ -14,31 +14,31 @@ except ImportError:
     genai = None
     types = None
 
+import time
+
 # ==============================================================================
 # SHARED HELPER: Ultra-Fast Model fallback with GenerateContentConfig
 # ==============================================================================
-# Robust multi-model cascade across Google Gemini Free Tier models.
-# Each model has independent capacity and rate limits. If one model experiences
-# 503 (high demand) or 429 (rate limit), it seamlessly fails over to the next.
+# Ordered by measured live latency and availability.
+# Dead (404) or overloaded (429/503) models are temporarily skipped via cooldown
+# so users never sit through repeated failed retries.
 CANDIDATE_MODELS = [
-    "gemini-3.5-flash",
-    "gemini-3.6-flash",
-    "gemini-3.5-flash-lite",
     "gemini-3.1-flash-lite",
+    "gemini-4-hydrogen",
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash",
     "gemini-3.8-flash",
     "gemini-3.7-flash",
-    "gemini-4-hydrogen",
-    "gemini-2.5-pro",
 ]
 MAX_HISTORY_TURNS = 10  # Keep last N messages to reduce latency
+
+_MODEL_COOLDOWN: Dict[str, float] = {}
 
 
 def _call_gemini(client, contents, system_instruction=None, json_mode=False):
     """
-    Calls Gemini with automatic multi-model fallback and optional system_instruction + JSON mode.
-    If a model returns 503 (High Demand), 429 (Rate Limit), 500/502/504 (Server Error),
-    or 404 (Not Found), it instantly and automatically falls back to the next candidate model
-    so the user's practice flow is NEVER interrupted.
+    Calls Gemini with fast model ordering, temporary cooldown skipping,
+    and optional system_instruction + JSON mode.
     """
     config_kwargs = {}
     if system_instruction:
@@ -48,8 +48,14 @@ def _call_gemini(client, contents, system_instruction=None, json_mode=False):
 
     config = types.GenerateContentConfig(**config_kwargs) if config_kwargs else None
 
+    now = time.time()
+    ordered_models = [m for m in CANDIDATE_MODELS if now >= _MODEL_COOLDOWN.get(m, 0.0)]
+    if not ordered_models:
+        # All models are in cooldown — try full list again so we don't hard-fail prematurely
+        ordered_models = list(CANDIDATE_MODELS)
+
     last_err = None
-    for m in CANDIDATE_MODELS:
+    for m in ordered_models:
         try:
             response = client.models.generate_content(
                 model=m,
@@ -57,6 +63,7 @@ def _call_gemini(client, contents, system_instruction=None, json_mode=False):
                 config=config
             )
             if response and response.text:
+                _MODEL_COOLDOWN.pop(m, None)
                 return response
         except Exception as err:
             last_err = err
@@ -64,8 +71,11 @@ def _call_gemini(client, contents, system_instruction=None, json_mode=False):
             # If the API key is completely invalid or unauthorized, fail immediately
             if "invalid api key" in err_str or "unauthenticated" in err_str or "api_key not valid" in err_str:
                 raise
-            # For 503 (high demand/unavailable), 429 (quota/rate limit), 404, 500/502/504,
-            # continue immediately to the next candidate model
+            # Cool down unavailable / rate-limited / missing models so next calls skip them immediately
+            if "404" in err_str or "not found" in err_str:
+                _MODEL_COOLDOWN[m] = time.time() + 3600.0
+            elif "429" in err_str or "503" in err_str or "unavailable" in err_str or "resource_exhausted" in err_str:
+                _MODEL_COOLDOWN[m] = time.time() + 90.0
             continue
 
     if last_err:
