@@ -14,6 +14,7 @@ import streamlit.components.v1 as components
 import storage
 from src.config import APP_ICON, APP_TITLE, load_css
 from src.components.api_key_manager import _sync_shared_key_ip_quota
+from src.services.auth_service import is_master_user
 from src.views import (
     render_chart_view,
     render_home_view,
@@ -23,6 +24,7 @@ from src.views import (
     render_analytics_view,
     render_live_friend_view,
     render_login_view,
+    render_master_view,
 )
 
 # 1. Page Configuration
@@ -194,13 +196,14 @@ st.session_state.player_name = _auth_user.get("name", _auth_user.get("username",
 st.session_state.player_avatar = _auth_user.get("avatar", "🦁")
 st.session_state.player_email = _auth_user.get("email", "")
 
-# Keep Shared Creator Key 15-min/day IP allowance ticking across all views
-if storage.is_using_shared_key():
+# Keep Shared Creator Key 15-min/day IP allowance ticking across all views (master bypasses)
+_is_master = is_master_user()
+if storage.is_using_shared_key() and not _is_master:
     _sync_shared_key_ip_quota()
 
 # 4. Top Navigation Bar (3D Pill Bar)
 with st.container(key="top_header_row"):
-    col_nav_title, col_nav_links, col_nav_user = st.columns([1.15, 2.0, 0.85])
+    col_nav_title, col_nav_links, col_nav_user = st.columns([1.1, 1.9, 1.0])
     with col_nav_title:
         st.markdown("<div class='nav-brand-3d'>🇩🇪 German B1 Master Hub</div>", unsafe_allow_html=True)
 
@@ -238,12 +241,26 @@ with st.container(key="top_header_row"):
 
     with col_nav_user:
         with st.container(key="auth_user_bar"):
-            c_uinfo, c_ulogout = st.columns([1.25, 1])
+            if _is_master:
+                c_uinfo, c_umaster, c_ulogout = st.columns([1.0, 0.95, 0.9])
+            else:
+                c_uinfo, c_ulogout = st.columns([1.25, 1])
+                c_umaster = None
             with c_uinfo:
+                badge_cls = "nav-user-pill nav-user-master" if _is_master else "nav-user-pill"
+                badge_prefix = "👑" if _is_master else st.session_state.player_avatar
                 st.markdown(
-                    f"<div class='nav-user-pill'>{st.session_state.player_avatar} {st.session_state.player_name}</div>",
+                    f"<div class='{badge_cls}'>{badge_prefix} {st.session_state.player_name}</div>",
                     unsafe_allow_html=True,
                 )
+            if c_umaster is not None:
+                with c_umaster:
+                    if st.button("⚙️ Admin", key="btn_header_master", use_container_width=True, disabled=(st.session_state.app_view == "master")):
+                        st.session_state.app_view = "master"
+                        st.query_params["view"] = "master"
+                        if "mod" in st.query_params:
+                            del st.query_params["mod"]
+                        st.rerun()
             with c_ulogout:
                 if st.button("🚪 Logout", key="btn_header_logout", use_container_width=True):
                     for k in (
@@ -291,6 +308,7 @@ _ROUTE_META = {
     "live_friend:": ("🎙️", "Live German Friend"),
     "analytics:": ("📊", "Progress & Readiness"),
     "chart:": ("📚", "Grammar Chart"),
+    "master:": ("👑", "Master Control Panel"),
 }
 
 if _prev_route is not None and _prev_route != _curr_route:
@@ -336,5 +354,7 @@ elif st.session_state.app_view == "live_friend":
     render_live_friend_view()
 elif st.session_state.app_view == "chart":
     render_chart_view()
+elif st.session_state.app_view == "master":
+    render_master_view()
 else:
     render_home_view()

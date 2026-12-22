@@ -190,8 +190,14 @@ def init_db():
                 email VARCHAR(200) DEFAULT '',
                 avatar VARCHAR(20) DEFAULT '🦁',
                 password_hash TEXT NOT NULL,
+                role VARCHAR(20) NOT NULL DEFAULT 'user',
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
+            """)
+            # Idempotent upgrade for existing user_accounts tables
+            cur.execute("""
+            ALTER TABLE user_accounts
+            ADD COLUMN IF NOT EXISTS role VARCHAR(20) NOT NULL DEFAULT 'user';
             """)
 
             # 8. Daily Per-IP Usage Quota (15 min/day for Shared Creator Key)
@@ -238,6 +244,7 @@ def db_create_user_account(
     email: str,
     avatar: str,
     password_hash: str,
+    role: str = "user",
 ) -> bool:
     """Inserts a new user account with salted password hash into PostgreSQL."""
     conn = _get_connection()
@@ -246,9 +253,9 @@ def db_create_user_account(
     try:
         with conn.cursor() as cur:
             cur.execute("""
-            INSERT INTO user_accounts (player_id, username, display_name, email, avatar, password_hash)
-            VALUES (%s, %s, %s, %s, %s, %s);
-            """, (player_id, username, display_name, email, avatar, password_hash))
+            INSERT INTO user_accounts (player_id, username, display_name, email, avatar, password_hash, role)
+            VALUES (%s, %s, %s, %s, %s, %s, %s);
+            """, (player_id, username, display_name, email, avatar, password_hash, role))
             cur.execute("""
             INSERT INTO players (player_id, name, avatar, email)
             VALUES (%s, %s, %s, %s)
@@ -276,7 +283,7 @@ def db_get_user_account(identifier: str) -> Optional[Dict[str, Any]]:
     try:
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
             cur.execute("""
-            SELECT player_id, username, display_name, email, avatar, password_hash, created_at
+            SELECT player_id, username, display_name, email, avatar, password_hash, role, created_at
             FROM user_accounts
             WHERE LOWER(player_id) = %s OR LOWER(username) = %s OR (email <> '' AND LOWER(email) = %s)
             LIMIT 1;
@@ -286,6 +293,151 @@ def db_get_user_account(identifier: str) -> Optional[Dict[str, Any]]:
     except Exception as e:
         logger.error(f"db_get_user_account error: {e}")
         return None
+    finally:
+        conn.close()
+
+
+def db_list_user_accounts() -> List[Dict[str, Any]]:
+    """Lists all user accounts without exposing password hashes."""
+    conn = _get_connection()
+    if not conn:
+        return []
+    try:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("""
+            SELECT player_id, username, display_name, email, avatar, role, created_at
+            FROM user_accounts
+            ORDER BY (CASE WHEN role = 'master' THEN 0 ELSE 1 END), created_at DESC;
+            """)
+            return [dict(r) for r in cur.fetchall()]
+    except Exception as e:
+        logger.error(f"db_list_user_accounts error: {e}")
+        return []
+    finally:
+        conn.close()
+
+
+def db_update_user_role(player_id: str, role: str) -> bool:
+    conn = _get_connection()
+    if not conn:
+        return False
+    try:
+        with conn.cursor() as cur:
+            cur.execute("UPDATE user_accounts SET role = %s WHERE player_id = %s;", (role, player_id))
+        conn.commit()
+        return True
+    except Exception as e:
+        logger.error(f"db_update_user_role error: {e}")
+        conn.rollback()
+        return False
+    finally:
+        conn.close()
+
+
+def db_update_user_password(player_id: str, password_hash: str) -> bool:
+    conn = _get_connection()
+    if not conn:
+        return False
+    try:
+        with conn.cursor() as cur:
+            cur.execute("UPDATE user_accounts SET password_hash = %s WHERE player_id = %s;", (password_hash, player_id))
+        conn.commit()
+        return True
+    except Exception as e:
+        logger.error(f"db_update_user_password error: {e}")
+        conn.rollback()
+        return False
+    finally:
+        conn.close()
+
+
+def db_delete_user_account(player_id: str) -> bool:
+    conn = _get_connection()
+    if not conn:
+        return False
+    try:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM user_accounts WHERE player_id = %s AND role <> 'master';", (player_id,))
+        conn.commit()
+        return True
+    except Exception as e:
+        logger.error(f"db_delete_user_account error: {e}")
+        conn.rollback()
+        return False
+    finally:
+        conn.close()
+
+
+def db_list_ip_usage(usage_date: str) -> List[Dict[str, Any]]:
+    conn = _get_connection()
+    if not conn:
+        return []
+    try:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("""
+            SELECT ip_address, usage_date, seconds_used, last_seen_ts
+            FROM ip_usage_daily
+            WHERE usage_date = %s
+            ORDER BY seconds_used DESC;
+            """, (usage_date,))
+            return [dict(r) for r in cur.fetchall()]
+    except Exception as e:
+        logger.error(f"db_list_ip_usage error: {e}")
+        return []
+    finally:
+        conn.close()
+
+
+def db_reset_ip_usage(usage_date: str, ip_address: Optional[str] = None) -> bool:
+    conn = _get_connection()
+    if not conn:
+        return False
+    try:
+        with conn.cursor() as cur:
+            if ip_address:
+                cur.execute("DELETE FROM ip_usage_daily WHERE usage_date = %s AND ip_address = %s;", (usage_date, ip_address))
+            else:
+                cur.execute("DELETE FROM ip_usage_daily WHERE usage_date = %s;", (usage_date,))
+        conn.commit()
+        return True
+    except Exception as e:
+        logger.error(f"db_reset_ip_usage error: {e}")
+        conn.rollback()
+        return False
+    finally:
+        conn.close()
+
+
+def db_delete_player_scores(player_id: str) -> bool:
+    conn = _get_connection()
+    if not conn:
+        return False
+    try:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM player_scores WHERE player_id = %s;", (player_id,))
+        conn.commit()
+        return True
+    except Exception as e:
+        logger.error(f"db_delete_player_scores error: {e}")
+        conn.rollback()
+        return False
+    finally:
+        conn.close()
+
+
+def db_clear_exercise_bank() -> bool:
+    conn = _get_connection()
+    if not conn:
+        return False
+    try:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM exercise_bank;")
+        conn.commit()
+        return True
+    except Exception as e:
+        logger.error(f"db_clear_exercise_bank error: {e}")
+        conn.rollback()
+        return False
     finally:
         conn.close()
 

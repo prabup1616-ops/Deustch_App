@@ -1175,12 +1175,23 @@ html, body, .stApp {
     overflow: hidden;
     text-overflow: ellipsis;
 }
+.nav-user-master {
+    background: linear-gradient(180deg, #fef9c3 0%, #fde68a 100%) !important;
+    border-color: #f59e0b !important;
+    border-bottom-color: #b45309 !important;
+    color: #78350f !important;
+}
 @media (max-width: 768px) {
     .st-key-auth_user_bar [data-testid="stHorizontalBlock"] {
-        display: grid !important;
-        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) !important;
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
         gap: 6px !important;
         align-items: center !important;
+    }
+    .st-key-auth_user_bar [data-testid="stColumn"] {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
     }
     .nav-user-pill {
         font-size: 0.78rem !important;

@@ -491,15 +491,19 @@ def get_gemini_api_key() -> str:
     """
     Returns active Gemini API key based on visitor selection:
     1. Visitor's custom user-supplied key in session state (unlimited).
-    2. Shared creator key IF the user opted into Shared/Demo Mode AND their IP
+    2. Master account: unlimited Shared Creator Key (no daily IP cap).
+    3. Shared creator key IF the user opted into Shared/Demo Mode AND their IP
        still has time remaining in its 15-minute daily allowance.
-    3. Empty string if not configured yet or daily IP allowance is exhausted.
+    4. Empty string if not configured yet or daily IP allowance is exhausted.
     """
     try:
         import streamlit as st
         custom = st.session_state.get("user_gemini_api_key", "").strip()
         if custom:
             return custom
+        auth_u = st.session_state.get("authenticated_user") or {}
+        if str(auth_u.get("role", "user")).lower() == "master" or bool(auth_u.get("is_master", False)):
+            return get_shared_creator_key()
         if st.session_state.get("use_shared_creator_key", False):
             if st.session_state.get("creator_ip_limit_exceeded", False):
                 return ""

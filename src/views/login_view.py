@@ -20,6 +20,10 @@ def _apply_authenticated_session(user: dict) -> None:
     st.session_state["player_email"] = user.get("email", "")
     # Default quiz & app language to English on login
     st.session_state["lang_choice"] = "en"
+    if str(user.get("role", "user")).lower() == "master" or user.get("is_master"):
+        st.session_state["use_shared_creator_key"] = True
+        st.session_state["creator_ip_limit_exceeded"] = False
+        st.session_state["creator_ip_remaining"] = 999999
     storage.set_last_active_player(user["player_id"], st.session_state["player_name"])
 
 

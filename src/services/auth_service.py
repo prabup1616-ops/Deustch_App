@@ -16,10 +16,18 @@ from typing import Any, Dict, Optional, Tuple
 
 import storage
 from src.db import (
+    db_clear_exercise_bank,
     db_create_user_account,
+    db_delete_player_scores,
+    db_delete_user_account,
     db_get_ip_usage,
     db_get_user_account,
+    db_list_ip_usage,
+    db_list_user_accounts,
+    db_reset_ip_usage,
     db_update_ip_usage,
+    db_update_user_password,
+    db_update_user_role,
     init_db,
     is_db_connected,
 )
@@ -43,6 +51,19 @@ def _ensure_tables_once() -> None:
 
 
 _TABLES_READY = False
+
+
+def is_master_user(user: Optional[Dict[str, Any]] = None) -> bool:
+    """Returns True when the given or currently signed-in user has master privileges."""
+    if user is None:
+        try:
+            import streamlit as st
+            user = st.session_state.get("authenticated_user")
+        except Exception:
+            return False
+    if not isinstance(user, dict):
+        return False
+    return str(user.get("role", "user")).lower() == "master" or bool(user.get("is_master", False))
 
 
 def hash_password(password: str) -> str:
@@ -177,6 +198,8 @@ def register_user(
         "name": display_name,
         "email": clean_email,
         "avatar": avatar or "🦁",
+        "role": "user",
+        "is_master": False,
     }
     return True, "Account created successfully!", public_user
 
@@ -199,12 +222,15 @@ def authenticate_user(identifier: str, password: str) -> Tuple[bool, str, Option
     if not account or not verify_password(password, account.get("password_hash", "")):
         return False, "Incorrect username/email or password.", None
 
+    role = str(account.get("role") or "user").lower()
     public_user = {
         "player_id": account["player_id"],
         "username": account.get("username", account["player_id"]),
         "name": account.get("display_name") or account.get("username") or account["player_id"].title(),
         "email": account.get("email", ""),
         "avatar": account.get("avatar", "🦁"),
+        "role": role,
+        "is_master": role == "master",
     }
     return True, "Welcome back!", public_user
 
@@ -233,6 +259,14 @@ def get_client_ip() -> str:
 def get_ip_daily_status(ip_address: Optional[str] = None) -> Dict[str, Any]:
     """Reads remaining daily Shared Creator Key allowance without incrementing."""
     _ensure_tables_once()
+    if ip_address is None and is_master_user():
+        return {
+            "ip": "master",
+            "seconds_used": 0,
+            "seconds_remaining": 999999,
+            "limit_exceeded": False,
+            "unlimited": True,
+        }
     ip = (ip_address or get_client_ip()).strip()[:64]
     today = date.today().isoformat()
     if is_db_connected():
@@ -246,6 +280,7 @@ def get_ip_daily_status(ip_address: Optional[str] = None) -> Dict[str, Any]:
         "seconds_used": used,
         "seconds_remaining": remaining,
         "limit_exceeded": remaining <= 0,
+        "unlimited": False,
     }
 
 
@@ -256,11 +291,21 @@ def tick_ip_creator_key_usage(
     """
     Records elapsed active seconds (capped at 60s per rerun) against the client IP's
     daily 15-minute Shared Creator Key quota in SQL (or local JSON fallback).
+    Master users bypass the limit entirely.
     """
     _ensure_tables_once()
+    now = time.time()
+    if ip_address is None and is_master_user():
+        return {
+            "ip": "master",
+            "seconds_used": 0,
+            "seconds_remaining": 999999,
+            "limit_exceeded": False,
+            "unlimited": True,
+            "now_ts": now,
+        }
     ip = (ip_address or get_client_ip()).strip()[:64]
     today = date.today().isoformat()
-    now = time.time()
 
     add_sec = 0
     if session_last_ts and session_last_ts > 0:
@@ -288,6 +333,7 @@ def tick_ip_creator_key_usage(
         "seconds_used": used,
         "seconds_remaining": remaining,
         "limit_exceeded": remaining <= 0,
+        "unlimited": False,
         "now_ts": now,
     }
 
@@ -296,3 +342,131 @@ def format_seconds_mmss(seconds: int) -> str:
     sec = max(0, int(seconds))
     m, s = divmod(sec, 60)
     return f"{m:02d}:{s:02d}"
+
+
+# ==============================================================================
+# MASTER ADMIN CONTROLS (SQL + LOCAL FALLBACK)
+# ==============================================================================
+
+def list_all_accounts() -> list:
+    _ensure_tables_once()
+    if is_db_connected():
+        return db_list_user_accounts()
+    data = storage.load_data()
+    out = []
+    for pid, acc in data.get("user_accounts", {}).items():
+        out.append({
+            "player_id": pid,
+            "username": acc.get("username", pid),
+            "display_name": acc.get("display_name", pid),
+            "email": acc.get("email", ""),
+            "avatar": acc.get("avatar", "🦁"),
+            "role": acc.get("role", "user"),
+            "created_at": acc.get("created_at", ""),
+        })
+    return out
+
+
+def set_user_role(player_id: str, role: str) -> Tuple[bool, str]:
+    _ensure_tables_once()
+    clean_role = "master" if str(role).lower() == "master" else "user"
+    if is_db_connected():
+        ok = db_update_user_role(player_id, clean_role)
+        return (ok, f"Updated role to '{clean_role}'." if ok else "Failed to update role.")
+    data = storage.load_data()
+    if player_id in data.get("user_accounts", {}):
+        data["user_accounts"][player_id]["role"] = clean_role
+        storage.save_data(data)
+        return True, f"Updated role to '{clean_role}'."
+    return False, "Account not found."
+
+
+def reset_user_password(player_id: str, new_password: str) -> Tuple[bool, str]:
+    _ensure_tables_once()
+    if not new_password or len(new_password) < 6:
+        return False, "Password must be at least 6 characters long."
+    pw_hash = hash_password(new_password)
+    ok = True
+    if is_db_connected():
+        ok = db_update_user_password(player_id, pw_hash)
+    data = storage.load_data()
+    if player_id in data.get("user_accounts", {}):
+        data["user_accounts"][player_id]["password_hash"] = pw_hash
+        storage.save_data(data)
+    return (ok, "Password updated successfully." if ok else "Failed to update password.")
+
+
+def delete_user_account(player_id: str) -> Tuple[bool, str]:
+    _ensure_tables_once()
+    if is_db_connected():
+        ok = db_delete_user_account(player_id)
+        if not ok:
+            return False, "Could not delete account."
+    data = storage.load_data()
+    acc = data.get("user_accounts", {}).get(player_id)
+    if acc and str(acc.get("role", "user")).lower() == "master":
+        return False, "Cannot delete a master account."
+    data.get("user_accounts", {}).pop(player_id, None)
+    storage.save_data(data)
+    return True, f"Deleted account '{player_id}'."
+
+
+def list_today_ip_usage() -> list:
+    _ensure_tables_once()
+    today = date.today().isoformat()
+    if is_db_connected():
+        return db_list_ip_usage(today)
+    data = storage.load_data()
+    rows = []
+    suffix = f"|{today}"
+    for k, v in data.get("ip_usage_daily", {}).items():
+        if k.endswith(suffix):
+            rows.append({
+                "ip_address": k[:-len(suffix)],
+                "usage_date": today,
+                "seconds_used": int(v),
+            })
+    rows.sort(key=lambda r: r["seconds_used"], reverse=True)
+    return rows
+
+
+def reset_ip_quota(ip_address: Optional[str] = None) -> Tuple[bool, str]:
+    _ensure_tables_once()
+    today = date.today().isoformat()
+    ok = True
+    if is_db_connected():
+        ok = db_reset_ip_usage(today, ip_address)
+    data = storage.load_data()
+    usage_map = data.get("ip_usage_daily", {})
+    if ip_address:
+        usage_map.pop(f"{ip_address}|{today}", None)
+    else:
+        for k in list(usage_map.keys()):
+            if k.endswith(f"|{today}"):
+                usage_map.pop(k, None)
+    storage.save_data(data)
+    msg = f"Reset daily limit for {ip_address}." if ip_address else "Reset today's limits for all IPs."
+    return (ok, msg if ok else "Failed to reset IP limit.")
+
+
+def reset_player_scores(player_id: str) -> Tuple[bool, str]:
+    _ensure_tables_once()
+    clean_pid = str(player_id).strip().lower().replace(" ", "_")
+    ok = True
+    if is_db_connected():
+        ok = db_delete_player_scores(clean_pid)
+    data = storage.load_data()
+    data["attempts"] = [
+        a for a in data.get("attempts", [])
+        if str(a.get("player_id", "")).strip().lower().replace(" ", "_") != clean_pid
+    ]
+    storage.save_data(data)
+    return (ok, f"Cleared duel scores for '{clean_pid}'." if ok else "Failed to clear scores.")
+
+
+def clear_cached_exercises() -> Tuple[bool, str]:
+    _ensure_tables_once()
+    ok = True
+    if is_db_connected():
+        ok = db_clear_exercise_bank()
+    return (ok, "Cleared cached LSRW exercise bank." if ok else "Failed to clear exercise bank.")

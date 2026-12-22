@@ -276,7 +276,8 @@ def render_10day_topic_unlock_card(
     if (total_days >= 10 or cur_day >= 10) and len(history) >= 3:
         has_10_day_milestone_perfect = all(d.get("best_score", 0) >= 5 for d in history[-3:])
 
-    is_milestone_reached = (has_4_consecutive_perfect or has_10_day_milestone_perfect)
+    from src.services.auth_service import is_master_user
+    is_milestone_reached = (has_4_consecutive_perfect or has_10_day_milestone_perfect or is_master_user())
 
     if not is_milestone_reached:
         days_left = max(1, 10 - total_days)
@@ -415,8 +416,18 @@ def render_topic_selector(player_id: str, category: str = "pronoun", key_prefix:
     - Returns the selected topic.
     """
     clean_pid = str(player_id).strip().lower().replace(" ", "_")
-    unlocked_topics = storage.get_player_unlocked_topics(clean_pid, category=category)
+    unlocked_topics = list(storage.get_player_unlocked_topics(clean_pid, category=category))
     current_topic = storage.get_player_current_topic(clean_pid, category=category)
+
+    from src.services.auth_service import is_master_user
+    if is_master_user() and category == "gender":
+        try:
+            from src.gender_questions import GENDER_CHAPTERS
+            for c in GENDER_CHAPTERS:
+                if c["title"] not in unlocked_topics:
+                    unlocked_topics.append(c["title"])
+        except Exception:
+            pass
 
     if current_topic not in unlocked_topics:
         unlocked_topics.append(current_topic)

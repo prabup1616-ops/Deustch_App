@@ -9,12 +9,17 @@ from src.services.auth_service import (
     DAILY_CREATOR_KEY_LIMIT_SECONDS,
     format_seconds_mmss,
     get_ip_daily_status,
+    is_master_user,
     tick_ip_creator_key_usage,
 )
 
 
 def _sync_shared_key_ip_quota() -> dict:
     """Updates and caches the caller IP's 15-min daily allowance for Shared Creator Key."""
+    if is_master_user():
+        st.session_state["creator_ip_remaining"] = 999999
+        st.session_state["creator_ip_limit_exceeded"] = False
+        return {"seconds_remaining": 999999, "limit_exceeded": False, "unlimited": True}
     last_ts = st.session_state.get("creator_ip_last_ts")
     status = tick_ip_creator_key_usage(session_last_ts=last_ts)
     st.session_state["creator_ip_last_ts"] = status["now_ts"]
@@ -31,8 +36,9 @@ def render_api_key_banner():
     """
     is_shared = storage.is_using_shared_key()
     custom_key = st.session_state.get("user_gemini_api_key", "").strip()
+    is_master = is_master_user()
 
-    if is_shared and not custom_key:
+    if is_shared and not custom_key and not is_master:
         quota = _sync_shared_key_ip_quota()
         rem_str = format_seconds_mmss(quota["seconds_remaining"])
         if quota["limit_exceeded"]:
@@ -53,7 +59,14 @@ def render_api_key_banner():
 
     col_info, col_action = st.columns([4, 1])
     with col_info:
-        if is_shared:
+        if is_master and not custom_key:
+            st.markdown("""
+            <div style="background: #fef9c3; border: 1.5px solid #ca8a04; border-radius: 10px; padding: 7px 12px; font-size: 0.85rem; color: #713f12; display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
+                <span>👑</span>
+                <span><strong>Master Access Active:</strong> Unlimited Creator Key enabled — no daily time limit.</span>
+            </div>
+            """, unsafe_allow_html=True)
+        elif is_shared:
             st.markdown(f"""
             <div style="background: #fefce8; border: 1.5px solid #f59e0b; border-radius: 10px; padding: 7px 12px; font-size: 0.85rem; color: #854d0e; display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
                 <span>⚠️</span>
@@ -171,25 +184,37 @@ def render_api_key_prompt(context_title: str = "This AI Module", is_dialog: bool
             </div>
             """, unsafe_allow_html=True)
 
+            is_master = is_master_user()
             ip_status = get_ip_daily_status()
-            rem_mmss = format_seconds_mmss(ip_status["seconds_remaining"])
-            st.markdown(f"""
-            <div style="background: #fef2f2; border: 2px solid #ef4444; border-radius: 12px; padding: 12px 14px; margin: 8px 0 12px 0; font-size: 0.84rem; color: #991b1b; line-height: 1.5;">
-                ⚠️ <strong>WARNING — 15-MIN DAILY IP LIMIT & RATE-LIMIT NOTICE:</strong><br>
-                Each network IP can use the Creator Key for <strong>15 minutes per day</strong> (remaining today: <strong>{rem_mmss} / 15:00</strong>).<br>
-                This key is shared across visitors, so requests <strong>may be throttled or delayed (HTTP 429)</strong>.<br>
-                <em>For unlimited private access, use Option 1 with your own free personal key.</em>
-            </div>
-            """, unsafe_allow_html=True)
+            if is_master:
+                st.markdown("""
+                <div style="background: #fef9c3; border: 2px solid #ca8a04; border-radius: 12px; padding: 12px 14px; margin: 8px 0 12px 0; font-size: 0.86rem; color: #713f12; line-height: 1.5;">
+                    👑 <strong>MASTER ACCESS:</strong> Your account has unlimited Creator Key access with <strong>no daily time limit</strong>.
+                </div>
+                """, unsafe_allow_html=True)
+                btn_lbl = "👑 Use Creator Key (Unlimited)"
+                btn_disabled = False
+            else:
+                rem_mmss = format_seconds_mmss(ip_status["seconds_remaining"])
+                st.markdown(f"""
+                <div style="background: #fef2f2; border: 2px solid #ef4444; border-radius: 12px; padding: 12px 14px; margin: 8px 0 12px 0; font-size: 0.84rem; color: #991b1b; line-height: 1.5;">
+                    ⚠️ <strong>WARNING — 15-MIN DAILY IP LIMIT & RATE-LIMIT NOTICE:</strong><br>
+                    Each network IP can use the Creator Key for <strong>15 minutes per day</strong> (remaining today: <strong>{rem_mmss} / 15:00</strong>).<br>
+                    This key is shared across visitors, so requests <strong>may be throttled or delayed (HTTP 429)</strong>.<br>
+                    <em>For unlimited private access, use Option 1 with your own free personal key.</em>
+                </div>
+                """, unsafe_allow_html=True)
+                btn_lbl = "⚡ Use Creator Key (15 min/day Shared Demo)" if not ip_status["limit_exceeded"] else "⏱️ Daily 15-min IP Limit Reached"
+                btn_disabled = ip_status["limit_exceeded"]
 
             if st.button(
-                "⚡ Use Creator Key (15 min/day Shared Demo)" if not ip_status["limit_exceeded"] else "⏱️ Daily 15-min IP Limit Reached",
+                btn_lbl,
                 use_container_width=True,
                 key="btn_use_shared_creator_key",
-                disabled=ip_status["limit_exceeded"],
+                disabled=btn_disabled,
             ):
                 fresh = get_ip_daily_status()
-                if fresh["limit_exceeded"]:
+                if not is_master and fresh["limit_exceeded"]:
                     st.session_state["creator_ip_limit_exceeded"] = True
                     st.error("⏱️ Your IP has already used its 15-minute daily allowance. Please use Option 1 (your own free API key).")
                 else:
@@ -198,10 +223,13 @@ def render_api_key_prompt(context_title: str = "This AI Module", is_dialog: bool
                     st.session_state["creator_ip_limit_exceeded"] = False
                     st.session_state["creator_ip_last_ts"] = __import__("time").time()
                     st.session_state["show_api_key_dialog"] = False
-                    st.warning(
-                        f"⚠️ Creator Key activated with warning: shared rate limits apply. "
-                        f"Your IP has **{format_seconds_mmss(fresh['seconds_remaining'])}** remaining today."
-                    )
+                    if is_master:
+                        st.success("👑 Unlimited Creator Key activated for Master account.")
+                    else:
+                        st.warning(
+                            f"⚠️ Creator Key activated with warning: shared rate limits apply. "
+                            f"Your IP has **{format_seconds_mmss(fresh['seconds_remaining'])}** remaining today."
+                        )
                     st.rerun()
 
     st.markdown("<hr style='margin: 20px 0;'>", unsafe_allow_html=True)
