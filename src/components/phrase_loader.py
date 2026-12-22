@@ -56,6 +56,7 @@ def render_phrase_loader(status_text: str = "Prüfungsunterlagen werden vorberei
     safe_init_phrase = json.dumps(init_p.get("phrase_de", ""), ensure_ascii=False)
     safe_init_meaning = json.dumps(init_p.get("meaning_en", ""), ensure_ascii=False)
     safe_init_example = json.dumps(init_p.get("example_de", ""), ensure_ascii=False)
+    safe_init_example_en = json.dumps(init_p.get("example_en", ""), ensure_ascii=False)
     safe_status = json.dumps(status_text, ensure_ascii=False)
 
     component_code = f"""<!DOCTYPE html>
@@ -157,6 +158,9 @@ def render_phrase_loader(status_text: str = "Prüfungsunterlagen werden vorberei
                     <div id="lsrw_phrase_example" style="font-size: 0.95rem; color: #f8fafc; font-style: italic; margin-top: 2px; line-height: 1.35; transition: opacity 0.35s ease;">
                         "${{{safe_init_example}}}"
                     </div>
+                    <div id="lsrw_phrase_example_en" style="font-size: 0.84rem; color: #bae6fd; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.08); line-height: 1.35; transition: opacity 0.35s ease;">
+                        🇬🇧 ${{{safe_init_example_en}}}
+                    </div>
                 </div>
             </div>
 
@@ -204,11 +208,13 @@ def render_phrase_loader(status_text: str = "Prüfungsunterlagen werden vorberei
             const titleEl = overlay.querySelector('#lsrw_phrase_title');
             const scenEl = overlay.querySelector('#lsrw_phrase_scenario');
             const exEl = overlay.querySelector('#lsrw_phrase_example');
+            const exEnEl = overlay.querySelector('#lsrw_phrase_example_en');
 
             if (!titleEl) return;
             titleEl.style.opacity = '0';
             if (scenEl) scenEl.style.opacity = '0';
             if (exEl) exEl.style.opacity = '0';
+            if (exEnEl) exEnEl.style.opacity = '0';
 
             setTimeout(() => {{
                 idx = (idx + 1) % phrases.length;
@@ -216,10 +222,12 @@ def render_phrase_loader(status_text: str = "Prüfungsunterlagen werden vorberei
                 titleEl.innerText = nextItem.phrase_de;
                 if (scenEl) scenEl.innerHTML = '🇬🇧 <em>' + nextItem.meaning_en + '</em>';
                 if (exEl) exEl.innerText = '"' + nextItem.example_de + '"';
+                if (exEnEl) exEnEl.innerText = nextItem.example_en ? ('🇬🇧 ' + nextItem.example_en) : '';
 
                 titleEl.style.opacity = '1';
                 if (scenEl) scenEl.style.opacity = '1';
                 if (exEl) exEl.style.opacity = '1';
+                if (exEnEl) exEnEl.style.opacity = '1';
 
                 startBarAnimation();
             }}, 350);

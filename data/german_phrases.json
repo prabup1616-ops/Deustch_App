@@ -3,312 +3,364 @@
     "id": 1,
     "phrase_de": "von ganzem Herzen",
     "meaning_en": "From the bottom of one's heart / with all one's heart (used to express deep gratitude, congratulations, or love)",
-    "example_de": "Ich danke Ihnen von ganzem Herzen für Ihre wertvolle Unterstützung."
+    "example_de": "Ich danke Ihnen von ganzem Herzen für Ihre wertvolle Unterstützung.",
+    "example_en": "I thank you from the bottom of my heart for your valuable support."
   },
   {
     "id": 2,
     "phrase_de": "auf keinen Fall",
     "meaning_en": "Under no circumstances / definitely not / by no means (used for strong refusal or prohibition)",
-    "example_de": "Das darfst du auf keinen Fall vergessen, wenn du zur Prüfung gehst."
+    "example_de": "Das darfst du auf keinen Fall vergessen, wenn du zur Prüfung gehst.",
+    "example_en": "You must definitely not forget that when you go to the exam."
   },
   {
     "id": 3,
     "phrase_de": "auf jeden Fall",
     "meaning_en": "Definitely / in any case / by all means (used for firm confirmation or certainty)",
-    "example_de": "Wir müssen uns dieses Wochenende auf jeden Fall treffen."
+    "example_de": "Wir müssen uns dieses Wochenende auf jeden Fall treffen.",
+    "example_en": "We definitely have to meet up this weekend."
   },
   {
     "id": 4,
     "phrase_de": "Schritt für Schritt",
     "meaning_en": "Step by step / gradually (used to describe steady progress in learning or problem-solving)",
-    "example_de": "Beim Deutschlernen macht man Schritt für Schritt Fortschritte."
+    "example_de": "Beim Deutschlernen macht man Schritt für Schritt Fortschritte.",
+    "example_en": "When learning German, you make progress step by step."
   },
   {
     "id": 5,
     "phrase_de": "eine Rolle spielen",
     "meaning_en": "To play a role / to be of importance (extremely frequent in Goethe B1 discussion and opinions)",
-    "example_de": "Geld sollte bei einer solchen Entscheidung keine entscheidende Rolle spielen."
+    "example_de": "Geld sollte bei einer solchen Entscheidung keine entscheidende Rolle spielen.",
+    "example_en": "Money should not play a decisive role in such a decision."
   },
   {
     "id": 6,
     "phrase_de": "zur Verfügung stehen",
     "meaning_en": "To be available / at someone's disposal (standard formal & exam German)",
-    "example_de": "Für weitere Fragen stehe ich Ihnen jederzeit gerne zur Verfügung."
+    "example_de": "Für weitere Fragen stehe ich Ihnen jederzeit gerne zur Verfügung.",
+    "example_en": "I am gladly available to you at any time for further questions."
   },
   {
     "id": 7,
     "phrase_de": "in Betracht ziehen",
     "meaning_en": "To take into consideration / to consider (used in Goethe B1/B2 essays & arguments)",
-    "example_de": "Wir sollten auch alternative Verkehrsmittel in Betracht ziehen."
+    "example_de": "Wir sollten auch alternative Verkehrsmittel in Betracht ziehen.",
+    "example_en": "We should also take alternative means of transport into consideration."
   },
   {
     "id": 8,
     "phrase_de": "im Großen und Ganzen",
     "meaning_en": "By and large / on the whole / overall (used to summarize a general impression)",
-    "example_de": "Im Großen und Ganzen war das Projekt ein voller Erfolg."
+    "example_de": "Im Großen und Ganzen war das Projekt ein voller Erfolg.",
+    "example_en": "On the whole, the project was a complete success."
   },
   {
     "id": 9,
     "phrase_de": "Bescheid wissen / geben",
     "meaning_en": "To know about something / to inform someone (daily essential for emails and coordination)",
-    "example_de": "Bitte gib mir bis morgen Bescheid, ob du zur Party kommen kannst."
+    "example_de": "Bitte gib mir bis morgen Bescheid, ob du zur Party kommen kannst.",
+    "example_en": "Please let me know by tomorrow whether you can come to the party."
   },
   {
     "id": 10,
     "phrase_de": "einen Fehler begehen",
     "meaning_en": "To commit a mistake / blunder (formal B1 N-V-Verbindung)",
-    "example_de": "Jeder Mensch kann einmal im Leben einen schweren Fehler begehen."
+    "example_de": "Jeder Mensch kann einmal im Leben einen schweren Fehler begehen.",
+    "example_en": "Every person can make a serious mistake once in their life."
   },
   {
     "id": 11,
     "phrase_de": "vor allem",
     "meaning_en": "Above all / especially / primarily (used to highlight the most crucial factor)",
-    "example_de": "Pünktlichkeit ist in Deutschland vor allem im Berufsleben sehr wichtig."
+    "example_de": "Pünktlichkeit ist in Deutschland vor allem im Berufsleben sehr wichtig.",
+    "example_en": "Punctuality is very important in Germany, especially in working life."
   },
   {
     "id": 12,
     "phrase_de": "zu Ende bringen",
     "meaning_en": "To finish / conclude / bring to an end",
-    "example_de": "Ich möchte meinen B1-Kurs vor den Sommerferien erfolgreich zu Ende bringen."
+    "example_de": "Ich möchte meinen B1-Kurs vor den Sommerferien erfolgreich zu Ende bringen.",
+    "example_en": "I would like to successfully finish my B1 course before the summer holidays."
   },
   {
     "id": 13,
     "phrase_de": "in Frage kommen",
     "meaning_en": "To be out of the question / or acceptable (often with 'nicht')",
-    "example_de": "Eine Verschiebung des Prüfungstermins kommt für mich nicht in Frage."
+    "example_de": "Eine Verschiebung des Prüfungstermins kommt für mich nicht in Frage.",
+    "example_en": "Postponing the exam date is out of the question for me."
   },
   {
     "id": 14,
     "phrase_de": "unter vier Augen",
     "meaning_en": "In private / face to face / strictly confidential (between two people)",
-    "example_de": "Ich möchte diese dringende Angelegenheit lieber unter vier Augen besprechen."
+    "example_de": "Ich möchte diese dringende Angelegenheit lieber unter vier Augen besprechen.",
+    "example_en": "I would rather discuss this urgent matter in private."
   },
   {
     "id": 15,
     "phrase_de": "nach wie vor",
     "meaning_en": "Still / as ever / unchanged (used to describe an enduring state or opinion)",
-    "example_de": "Das Buch ist nach wie vor das beliebteste Geschenk zu Weihnachten."
+    "example_de": "Das Buch ist nach wie vor das beliebteste Geschenk zu Weihnachten.",
+    "example_en": "The book is still the most popular gift for Christmas."
   },
   {
     "id": 16,
     "phrase_de": "auf der Hand liegen",
     "meaning_en": "To be obvious / self-evident",
-    "example_de": "Die Vorteile des öffentlichen Nahverkehrs liegen klar auf der Hand."
+    "example_de": "Die Vorteile des öffentlichen Nahverkehrs liegen klar auf der Hand.",
+    "example_en": "The advantages of public transport are clearly obvious."
   },
   {
     "id": 17,
     "phrase_de": "im Laufe der Zeit",
     "meaning_en": "Over the course of time / as time goes by",
-    "example_de": "Im Laufe der Zeit gewöhnt man sich an das kalte Wetter in Berlin."
+    "example_de": "Im Laufe der Zeit gewöhnt man sich an das kalte Wetter in Berlin.",
+    "example_en": "Over time, you get used to the cold weather in Berlin."
   },
   {
     "id": 18,
     "phrase_de": "Auskunft geben",
     "meaning_en": "To provide information (standard formal correspondence)",
-    "example_de": "Der Kundendienst konnte mir leider keine genaue Auskunft über den Zug geben."
+    "example_de": "Der Kundendienst konnte mir leider keine genaue Auskunft über den Zug geben.",
+    "example_en": "Unfortunately, customer service could not give me exact information about the train."
   },
   {
     "id": 19,
     "phrase_de": "den Eindruck haben",
     "meaning_en": "To have the impression / to feel that",
-    "example_de": "Ich habe den Eindruck, dass die Teilnehmer heute sehr motiviert sind."
+    "example_de": "Ich habe den Eindruck, dass die Teilnehmer heute sehr motiviert sind.",
+    "example_en": "I have the impression that the participants are very motivated today."
   },
   {
     "id": 20,
     "phrase_de": "in der Lage sein",
     "meaning_en": "To be able to / to be in a position to (formal alternative to 'können')",
-    "example_de": "Nach diesem Sprachkurs bin ich in der Lage, alltägliche Gespräche zu führen."
+    "example_de": "Nach diesem Sprachkurs bin ich in der Lage, alltägliche Gespräche zu führen.",
+    "example_en": "After this language course, I am able to hold everyday conversations."
   },
   {
     "id": 21,
     "phrase_de": "mit Rat und Tat zur Seite stehen",
     "meaning_en": "To assist with words and deeds / to give full active support",
-    "example_de": "Mein Deutschlehrer stand mir während der Prüfungsvorbereitung stets mit Rat und Tat zur Seite."
+    "example_de": "Mein Deutschlehrer stand mir während der Prüfungsvorbereitung stets mit Rat und Tat zur Seite.",
+    "example_en": "My German teacher always stood by me with advice and practical help during exam preparation."
   },
   {
     "id": 22,
     "phrase_de": "Abstand nehmen von",
     "meaning_en": "To refrain from / step back from an idea or plan",
-    "example_de": "Wegen der hohen Kosten mussten wir von dem ursprünglichen Plan Abstand nehmen."
+    "example_de": "Wegen der hohen Kosten mussten wir von dem ursprünglichen Plan Abstand nehmen.",
+    "example_en": "Because of the high costs, we had to step back from the original plan."
   },
   {
     "id": 23,
     "phrase_de": "eine Entscheidung treffen",
     "meaning_en": "To make a decision (essential Nomen-Verb-Verbindung)",
-    "example_de": "Es fällt mir schwer, in dieser wichtigen Frage eine schnelle Entscheidung zu treffen."
+    "example_de": "Es fällt mir schwer, in dieser wichtigen Frage eine schnelle Entscheidung zu treffen.",
+    "example_en": "It is difficult for me to make a quick decision on this important issue."
   },
   {
     "id": 24,
     "phrase_de": "um jeden Preis",
     "meaning_en": "At all costs / no matter what",
-    "example_de": "Er wollte diese schwierige Prüfung um jeden Preis im ersten Versuch bestehen."
+    "example_de": "Er wollte diese schwierige Prüfung um jeden Preis im ersten Versuch bestehen.",
+    "example_en": "He wanted to pass this difficult exam on the first attempt at all costs."
   },
   {
     "id": 25,
     "phrase_de": "einen Beitrag leisten zu",
     "meaning_en": "To make a contribution to (frequent in Goethe writing & speaking)",
-    "example_de": "Jeder Bürger kann einen wertvollen Beitrag zum Umweltschutz leisten."
+    "example_de": "Jeder Bürger kann einen wertvollen Beitrag zum Umweltschutz leisten.",
+    "example_en": "Every citizen can make a valuable contribution to environmental protection."
   },
   {
     "id": 26,
     "phrase_de": "in Anspruch nehmen",
     "meaning_en": "To make use of / take advantage of a service or right",
-    "example_de": "Viele Auszubildende nehmen die kostenlose Beratung der Agentur für Arbeit in Anspruch."
+    "example_de": "Viele Auszubildende nehmen die kostenlose Beratung der Agentur für Arbeit in Anspruch.",
+    "example_en": "Many trainees make use of the free counseling from the Federal Employment Agency."
   },
   {
     "id": 27,
     "phrase_de": "Rücksicht nehmen auf",
     "meaning_en": "To be considerate of / show respect towards others",
-    "example_de": "In einer Wohngemeinschaft muss man stets Rücksicht auf die Mitbewohner nehmen."
+    "example_de": "In einer Wohngemeinschaft muss man stets Rücksicht auf die Mitbewohner nehmen.",
+    "example_en": "In a shared apartment, you always have to be considerate of your roommates."
   },
   {
     "id": 28,
     "phrase_de": "im Gegensatz zu",
     "meaning_en": "In contrast to / contrary to (Goethe B1 comparison connector)",
-    "example_de": "Im Gegensatz zu früher arbeiten heute viele Menschen flexibel im Homeoffice."
+    "example_de": "Im Gegensatz zu früher arbeiten heute viele Menschen flexibel im Homeoffice.",
+    "example_en": "In contrast to the past, many people today work flexibly from home."
   },
   {
     "id": 29,
     "phrase_de": "Kritik üben an",
     "meaning_en": "To criticize / voice critique (formal Goethe B1)",
-    "example_de": "Die Journalisten übten deutliche Kritik an den neuen Verkehrsregeln."
+    "example_de": "Die Journalisten übten deutliche Kritik an den neuen Verkehrsregeln.",
+    "example_en": "The journalists voiced clear criticism of the new traffic rules."
   },
   {
     "id": 30,
     "phrase_de": "Auge in Auge",
     "meaning_en": "Eye to eye / facing each other directly",
-    "example_de": "Sie standen sich am Verhandlungstisch Auge in Auge gegenüber."
+    "example_de": "Sie standen sich am Verhandlungstisch Auge in Auge gegenüber.",
+    "example_en": "They stood face to face across the negotiating table."
   },
   {
     "id": 31,
     "phrase_de": "zur Folge haben",
     "meaning_en": "To result in / have as a consequence",
-    "example_de": "Unaufmerksamkeit im Straßenverkehr kann schwere Unfälle zur Folge haben."
+    "example_de": "Unaufmerksamkeit im Straßenverkehr kann schwere Unfälle zur Folge haben.",
+    "example_en": "Inattention in traffic can result in serious accidents."
   },
   {
     "id": 32,
     "phrase_de": "zum Ausdruck bringen",
     "meaning_en": "To express / articulate a thought or feeling",
-    "example_de": "Mit diesem Dankesbrief möchte ich meine tiefe Dankbarkeit zum Ausdruck bringen."
+    "example_de": "Mit diesem Dankesbrief möchte ich meine tiefe Dankbarkeit zum Ausdruck bringen.",
+    "example_en": "With this thank-you letter, I would like to express my deep gratitude."
   },
   {
     "id": 33,
     "phrase_de": "aus diesem Grund",
     "meaning_en": "For this reason / therefore",
-    "example_de": "Der Zug hatte Verspätung, aus diesem Grund kam ich zu spät zum Vorstellungsgespräch."
+    "example_de": "Der Zug hatte Verspätung, aus diesem Grund kam ich zu spät zum Vorstellungsgespräch.",
+    "example_en": "The train was delayed; for this reason, I arrived late to the job interview."
   },
   {
     "id": 34,
     "phrase_de": "an der Reihe sein",
     "meaning_en": "To be one's turn (in an exam, queue, or game)",
-    "example_de": "Wer ist jetzt an der Reihe für die mündliche Präsentation?"
+    "example_de": "Wer ist jetzt an der Reihe für die mündliche Präsentation?",
+    "example_en": "Whose turn is it now for the oral presentation?"
   },
   {
     "id": 35,
     "phrase_de": "sich Mühe geben",
     "meaning_en": "To make an effort / try hard",
-    "example_de": "Ich gebe mir große Mühe, die deutsche Aussprache jeden Tag zu verbessern."
+    "example_de": "Ich gebe mir große Mühe, die deutsche Aussprache jeden Tag zu verbessern.",
+    "example_en": "I make a great effort to improve my German pronunciation every day."
   },
   {
     "id": 36,
     "phrase_de": "außer Betrieb sein",
     "meaning_en": "Out of order / not working (common in public transit notices)",
-    "example_de": "Der Fahrstuhl am Hauptbahnhof ist heute leider außer Betrieb."
+    "example_de": "Der Fahrstuhl am Hauptbahnhof ist heute leider außer Betrieb.",
+    "example_en": "Unfortunately, the elevator at the main train station is out of order today."
   },
   {
     "id": 37,
     "phrase_de": "auf eigene Faust",
     "meaning_en": "On one's own initiative / independently",
-    "example_de": "Er reiste auf eigene Faust durch ganz Deutschland, um die Sprache zu üben."
+    "example_de": "Er reiste auf eigene Faust durch ganz Deutschland, um die Sprache zu üben.",
+    "example_en": "He traveled all across Germany on his own to practice the language."
   },
   {
     "id": 38,
     "phrase_de": "in Schwierigkeiten geraten",
     "meaning_en": "To get into trouble or financial/logistical difficulties",
-    "example_de": "Ohne ausreichende Sprachkenntnisse kann man im Ausland schnell in Schwierigkeiten geraten."
+    "example_de": "Ohne ausreichende Sprachkenntnisse kann man im Ausland schnell in Schwierigkeiten geraten.",
+    "example_en": "Without sufficient language skills, you can quickly get into difficulties abroad."
   },
   {
     "id": 39,
     "phrase_de": "zur Ruhe kommen",
     "meaning_en": "To find peace / calm down / relax after stress",
-    "example_de": "Nach einem anstrengenden Arbeitstag muss man erst einmal zur Ruhe kommen."
+    "example_de": "Nach einem anstrengenden Arbeitstag muss man erst einmal zur Ruhe kommen.",
+    "example_en": "After an exhausting workday, you first need to calm down and relax."
   },
   {
     "id": 40,
     "phrase_de": "Hand in Hand gehen mit",
     "meaning_en": "To go hand in hand with / to be closely connected",
-    "example_de": "Wirtschaftlicher Erfolg geht oft Hand in Hand mit hoher Disziplin."
+    "example_de": "Wirtschaftlicher Erfolg geht oft Hand in Hand mit hoher Disziplin.",
+    "example_en": "Economic success often goes hand in hand with high discipline."
   },
   {
     "id": 41,
     "phrase_de": "eine Rede halten",
     "meaning_en": "To give a speech / presentation",
-    "example_de": "Die Bürgermeisterin hielt eine inspirierende Rede zur Eröffnung der Schule."
+    "example_de": "Die Bürgermeisterin hielt eine inspirierende Rede zur Eröffnung der Schule.",
+    "example_en": "The mayor gave an inspiring speech at the opening of the school."
   },
   {
     "id": 42,
     "phrase_de": "außer Frage stehen",
     "meaning_en": "To be beyond doubt / unquestionable",
-    "example_de": "Es steht außer Frage, dass Deutschlernen viele neue Karrierechancen eröffnet."
+    "example_de": "Es steht außer Frage, dass Deutschlernen viele neue Karrierechancen eröffnet.",
+    "example_en": "It is beyond doubt that learning German opens up many new career opportunities."
   },
   {
     "id": 43,
     "phrase_de": "Erfahrungen sammeln",
     "meaning_en": "To gain experience (essential in B1 oral introductions)",
-    "example_de": "Während meines Praktikums in Hamburg konnte ich viele wertvolle Erfahrungen sammeln."
+    "example_de": "Während meines Praktikums in Hamburg konnte ich viele wertvolle Erfahrungen sammeln.",
+    "example_en": "During my internship in Hamburg, I was able to gain a lot of valuable experience."
   },
   {
     "id": 44,
     "phrase_de": "im Vorfeld",
     "meaning_en": "In advance / beforehand / during preliminary stages",
-    "example_de": "Wir sollten alle Details bereits im Vorfeld genau absprechen."
+    "example_de": "Wir sollten alle Details bereits im Vorfeld genau absprechen.",
+    "example_en": "We should agree on all details carefully in advance."
   },
   {
     "id": 45,
     "phrase_de": "im Widerspruch stehen zu",
     "meaning_en": "To contradict / be inconsistent with",
-    "example_de": "Diese Aussage steht in klarem Widerspruch zu den offiziellen Prüfungsrichtlinien."
+    "example_de": "Diese Aussage steht in klarem Widerspruch zu den offiziellen Prüfungsrichtlinien.",
+    "example_en": "This statement stands in clear contradiction to the official exam guidelines."
   },
   {
     "id": 46,
     "phrase_de": "von Bedeutung sein",
     "meaning_en": "To be of importance / significance",
-    "example_de": "Grammatische Genauigkeit ist für das Goethe-Zertifikat B1 von großer Bedeutung."
+    "example_de": "Grammatische Genauigkeit ist für das Goethe-Zertifikat B1 von großer Bedeutung.",
+    "example_en": "Grammatical accuracy is of great importance for the Goethe-Zertifikat B1."
   },
   {
     "id": 47,
     "phrase_de": "unter Druck stehen",
     "meaning_en": "To be under pressure / stress",
-    "example_de": "Kurz vor der Abschlussprüfung stehen fast alle Teilnehmer unter großem Druck."
+    "example_de": "Kurz vor der Abschlussprüfung stehen fast alle Teilnehmer unter großem Druck.",
+    "example_en": "Shortly before the final exam, almost all participants are under great pressure."
   },
   {
     "id": 48,
     "phrase_de": "in Verbindung treten mit",
     "meaning_en": "To get in contact with / reach out to",
-    "example_de": "Bitte treten Sie so bald wie möglich mit unserem Sekretariat in Verbindung."
+    "example_de": "Bitte treten Sie so bald wie möglich mit unserem Sekretariat in Verbindung.",
+    "example_en": "Please get in contact with our office as soon as possible."
   },
   {
     "id": 49,
     "phrase_de": "ums Leben kommen",
     "meaning_en": "To lose one's life / die in an accident (standard news German)",
-    "example_de": "Glücklicherweise kam bei dem schweren Unwetter niemand ums Leben."
+    "example_de": "Glücklicherweise kam bei dem schweren Unwetter niemand ums Leben.",
+    "example_en": "Fortunately, no one lost their life in the severe storm."
   },
   {
     "id": 50,
     "phrase_de": "von Zeit zu Zeit",
     "meaning_en": "From time to time / occasionally / now and then",
-    "example_de": "Man sollte von Zeit zu Zeit seine Vokabelhefte wiederholen."
+    "example_de": "Man sollte von Zeit zu Zeit seine Vokabelhefte wiederholen.",
+    "example_en": "You should review your vocabulary notebooks from time to time."
   },
   {
     "id": 51,
     "phrase_de": "den Vorzug geben",
     "meaning_en": "To give preference to / favor",
-    "example_de": "Im Urlaub gebe ich immer einer ruhigen Ferienwohnung den Vorzug."
+    "example_de": "Im Urlaub gebe ich immer einer ruhigen Ferienwohnung den Vorzug.",
+    "example_en": "On vacation, I always give preference to a quiet holiday apartment."
   },
   {
     "id": 52,
     "phrase_de": "ein Thema anschneiden",
     "meaning_en": "To touch upon a topic / bring up a subject in conversation",
-    "example_de": "In der gestrigen Besprechung schnitt der Chef das heikle Thema Gehaltserhöhung an."
+    "example_de": "In der gestrigen Besprechung schnitt der Chef das heikle Thema Gehaltserhöhung an.",
+    "example_en": "In yesterday's meeting, the boss brought up the sensitive topic of a salary raise."
   }
 ]
