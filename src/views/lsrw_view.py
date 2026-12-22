@@ -303,6 +303,8 @@ def _render_hub():
         if not clean_t:
             return
         storage.add_learned_topic(pid, clean_t)
+        st.session_state["lsrw_last_custom_topic"] = clean_t
+        st.session_state["lsrw_just_added_topic"] = clean_t
         for cache_key in (
             "lsrw_reading_data",
             "lsrw_writing_data",
@@ -318,9 +320,16 @@ def _render_hub():
                 trigger_prefetch(api_key, updated_topics)
         st.rerun()
 
+    # Keep the last/active topic visible and editable instead of clearing it automatically
+    if "lsrw_custom_topic" not in st.session_state:
+        st.session_state["lsrw_custom_topic"] = st.session_state.get(
+            "lsrw_last_custom_topic",
+            topic_names[-1] if topic_names else "",
+        )
+
     col_add1, col_add2 = st.columns([3, 2], gap="medium")
     with col_add1:
-        with st.form("lsrw_custom_topic_form", clear_on_submit=True):
+        with st.form("lsrw_custom_topic_form", clear_on_submit=False):
             custom = st.text_input(
                 "✏️ Neues Thema eingeben (frei wählbar):",
                 placeholder="z.B. Time Prepositions, Temporale Präpositionen, Konjunktiv II...",
@@ -344,6 +353,20 @@ def _render_hub():
     if not topic_names:
         st.warning("⚠️ Bitte aktivieren Sie mindestens ein Grammatikthema oben, um zu beginnen.")
         return
+
+    # Default next-step CTA right below the topic box -> Reading module (Lesen)
+    _just_added = st.session_state.get("lsrw_just_added_topic")
+    _next_topic = _just_added or st.session_state.get("lsrw_last_custom_topic") or topic_names[-1]
+    if _just_added:
+        st.success(f"✅ Thema **'{_just_added}'** hinzugefügt — bleibt oben im Eingabefeld bearbeitbar.")
+    if st.button(
+        f"📖 Weiter zu Lesen (Reading Module) — {_next_topic} ➔",
+        type="primary",
+        use_container_width=True,
+        key="btn_next_default_reading",
+    ):
+        st.session_state.pop("lsrw_just_added_topic", None)
+        _switch_to_module("reading", _next_topic)
 
     # Silently ensure all 4 modules are preloading / saved in SQL for current topics
     if api_key and topic_names:
