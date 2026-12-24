@@ -1576,10 +1576,55 @@ div.st-key-hdr_icon_pair div[data-testid="stColumn"] {
     border: 1px dashed #cbd5e1 !important;
     border-radius: 12px !important;
 }
-/* Hide Goethe-Zertifikat B1 Hub hero banner & desktop ref cards on non-desktop */
+/* Hide Goethe-Zertifikat B1 Hub hero banner, ALL 3D banners & heavy blur/3D animations on non-desktop */
 @media (max-width: 1024px) {
     .st-key-home_hero_wrap,
-    .st-key-home_desktop_only {
+    .st-key-home_desktop_only,
+    .route-transition-curtain,
+    .route-transition-ribbon,
+    .route-transition-toast {
         display: none !important;
+    }
+    /* Remove 3D hero banners on non-desktop (keep compact flat title on Login) */
+    .home-hero:not(.login-hero) {
+        display: none !important;
+    }
+    .home-hero.login-hero {
+        background: #1e3a8a !important;
+        border: none !important;
+        border-radius: 12px !important;
+        box-shadow: none !important;
+        padding: 14px 12px !important;
+        margin-bottom: 10px !important;
+        animation: none !important;
+    }
+    .home-hero.login-hero::after {
+        display: none !important;
+    }
+    /* Flatten 3D shadows/borders and kill laggy blur/rotateY animations on mobile */
+    [data-testid="stMainBlockContainer"],
+    .module-card,
+    .question-card-anim,
+    .podium-card,
+    .avatar-stage,
+    .avatar-icon,
+    .home-hero {
+        animation: none !important;
+        filter: none !important;
+        transform: none !important;
+        transition: none !important;
+    }
+    .module-card,
+    .question-card-anim,
+    .podium-card,
+    .avatar-stage {
+        border-bottom-width: 1.5px !important;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06) !important;
+    }
+    .stButton > button,
+    [data-testid="stFormSubmitButton"] > button {
+        border-bottom-width: 1.5px !important;
+        box-shadow: none !important;
+        transition: background 0.1s ease !important;
     }
 }

@@ -70,8 +70,13 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# 2. Inject External Modular CSS & Cloud Badge Suppressor
-css_content = load_css()
+# 2. Inject Cached External Modular CSS & Cloud Badge Suppressor
+@st.cache_data(show_spinner=False)
+def _cached_load_css() -> str:
+    return load_css()
+
+
+css_content = _cached_load_css()
 if css_content:
     st.markdown(f"<style>{css_content}</style>", unsafe_allow_html=True)
 

@@ -38,6 +38,7 @@ def _ensure_checklist_table() -> None:
             pass
 
 
+@st.cache_data(show_spinner=False)
 def _load_syllabus() -> dict:
     if not os.path.exists(SYLLABUS_FILE):
         return {"parts": [], "sources": []}
@@ -233,15 +234,16 @@ def render_checklist_view() -> None:
                     with st.container(key=f"chk_row_{tid}"):
                         c_chk, c_lbl, c_prep, c_go = st.columns([0.5, 4.3, 1.3, 1.2])
                         with c_chk:
-                            new_checked = st.checkbox(
+                            def _on_chk_change(_pid=pid, _tid=tid, _key=f"chk_box_{tid}"):
+                                _set_topic_status(_pid, _tid, "done" if st.session_state.get(_key) else "todo")
+
+                            st.checkbox(
                                 f"Mark {t['label']} prepared",
                                 value=is_done,
                                 key=f"chk_box_{tid}",
                                 label_visibility="collapsed",
+                                on_change=_on_chk_change,
                             )
-                            if new_checked != is_done:
-                                _set_topic_status(pid, tid, "done" if new_checked else "todo")
-                                st.rerun()
                         with c_lbl:
                             if is_done:
                                 st.markdown(f"~~{t['label']}~~  ✅")
