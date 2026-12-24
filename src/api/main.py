@@ -13,6 +13,7 @@ from src.api.schemas import HealthCheckResponse
 from src.api.routers.lsrw_router import router as lsrw_router
 from src.api.routers.analytics_router import router as analytics_router
 from src.api.routers.duel_router import router as duel_router
+from src.api.routers.checklist_router import router as checklist_router
 
 app = FastAPI(
     title="Goethe-Zertifikat B1 Meister API",
@@ -43,6 +44,7 @@ app.add_middleware(
 app.include_router(lsrw_router)
 app.include_router(analytics_router)
 app.include_router(duel_router)
+app.include_router(checklist_router)
 
 
 @app.get("/health", response_model=HealthCheckResponse, tags=["System Health"])

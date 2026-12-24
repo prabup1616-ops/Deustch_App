@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Outfit", sans-serif;
+    background: transparent;
+    color: #0f172a;
+  }
+  .wrap { padding: 4px 2px 24px 2px; }
+  .header-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .title { font-size: 1.25rem; font-weight: 800; color: #0f172a; margin: 0; }
+  .sub { font-size: 0.82rem; color: #64748b; margin: 2px 0 0 0; }
+  .sync-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+  }
+  .badge.dirty {
+    background: #fffbeb;
+    color: #b45309;
+    border-color: #fde68a;
+  }
+  .save-btn {
+    border: none;
+    background: #2563eb;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.8rem;
+    padding: 7px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .save-btn:hover { background: #1d4ed8; }
+  .save-btn:disabled { background: #94a3b8; cursor: default; }
+
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .kpi {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .kpi-lbl { font-size: 0.72rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.03em; }
+  .kpi-val { font-size: 1.35rem; font-weight: 800; color: #0f172a; margin-top: 2px; }
+  .kpi-sub { font-size: 0.72rem; color: #059669; font-weight: 700; }
+
+  .progress-wrap {
+    background: #e2e8f0;
+    height: 8px;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 6px 0 12px 0;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #2563eb, #10b981);
+    transition: width 0.18s ease;
+  }
+  .part-bars {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .part-bar-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 0.76rem;
+  }
+  .part-bar-title { font-weight: 700; color: #1e293b; }
+  .part-bar-meta { color: #64748b; margin-top: 2px; }
+
+  .filters {
+    display: grid;
+    grid-template-columns: 1.2fr 1.1fr 1.4fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .filters select, .filters input {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .part-heading {
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: #1e3a8a;
+    margin: 14px 0 6px 0;
+  }
+  .cat-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  .cat-head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 14px;
+    background: #f8fafc;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .cat-head:hover { background: #f1f5f9; }
+  .cat-meta { font-size: 0.76rem; color: #475569; font-weight: 700; }
+  .cat-body { padding: 4px 12px 8px 12px; }
+
+  .row {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .row:last-child { border-bottom: none; }
+  .chk {
+    width: 20px;
+    height: 20px;
+    accent-color: #10b981;
+    cursor: pointer;
+  }
+  .lbl { font-size: 0.88rem; color: #1e293b; line-height: 1.3; }
+  .lbl.done { text-decoration: line-through; color: #64748b; }
+  .lbl.prep { font-weight: 700; color: #1e40af; }
+  .pill-btn {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pill-btn:hover { background: #f1f5f9; }
+  .pill-btn.active {
+    background: #dbeafe;
+    border-color: #3b82f6;
+    color: #1e3a8a;
+  }
+  .go-btn {
+    border: 1px solid #2563eb;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .go-btn:hover { background: #dbeafe; }
+  .empty {
+    text-align: center;
+    padding: 20px;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    color: #475569;
+    font-size: 0.88rem;
+  }
+
+  @media (max-width: 720px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .part-bars { grid-template-columns: 1fr; }
+    .filters { grid-template-columns: 1fr; }
+    .row {
+      grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr);
+      gap: 6px 8px;
+    }
+    .row .lbl { grid-column: 2 / 4; }
+    .row .pill-btn { grid-column: 1 / 3; width: 100%; }
+    .row .go-btn { grid-column: 3 / 4; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script>
+(function() {
+  const INITIAL_SYLLABUS = __SYLLABUS_JSON__;
+  const INITIAL_STATUS = __STATUS_JSON__;
+  const PLAYER_ID = __PLAYER_ID_JSON__;
+  const PLAYER_NAME = __PLAYER_NAME_JSON__;
+  const STORAGE_KEY = "b1_chk_" + PLAYER_ID;
+
+  function loadInitialMap() {
+    try {
+      const localRaw = window.localStorage.getItem(STORAGE_KEY);
+      if (localRaw) {
+        const localObj = JSON.parse(localRaw);
+        return Object.assign({}, INITIAL_STATUS || {}, localObj || {});
+      }
+    } catch (e) {}
+    return Object.assign({}, INITIAL_STATUS || {});
+  }
+
+  function encodeBase64Utf8(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function navigateParent(params) {
+    try {
+      const parentWin = window.parent || window;
+      const url = new URL(parentWin.location.href);
+      Object.keys(params).forEach(function(k) {
+        if (params[k] === null || params[k] === undefined || params[k] === "") {
+          url.searchParams.delete(k);
+        } else {
+          url.searchParams.set(k, params[k]);
+        }
+      });
+      parentWin.location.assign(url.toString());
+    } catch (e) {}
+  }
+
+  const h = React.createElement;
+
+  function App() {
+    const parts = INITIAL_SYLLABUS.parts || [];
+    const [statusMap, setStatusMap] = React.useState(loadInitialMap);
+    const [dirtyMap, setDirtyMap] = React.useState({});
+    const [partFilter, setPartFilter] = React.useState("all");
+    const [statusFilter, setStatusFilter] = React.useState("all");
+    const [search, setSearch] = React.useState("");
+    const [openCats, setOpenCats] = React.useState({});
+
+    React.useEffect(function() {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(statusMap));
+      } catch (e) {}
+    }, [statusMap]);
+
+    function updateStatus(topicId, nextStatus) {
+      setStatusMap(function(prev) {
+        const copy = Object.assign({}, prev);
+        if (nextStatus === "todo") delete copy[topicId];
+        else copy[topicId] = nextStatus;
+        return copy;
+      });
+      setDirtyMap(function(prev) {
+        const copy = Object.assign({}, prev);
+        copy[topicId] = nextStatus;
+        return copy;
+      });
+    }
+
+    function saveToCloud(extraParams) {
+      const params = Object.assign({ view: "topics" }, extraParams || {});
+      if (Object.keys(dirtyMap).length > 0) {
+        params.chk_sync = encodeBase64Utf8(JSON.stringify(dirtyMap));
+      }
+      navigateParent(params);
+    }
+
+    function practiceTopic(topicObj) {
+      const nextDirty = Object.assign({}, dirtyMap);
+      if (!statusMap[topicObj.id] || statusMap[topicObj.id] === "todo") {
+        nextDirty[topicObj.id] = "preparing";
+        const copy = Object.assign({}, statusMap, { [topicObj.id]: "preparing" });
+        try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(copy)); } catch (e) {}
+      }
+      const params = {
+        view: "lsrw",
+        mod: "reading",
+        topic: topicObj.lsrw_topic || topicObj.label
+      };
+      if (Object.keys(nextDirty).length > 0) {
+        params.chk_sync = encodeBase64Utf8(JSON.stringify(nextDirty));
+      }
+      navigateParent(params);
+    }
+
+    const stats = React.useMemo(function() {
+      let total = 0, done = 0, prep = 0;
+      const perPart = parts.map(function(p) {
+        let pt = 0, pd = 0, pp = 0;
+        (p.categories || []).forEach(function(c) {
+          (c.topics || []).forEach(function(t) {
+            pt++; total++;
+            const s = statusMap[t.id] || "todo";
+            if (s === "done") { pd++; done++; }
+            else if (s === "preparing") { pp++; prep++; }
+          });
+        });
+        return {
+          id: p.id,
+          title: p.title.split(" (")[0],
+          total: pt,
+          done: pd,
+          prep: pp,
+          pct: pt ? Math.round((pd / pt) * 100) : 0
+        };
+      });
+      return {
+        total: total,
+        done: done,
+        prep: prep,
+        left: total - done - prep,
+        pct: total ? Math.round((done / total) * 100) : 0,
+        perPart: perPart
+      };
+    }, [statusMap, parts]);
+
+    const q = search.trim().toLowerCase();
+    const dirtyCount = Object.keys(dirtyMap).length;
+
+    const filteredParts = React.useMemo(function() {
+      return parts
+        .filter(function(p) { return partFilter === "all" || p.id === partFilter; })
+        .map(function(p) {
+          const cats = (p.categories || [])
+            .map(function(c) {
+              const topics = (c.topics || []).filter(function(t) {
+                const s = statusMap[t.id] || "todo";
+                if (statusFilter !== "all" && s !== statusFilter) return false;
+                if (q) {
+                  const hay = (t.label + " " + c.title + " " + (t.lsrw_topic || "")).toLowerCase();
+                  if (hay.indexOf(q) === -1) return false;
+                }
+                return true;
+              });
+              return { cat: c, topics: topics };
+            })
+            .filter(function(x) { return x.topics.length > 0; });
+          return { part: p, cats: cats };
+        })
+        .filter(function(x) { return x.cats.length > 0; });
+    }, [parts, partFilter, statusFilter, q, statusMap]);
+
+    return h("div", { className: "wrap" },
+      h("div", { className: "header-row" },
+        h("div", null,
+          h("h2", { className: "title" }, "📋 B1 Learning Topics Checklist"),
+          h("p", { className: "sub" }, "Instant tracking for " + PLAYER_NAME + " — updates immediately with zero reload lag.")
+        ),
+        h("div", { className: "sync-bar" },
+          h("span", { className: "badge" + (dirtyCount > 0 ? " dirty" : "") },
+            dirtyCount > 0 ? (dirtyCount + " unsaved change(s)") : "✓ Synced"
+          ),
+          h("button", {
+            className: "save-btn",
+            disabled: dirtyCount === 0,
+            onClick: function() { saveToCloud(); }
+          }, dirtyCount > 0 ? "💾 Save to Account" : "Saved")
+        )
+      ),
+
+      h("div", { className: "kpis" },
+        h("div", { className: "kpi" },
+          h("div", { className: "kpi-lbl" }, "Total"),
+          h("div", { className: "kpi-val" }, String(stats.total))
+        ),
+        h("div", { className: "kpi" },
+          h("div", { className: "kpi-lbl" }, "Prepared"),
+          h("div", { className: "kpi-val" }, String(stats.done)),
+          h("div", { className: "kpi-sub" }, stats.pct + "% ready")
+        ),
+        h("div", { className: "kpi" },
+          h("div", { className: "kpi-lbl" }, "Preparing"),
+          h("div", { className: "kpi-val" }, String(stats.prep))
+        ),
+        h("div", { className: "kpi" },
+          h("div", { className: "kpi-lbl" }, "Left"),
+          h("div", { className: "kpi-val" }, String(stats.left))
+        )
+      ),
+
+      h("div", { className: "progress-wrap" },
+        h("div", { className: "progress-fill", style: { width: stats.pct + "%" } })
+      ),
+
+      h("div", { className: "part-bars" },
+        stats.perPart.map(function(pb) {
+          return h("div", { key: pb.id, className: "part-bar-card" },
+            h("div", { className: "part-bar-title" }, pb.title),
+            h("div", { className: "part-bar-meta" }, pb.done + "/" + pb.total + " done • " + pb.prep + " preparing"),
+            h("div", { className: "progress-wrap", style: { margin: "5px 0 0 0", height: "6px" } },
+              h("div", { className: "progress-fill", style: { width: pb.pct + "%" } })
+            )
+          );
+        })
+      ),
+
+      h("div", { className: "filters" },
+        h("select", {
+          value: partFilter,
+          onChange: function(e) { setPartFilter(e.target.value); }
+        },
+          h("option", { value: "all" }, "All Sections"),
+          parts.map(function(p) { return h("option", { key: p.id, value: p.id }, p.title); })
+        ),
+        h("select", {
+          value: statusFilter,
+          onChange: function(e) { setStatusFilter(e.target.value); }
+        },
+          h("option", { value: "all" }, "All Statuses"),
+          h("option", { value: "todo" }, "⬜ Left to Prepare"),
+          h("option", { value: "preparing" }, "🔄 Preparing"),
+          h("option", { value: "done" }, "✅ Prepared")
+        ),
+        h("input", {
+          type: "text",
+          placeholder: "Search topics (e.g. Passive, Travel)...",
+          value: search,
+          onChange: function(e) { setSearch(e.target.value); }
+        })
+      ),
+
+      filteredParts.length === 0
+        ? h("div", { className: "empty" }, "No topics match your current filter.")
+        : filteredParts.map(function(pBlock) {
+            return h("div", { key: pBlock.part.id },
+              h("div", { className: "part-heading" }, pBlock.part.title),
+              pBlock.cats.map(function(cBlock) {
+                const c = cBlock.cat;
+                const allT = c.topics || [];
+                const cDone = allT.filter(function(t) { return statusMap[t.id] === "done"; }).length;
+                const cPrep = allT.filter(function(t) { return statusMap[t.id] === "preparing"; }).length;
+                const autoOpen = Boolean(q || statusFilter !== "all");
+                const isOpen = autoOpen ? true : Boolean(openCats[c.id]);
+
+                return h("div", { key: c.id, className: "cat-card" },
+                  h("button", {
+                    type: "button",
+                    className: "cat-head",
+                    onClick: function() {
+                      setOpenCats(function(prev) {
+                        const copy = Object.assign({}, prev);
+                        copy[c.id] = !isOpen;
+                        return copy;
+                      });
+                    }
+                  },
+                    h("span", null, (isOpen ? "▾ " : "▸ ") + c.title),
+                    h("span", { className: "cat-meta" }, cDone + "/" + allT.length + (cPrep ? " • " + cPrep + " studying" : ""))
+                  ),
+                  isOpen && h("div", { className: "cat-body" },
+                    cBlock.topics.map(function(t) {
+                      const s = statusMap[t.id] || "todo";
+                      const isDone = s === "done";
+                      const isPrep = s === "preparing";
+                      return h("div", { key: t.id, className: "row" },
+                        h("input", {
+                          type: "checkbox",
+                          className: "chk",
+                          checked: isDone,
+                          onChange: function(e) { updateStatus(t.id, e.target.checked ? "done" : "todo"); }
+                        }),
+                        h("div", { className: "lbl" + (isDone ? " done" : (isPrep ? " prep" : "")) }, t.label),
+                        h("button", {
+                          type: "button",
+                          className: "pill-btn" + (isPrep ? " active" : ""),
+                          disabled: isDone,
+                          onClick: function() { updateStatus(t.id, isPrep ? "todo" : "preparing"); }
+                        }, isPrep ? "🔄 Studying" : "Mark Studying"),
+                        h("button", {
+                          type: "button",
+                          className: "go-btn",
+                          onClick: function() { practiceTopic(t); }
+                        }, "🎯 Practice")
+                      );
+                    })
+                  )
+                );
+              })
+            );
+          })
+    );
+  }
+
+  function mount() {
+    const el = document.getElementById("root");
+    if (window.React && window.ReactDOM && el) {
+      ReactDOM.createRoot(el).render(h(App));
+    } else if (el) {
+      el.innerHTML = "<div class='empty'>Loading checklist…</div>";
+    }
+  }
+  mount();
+})();
+</script>
+</body>
+</html>

@@ -22,12 +22,14 @@ import src.views as _mod_views
 
 # Guard against stale sys.modules cache during Streamlit Cloud hot-reloads
 import src.views.home_view as _mod_home_v
+import src.views.checklist_view as _mod_check_v
 if (
     not hasattr(_mod_db, "db_get_topic_checklist")
     or not hasattr(_mod_auth, "is_master_user")
     or not hasattr(_mod_key_mgr, "_sync_shared_key_ip_quota")
     or not hasattr(_mod_views, "render_checklist_view")
     or getattr(_mod_home_v, "HOME_VIEW_REV", 0) < 3
+    or getattr(_mod_check_v, "CHECKLIST_REV", 0) < 2
 ):
     importlib.reload(_mod_db)
     importlib.reload(storage)
@@ -36,7 +38,6 @@ if (
     importlib.reload(_mod_duel_engine)
     import src.views.login_view as _mod_login_v
     import src.views.master_view as _mod_master_v
-    import src.views.checklist_view as _mod_check_v
     import src.views.quiz_view as _mod_quiz_v
     import src.views.gender_view as _mod_gender_v
     import src.views.lsrw_view as _mod_lsrw_v
@@ -131,7 +132,7 @@ components.html("""
             } catch(e) {}
         }
         purgeCloudBadge();
-        setInterval(purgeCloudBadge, 600);
+        setInterval(purgeCloudBadge, 2500);
     } catch(e) {}
 })();
 </script>
@@ -240,6 +241,26 @@ st.session_state.player_email = _auth_user.get("email", "")
 _is_master = is_master_user()
 if storage.is_using_shared_key() and not _is_master:
     _sync_shared_key_ip_quota()
+
+# Apply any checklist delta or direct topic launch sent by the React Topics Checklist
+if st.query_params.get("chk_sync"):
+    _auth_pid = str(_auth_user.get("player_id", st.session_state.player_name)).strip().lower().replace(" ", "_")
+    _synced_n = _mod_check_v.apply_checklist_sync_from_params(_auth_pid)
+    if _synced_n:
+        st.toast(f"Saved {_synced_n} topic update(s) to your account!", icon="✅")
+
+if st.query_params.get("topic"):
+    _q_topic = str(st.query_params.get("topic")).strip()
+    del st.query_params["topic"]
+    if _q_topic:
+        _auth_pid = str(_auth_user.get("player_id", st.session_state.player_name)).strip().lower().replace(" ", "_")
+        storage.add_learned_topic(_auth_pid, _q_topic)
+        st.session_state["lsrw_last_custom_topic"] = _q_topic
+        st.session_state["lsrw_custom_topic"] = _q_topic
+        st.session_state["lsrw_current_reading_topic"] = _q_topic
+        st.session_state["lsrw_loop_topic"] = _q_topic
+        st.session_state.pop("lsrw_reading_data", None)
+        st.session_state.pop("lsrw_reading_submitted", None)
 
 def _go_to(view: str, mod: str = None):
     st.session_state["menu_open"] = False
