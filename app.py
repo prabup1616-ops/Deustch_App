@@ -294,29 +294,35 @@ with st.container(key="top_header_row"):
                     st.session_state.app_view = "home"
                     st.rerun()
 
-# 4a. Full-Width Expandable Menu Panel (extends left-to-right when ☰ Menu is clicked)
+# 4a. Left-Side Slide-Out Menu Drawer (simple flat vertical list, no 3D)
 if st.session_state["menu_open"]:
-    with st.container(key="fullwidth_menu_drawer"):
+    with st.container(key="left_menu_drawer"):
+        st.markdown("<div class='drawer-header-title'>Modules</div>", unsafe_allow_html=True)
+        if st.button("✕ Close Menu", key="drawer_btn_close", use_container_width=True):
+            st.session_state["menu_open"] = False
+            st.rerun()
+        st.markdown("<hr class='drawer-divider'>", unsafe_allow_html=True)
+
         _menu_items = [
-            ("🎙️ Live German Friend", "live_friend", None),
-            ("🎯 Practice for Exam (LSRW)", "lsrw", "hub"),
-            ("📋 Topics Checklist", "topics", None),
-            ("📊 Progress", "analytics", None),
-            ("📚 Grammar Chart", "chart", None),
+            ("🎙️  Live German Friend", "live_friend", None),
+            ("🎯  Practice for Exam (LSRW)", "lsrw", "hub"),
+            ("📋  Topics Checklist", "topics", None),
+            ("🎯  Pronoun Quiz", "quiz", None),
+            ("🏷️  Gender Quiz", "gender", None),
+            ("📊  Progress", "analytics", None),
+            ("📚  Grammar Chart", "chart", None),
         ]
         if _is_master:
-            _menu_items.append(("⚙️ Admin", "master", None))
+            _menu_items.append(("⚙️  Admin", "master", None))
 
-        _mcols = st.columns(len(_menu_items))
-        for _i, (_lbl, _vw, _md) in enumerate(_menu_items):
-            with _mcols[_i]:
-                if st.button(
-                    _lbl,
-                    key=f"drawer_nav_{_vw}",
-                    use_container_width=True,
-                    disabled=(st.session_state.app_view == _vw),
-                ):
-                    _go_to(_vw, _md)
+        for _lbl, _vw, _md in _menu_items:
+            if st.button(
+                _lbl,
+                key=f"drawer_nav_{_vw}",
+                use_container_width=True,
+                disabled=(st.session_state.app_view == _vw),
+            ):
+                _go_to(_vw, _md)
 
 # Sync query params with current navigation state (ONLY when view/mod actually changes to prevent history stack pollution)
 target_view = st.session_state.app_view
