@@ -1325,35 +1325,50 @@ html, body, .stApp {
     width: 100% !important;
     margin-bottom: 6px !important;
 }
-div.st-key-top_header_row > div[data-testid="stHorizontalBlock"] {
+/* Use descendant selector (NO `>`) because Streamlit inserts an extra wrapper div inside st.container(key=...) */
+div.st-key-top_header_row div[data-testid="stHorizontalBlock"] {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 8px !important;
+    gap: 6px !important;
     width: 100% !important;
 }
-div.st-key-top_header_row > div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+div.st-key-top_header_row div[data-testid="stColumn"] {
     padding: 0 !important;
     margin: 0 !important;
-}
-div.st-key-top_header_row > div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:nth-child(1) {
     flex: 0 0 auto !important;
     width: auto !important;
-    max-width: fit-content !important;
+    max-width: none !important;
+    min-width: 0 !important;
 }
-div.st-key-top_header_row > div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:nth-child(2) {
+/* Center column (brand title) takes remaining space cleanly */
+div.st-key-top_header_row div[data-testid="stColumn"]:has(.st-key-hdr_brand_btn) {
     flex: 1 1 auto !important;
-    width: auto !important;
     min-width: 0 !important;
     display: flex !important;
     justify-content: center !important;
 }
-div.st-key-top_header_row > div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:nth-child(3) {
-    flex: 0 0 auto !important;
+/* Make icon pair tight & right-aligned */
+div.st-key-top_header_row div.st-key-hdr_icon_pair {
     width: auto !important;
-    max-width: fit-content !important;
+}
+div.st-key-top_header_row div.st-key-hdr_icon_pair div[data-testid="stHorizontalBlock"] {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    width: auto !important;
+}
+div.st-key-top_header_row div.st-key-hdr_icon_pair div[data-testid="stColumn"] {
+    width: 38px !important;
+    min-width: 38px !important;
+    max-width: 38px !important;
+    flex: 0 0 38px !important;
+    padding: 0 !important;
 }
 .st-key-hdr_menu_btn,
 .st-key-hdr_menu_btn .stButton {
@@ -1461,7 +1476,7 @@ div.st-key-hdr_icon_pair div[data-testid="stColumn"] {
 }
 
 @media (max-width: 768px) {
-    div.st-key-top_header_row > div[data-testid="stHorizontalBlock"] {
+    div.st-key-top_header_row div[data-testid="stHorizontalBlock"] {
         gap: 4px !important;
     }
     .st-key-hdr_menu_btn button {
@@ -1478,7 +1493,7 @@ div.st-key-hdr_icon_pair div[data-testid="stColumn"] {
     .st-key-hdr_brand_btn button p {
         font-size: 0.84rem !important;
     }
-    div.st-key-hdr_icon_pair div[data-testid="stColumn"] {
+    div.st-key-top_header_row div.st-key-hdr_icon_pair div[data-testid="stColumn"] {
         width: 34px !important;
         min-width: 34px !important;
         max-width: 34px !important;
