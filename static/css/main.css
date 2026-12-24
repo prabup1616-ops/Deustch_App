@@ -1316,3 +1316,71 @@ html, body, .stApp {
         padding: 18px !important;
     }
 }
+
+/* ==============================================================================
+   Desktop vs. Non-Desktop Navigation & Clean Mobile Home
+   - Desktop (> 1024px): full readable pill bar + full dashboard
+   - Non-Desktop (<= 1024px): collapsible ☰ Menu panel + ONLY German Friend & Practice (LSRW) on Home
+   ============================================================================== */
+@media (min-width: 1025px) {
+    .st-key-mobile_menu_panel {
+        display: none !important;
+    }
+    .mobile-menu-hint {
+        display: none !important;
+    }
+    .st-key-desktop_nav_bar {
+        display: block !important;
+        margin-bottom: 6px !important;
+    }
+    .st-key-desktop_nav_bar button p {
+        white-space: nowrap !important;
+        font-size: 0.9rem !important;
+    }
+}
+
+@media (max-width: 1024px) {
+    .st-key-desktop_nav_bar {
+        display: none !important;
+    }
+    .st-key-mobile_menu_panel {
+        display: block !important;
+        margin: 4px 0 8px 0 !important;
+    }
+    .st-key-mobile_menu_panel [data-testid="stExpander"] {
+        border: 2px solid #6366f1 !important;
+        border-bottom: 4px solid #3730a3 !important;
+        border-radius: 14px !important;
+        background: #ffffff !important;
+    }
+    .st-key-mobile_menu_panel summary p {
+        font-weight: 800 !important;
+        font-size: 0.95rem !important;
+        color: #1e3a8a !important;
+    }
+    .st-key-mobile_menu_grid [data-testid="stHorizontalBlock"] {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+    .st-key-mobile_menu_grid button {
+        min-height: 44px !important;
+        font-size: 0.84rem !important;
+        font-weight: 700 !important;
+    }
+    /* Non-Desktop Home: show ONLY Live German Friend + Practice Module (LSRW) */
+    .st-key-home_desktop_only {
+        display: none !important;
+    }
+    .mobile-menu-hint {
+        display: block !important;
+        text-align: center !important;
+        font-size: 0.82rem !important;
+        color: #475569 !important;
+        margin: 10px 0 4px 0 !important;
+        padding: 8px 12px !important;
+        background: rgba(255, 255, 255, 0.72) !important;
+        border: 1px dashed #cbd5e1 !important;
+        border-radius: 12px !important;
+    }
+}

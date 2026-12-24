@@ -231,58 +231,26 @@ _is_master = is_master_user()
 if storage.is_using_shared_key() and not _is_master:
     _sync_shared_key_ip_quota()
 
-# 4. Top Navigation Bar (3D Pill Bar)
+def _go_to(view: str, mod: str = None):
+    st.session_state.app_view = view
+    st.query_params["view"] = view
+    if mod:
+        st.session_state.lsrw_module = mod
+        st.query_params["mod"] = mod
+    elif "mod" in st.query_params:
+        del st.query_params["mod"]
+    st.rerun()
+
+
+# 4. Top Header Bar (Clean brand + user bar — zero cramming on ANY screen)
 with st.container(key="top_header_row"):
-    col_nav_title, col_nav_links, col_nav_user = st.columns([1.1, 1.9, 1.0])
+    col_nav_title, col_nav_user = st.columns([1.4, 1.0])
     with col_nav_title:
         st.markdown("<div class='nav-brand-3d'>🇩🇪 German B1 Master Hub</div>", unsafe_allow_html=True)
 
-    with col_nav_links:
-        with st.container(key="top_nav_links"):
-            c_home, c_topics, c_lsrw, c_friend, c_ml = st.columns(5)
-            with c_home:
-                if st.button("🏠 Home", use_container_width=True, disabled=(st.session_state.app_view == "home")):
-                    st.session_state.app_view = "home"
-                    st.query_params["view"] = "home"
-                    if "mod" in st.query_params:
-                        del st.query_params["mod"]
-                    st.rerun()
-            with c_topics:
-                if st.button("📋 Topics", use_container_width=True, disabled=(st.session_state.app_view == "topics")):
-                    st.session_state.app_view = "topics"
-                    st.query_params["view"] = "topics"
-                    if "mod" in st.query_params:
-                        del st.query_params["mod"]
-                    st.rerun()
-            with c_lsrw:
-                if st.button("🎯 LSRW", use_container_width=True, disabled=(st.session_state.app_view == "lsrw")):
-                    st.session_state.app_view = "lsrw"
-                    st.session_state.lsrw_module = "hub"
-                    st.query_params["view"] = "lsrw"
-                    st.query_params["mod"] = "hub"
-                    st.rerun()
-            with c_friend:
-                if st.button("🎙️ Friend", use_container_width=True, disabled=(st.session_state.app_view == "live_friend")):
-                    st.session_state.app_view = "live_friend"
-                    st.query_params["view"] = "live_friend"
-                    if "mod" in st.query_params:
-                        del st.query_params["mod"]
-                    st.rerun()
-            with c_ml:
-                if st.button("📊 Stats", use_container_width=True, disabled=(st.session_state.app_view == "analytics")):
-                    st.session_state.app_view = "analytics"
-                    st.query_params["view"] = "analytics"
-                    if "mod" in st.query_params:
-                        del st.query_params["mod"]
-                    st.rerun()
-
     with col_nav_user:
         with st.container(key="auth_user_bar"):
-            if _is_master:
-                c_uinfo, c_umaster, c_ulogout = st.columns([1.0, 0.95, 0.9])
-            else:
-                c_uinfo, c_ulogout = st.columns([1.25, 1])
-                c_umaster = None
+            c_uinfo, c_ulogout = st.columns([1.25, 1])
             with c_uinfo:
                 badge_cls = "nav-user-pill nav-user-master" if _is_master else "nav-user-pill"
                 badge_prefix = "👑" if _is_master else st.session_state.player_avatar
@@ -290,14 +258,6 @@ with st.container(key="top_header_row"):
                     f"<div class='{badge_cls}'>{badge_prefix} {st.session_state.player_name}</div>",
                     unsafe_allow_html=True,
                 )
-            if c_umaster is not None:
-                with c_umaster:
-                    if st.button("⚙️ Admin", key="btn_header_master", use_container_width=True, disabled=(st.session_state.app_view == "master")):
-                        st.session_state.app_view = "master"
-                        st.query_params["view"] = "master"
-                        if "mod" in st.query_params:
-                            del st.query_params["mod"]
-                        st.rerun()
             with c_ulogout:
                 if st.button("🚪 Logout", key="btn_header_logout", use_container_width=True):
                     for k in (
@@ -313,6 +273,57 @@ with st.container(key="top_header_row"):
                     st.session_state.lang_choice = "en"
                     st.session_state.app_view = "home"
                     st.rerun()
+
+# 4a. Desktop Navigation Bar (full readable row, hidden on <= 1024px)
+with st.container(key="desktop_nav_bar"):
+    with st.container(key="top_nav_links"):
+        _d_cols = st.columns(6 if _is_master else 5)
+        with _d_cols[0]:
+            if st.button("🏠 Home", key="dnav_home", use_container_width=True, disabled=(st.session_state.app_view == "home")):
+                _go_to("home")
+        with _d_cols[1]:
+            if st.button("📋 Topics", key="dnav_topics", use_container_width=True, disabled=(st.session_state.app_view == "topics")):
+                _go_to("topics")
+        with _d_cols[2]:
+            if st.button("🎯 LSRW", key="dnav_lsrw", use_container_width=True, disabled=(st.session_state.app_view == "lsrw")):
+                _go_to("lsrw", "hub")
+        with _d_cols[3]:
+            if st.button("🎙️ Friend", key="dnav_friend", use_container_width=True, disabled=(st.session_state.app_view == "live_friend")):
+                _go_to("live_friend")
+        with _d_cols[4]:
+            if st.button("📊 Stats", key="dnav_stats", use_container_width=True, disabled=(st.session_state.app_view == "analytics")):
+                _go_to("analytics")
+        if _is_master:
+            with _d_cols[5]:
+                if st.button("⚙️ Admin", key="dnav_admin", use_container_width=True, disabled=(st.session_state.app_view == "master")):
+                    _go_to("master")
+
+# 4b. Non-Desktop Menu Panel (clean collapsible menu on <= 1024px, hidden on desktop)
+with st.container(key="mobile_menu_panel"):
+    with st.expander("☰ Menu — All Modules", expanded=False):
+        with st.container(key="mobile_menu_grid"):
+            mc1, mc2 = st.columns(2)
+            with mc1:
+                if st.button("🏠 Home", key="mnav_home", use_container_width=True, disabled=(st.session_state.app_view == "home")):
+                    _go_to("home")
+                if st.button("🎯 Practice (LSRW)", key="mnav_lsrw", use_container_width=True, disabled=(st.session_state.app_view == "lsrw")):
+                    _go_to("lsrw", "hub")
+                if st.button("🎯 Pronoun Duel", key="mnav_quiz", use_container_width=True, disabled=(st.session_state.app_view == "quiz")):
+                    _go_to("quiz")
+                if st.button("📊 Stats", key="mnav_stats", use_container_width=True, disabled=(st.session_state.app_view == "analytics")):
+                    _go_to("analytics")
+            with mc2:
+                if st.button("🎙️ German Friend", key="mnav_friend", use_container_width=True, disabled=(st.session_state.app_view == "live_friend")):
+                    _go_to("live_friend")
+                if st.button("📋 Topics Checklist", key="mnav_topics", use_container_width=True, disabled=(st.session_state.app_view == "topics")):
+                    _go_to("topics")
+                if st.button("🏷️ Gender Duel", key="mnav_gender", use_container_width=True, disabled=(st.session_state.app_view == "gender")):
+                    _go_to("gender")
+                if st.button("📚 Grammar Chart", key="mnav_chart", use_container_width=True, disabled=(st.session_state.app_view == "chart")):
+                    _go_to("chart")
+            if _is_master:
+                if st.button("⚙️ Admin Control Panel", key="mnav_admin", use_container_width=True, disabled=(st.session_state.app_view == "master")):
+                    _go_to("master")
 
 # Sync query params with current navigation state (ONLY when view/mod actually changes to prevent history stack pollution)
 target_view = st.session_state.app_view
