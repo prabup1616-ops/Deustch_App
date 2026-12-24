@@ -1,16 +1,17 @@
 import streamlit as st
 
-HOME_VIEW_REV = 2
+HOME_VIEW_REV = 3
 
 
 def render_home_view():
     """Renders the clean German B1 Master Hub homepage."""
-    st.markdown("""
-    <div class="home-hero">
-        <h1>🇩🇪 Goethe-Zertifikat B1 Hub</h1>
-        <p>Your Complete Exam Preparation Platform — Practice Only the Topics You Like</p>
-    </div>
-    """, unsafe_allow_html=True)
+    with st.container(key="home_hero_wrap"):
+        st.markdown("""
+        <div class="home-hero">
+            <h1>🇩🇪 Goethe-Zertifikat B1 Hub</h1>
+            <p>Your Complete Exam Preparation Platform — Practice Only the Topics You Like</p>
+        </div>
+        """, unsafe_allow_html=True)
 
     with st.container(key="home_core_cards"):
         # 1. Live German Friend (Real-Time Voice Conversation)

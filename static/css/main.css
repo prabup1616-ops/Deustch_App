@@ -1319,38 +1319,74 @@ html, body, .stApp {
 
 /* ==============================================================================
    Single-Line Header Bar: [ ☰ Menu ]  [ German B1 Master Hub ]  [ (Avatar)(⎋) ]
-   + Full-Width Left-to-Right Expanding Menu Drawer
+   Never wraps or stretches full width on desktop OR mobile!
    ============================================================================== */
 .st-key-top_header_row {
     width: 100% !important;
     margin-bottom: 6px !important;
 }
-.st-key-top_header_row > [data-testid="stHorizontalBlock"] {
-    display: grid !important;
-    grid-template-columns: auto minmax(0, 1fr) auto !important;
-    gap: 8px !important;
+div.st-key-top_header_row > div[data-testid="stHorizontalBlock"] {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
     align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
     width: 100% !important;
 }
-.st-key-top_header_row > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+div.st-key-top_header_row > div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+    padding: 0 !important;
+    margin: 0 !important;
+}
+div.st-key-top_header_row > div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:nth-child(1) {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    max-width: fit-content !important;
+}
+div.st-key-top_header_row > div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:nth-child(2) {
+    flex: 1 1 auto !important;
     width: auto !important;
     min-width: 0 !important;
-    flex: none !important;
-    padding: 0 !important;
+    display: flex !important;
+    justify-content: center !important;
+}
+div.st-key-top_header_row > div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:nth-child(3) {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    max-width: fit-content !important;
+}
+.st-key-hdr_menu_btn,
+.st-key-hdr_menu_btn .stButton {
+    width: auto !important;
+    display: inline-block !important;
 }
 .st-key-hdr_menu_btn button {
-    min-height: 40px !important;
-    padding: 6px 12px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 38px !important;
+    padding: 5px 11px !important;
     border-radius: 12px !important;
     font-weight: 800 !important;
     white-space: nowrap !important;
+}
+.st-key-hdr_menu_btn button p {
+    margin: 0 !important;
+    white-space: nowrap !important;
+    font-size: 0.86rem !important;
+}
+.st-key-hdr_brand_btn,
+.st-key-hdr_brand_btn .stButton {
+    width: auto !important;
+    max-width: 100% !important;
 }
 .st-key-hdr_brand_btn button {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
+    width: auto !important;
+    max-width: 100% !important;
     padding: 4px 6px !important;
-    min-height: 40px !important;
+    min-height: 38px !important;
 }
 .st-key-hdr_brand_btn button:hover {
     background: rgba(99, 102, 241, 0.08) !important;
@@ -1358,7 +1394,7 @@ html, body, .stApp {
     transform: none !important;
 }
 .st-key-hdr_brand_btn button p {
-    font-size: 1.25rem !important;
+    font-size: 1.2rem !important;
     font-weight: 900 !important;
     color: #1e3a8a !important;
     white-space: nowrap !important;
@@ -1367,37 +1403,38 @@ html, body, .stApp {
     margin: 0 !important;
     text-align: center !important;
 }
-.st-key-hdr_icon_pair [data-testid="stHorizontalBlock"] {
+div.st-key-hdr_icon_pair div[data-testid="stHorizontalBlock"] {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
     gap: 6px !important;
     align-items: center !important;
     justify-content: flex-end !important;
+    width: auto !important;
 }
-.st-key-hdr_icon_pair [data-testid="stColumn"] {
-    width: 40px !important;
-    min-width: 40px !important;
-    max-width: 40px !important;
-    flex: 0 0 40px !important;
+div.st-key-hdr_icon_pair div[data-testid="stColumn"] {
+    width: 38px !important;
+    min-width: 38px !important;
+    max-width: 38px !important;
+    flex: 0 0 38px !important;
     padding: 0 !important;
 }
 .st-key-hdr_icon_pair button {
-    width: 40px !important;
-    height: 40px !important;
-    min-width: 40px !important;
-    min-height: 40px !important;
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+    max-width: 38px !important;
     padding: 0 !important;
     border-radius: 999px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    font-size: 1.15rem !important;
 }
 .st-key-hdr_icon_pair button p {
     margin: 0 !important;
     line-height: 1 !important;
-    font-size: 1.1rem !important;
+    font-size: 1.05rem !important;
 }
 
 /* Full-width expanding menu panel (extends left-to-right under header) */
@@ -1424,43 +1461,38 @@ html, body, .stApp {
 }
 
 @media (max-width: 768px) {
-    .st-key-top_header_row > [data-testid="stHorizontalBlock"] {
-        display: grid !important;
-        grid-template-columns: auto minmax(0, 1fr) auto !important;
-        gap: 6px !important;
-        align-items: center !important;
-    }
-    .st-key-top_header_row > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
-        width: auto !important;
-        flex: none !important;
+    div.st-key-top_header_row > div[data-testid="stHorizontalBlock"] {
+        gap: 4px !important;
     }
     .st-key-hdr_menu_btn button {
-        padding: 5px 9px !important;
-        min-height: 36px !important;
-        font-size: 0.78rem !important;
+        padding: 4px 8px !important;
+        min-height: 34px !important;
     }
     .st-key-hdr_menu_btn button p {
-        font-size: 0.78rem !important;
-        margin: 0 !important;
+        font-size: 0.74rem !important;
     }
     .st-key-hdr_brand_btn button {
-        min-height: 36px !important;
-        padding: 2px 4px !important;
+        min-height: 34px !important;
+        padding: 2px 2px !important;
     }
     .st-key-hdr_brand_btn button p {
-        font-size: 0.88rem !important;
+        font-size: 0.84rem !important;
     }
-    .st-key-hdr_icon_pair [data-testid="stColumn"] {
-        width: 36px !important;
-        min-width: 36px !important;
-        max-width: 36px !important;
-        flex: 0 0 36px !important;
+    div.st-key-hdr_icon_pair div[data-testid="stColumn"] {
+        width: 34px !important;
+        min-width: 34px !important;
+        max-width: 34px !important;
+        flex: 0 0 34px !important;
     }
     .st-key-hdr_icon_pair button {
-        width: 36px !important;
-        height: 36px !important;
-        min-width: 36px !important;
-        min-height: 36px !important;
+        width: 34px !important;
+        height: 34px !important;
+        min-width: 34px !important;
+        min-height: 34px !important;
+        max-width: 34px !important;
+    }
+    .st-key-hdr_icon_pair button p {
+        font-size: 0.95rem !important;
     }
     .st-key-fullwidth_menu_drawer [data-testid="stHorizontalBlock"] {
         display: grid !important;
@@ -1481,7 +1513,9 @@ html, body, .stApp {
     border: 1px dashed #cbd5e1 !important;
     border-radius: 12px !important;
 }
+/* Hide Goethe-Zertifikat B1 Hub hero banner & desktop ref cards on non-desktop */
 @media (max-width: 1024px) {
+    .st-key-home_hero_wrap,
     .st-key-home_desktop_only {
         display: none !important;
     }

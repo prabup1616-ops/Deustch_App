@@ -27,7 +27,7 @@ if (
     or not hasattr(_mod_auth, "is_master_user")
     or not hasattr(_mod_key_mgr, "_sync_shared_key_ip_quota")
     or not hasattr(_mod_views, "render_checklist_view")
-    or getattr(_mod_home_v, "HOME_VIEW_REV", 0) < 2
+    or getattr(_mod_home_v, "HOME_VIEW_REV", 0) < 3
 ):
     importlib.reload(_mod_db)
     importlib.reload(storage)
@@ -257,14 +257,14 @@ with st.container(key="top_header_row"):
 
     with col_hdr_menu:
         with st.container(key="hdr_menu_btn"):
-            menu_label = "✕ Close" if st.session_state["menu_open"] else "☰ Menu"
-            if st.button(menu_label, key="btn_hdr_menu_toggle", use_container_width=True):
+            menu_label = "✕" if st.session_state["menu_open"] else "☰ Menu"
+            if st.button(menu_label, key="btn_hdr_menu_toggle"):
                 st.session_state["menu_open"] = not st.session_state["menu_open"]
                 st.rerun()
 
     with col_hdr_brand:
         with st.container(key="hdr_brand_btn"):
-            if st.button("🇩🇪 German B1 Master Hub", key="btn_hdr_brand_home", use_container_width=True):
+            if st.button("🇩🇪 German B1 Master Hub", key="btn_hdr_brand_home"):
                 _go_to("home")
 
     with col_hdr_actions:
