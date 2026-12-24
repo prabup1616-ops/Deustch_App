@@ -71,13 +71,15 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# 2. Inject Cached External Modular CSS & Cloud Badge Suppressor
+# 2. Inject mtime-keyed Cached External Modular CSS (fast + auto-updates on deploy!)
 @st.cache_data(show_spinner=False)
-def _cached_load_css() -> str:
+def _cached_load_css(_mtime: float) -> str:
     return load_css()
 
 
-css_content = _cached_load_css()
+_css_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "css", "main.css")
+_css_mtime = os.path.getmtime(_css_path) if os.path.exists(_css_path) else 0.0
+css_content = _cached_load_css(_css_mtime)
 if css_content:
     st.markdown(f"<style>{css_content}</style>", unsafe_allow_html=True)
 

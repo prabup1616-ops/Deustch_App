@@ -41,7 +41,7 @@ def _ensure_checklist_table() -> None:
 
 
 @st.cache_data(show_spinner=False)
-def _load_syllabus() -> dict:
+def _load_syllabus(_mtime: float) -> dict:
     if not os.path.exists(SYLLABUS_FILE):
         return {"parts": [], "sources": []}
     with open(SYLLABUS_FILE, "r", encoding="utf-8") as f:
@@ -49,7 +49,7 @@ def _load_syllabus() -> dict:
 
 
 @st.cache_data(show_spinner=False)
-def _load_react_template() -> str:
+def _load_react_template(_mtime: float) -> str:
     if not os.path.exists(REACT_CHECKLIST_TEMPLATE):
         return ""
     with open(REACT_CHECKLIST_TEMPLATE, "r", encoding="utf-8") as f:
@@ -128,8 +128,10 @@ def render_checklist_view() -> None:
     if synced:
         st.toast(f"Saved {synced} topic update(s) to your account!", icon="✅")
 
-    syllabus = _load_syllabus()
-    template = _load_react_template()
+    _syl_mtime = os.path.getmtime(SYLLABUS_FILE) if os.path.exists(SYLLABUS_FILE) else 0.0
+    _tpl_mtime = os.path.getmtime(REACT_CHECKLIST_TEMPLATE) if os.path.exists(REACT_CHECKLIST_TEMPLATE) else 0.0
+    syllabus = _load_syllabus(_syl_mtime)
+    template = _load_react_template(_tpl_mtime)
     if not syllabus.get("parts") or not template:
         st.error("B1 Topics Checklist could not be loaded.")
         return
