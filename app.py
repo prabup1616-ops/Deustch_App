@@ -237,6 +237,7 @@ if storage.is_using_shared_key() and not _is_master:
     _sync_shared_key_ip_quota()
 
 def _go_to(view: str, mod: str = None):
+    st.session_state["menu_open"] = False
     st.session_state.app_view = view
     st.query_params["view"] = view
     if mod:
@@ -247,24 +248,37 @@ def _go_to(view: str, mod: str = None):
     st.rerun()
 
 
-# 4. Top Header Bar (Clean brand + user bar — zero cramming on ANY screen)
-with st.container(key="top_header_row"):
-    col_nav_title, col_nav_user = st.columns([1.4, 1.0])
-    with col_nav_title:
-        st.markdown("<div class='nav-brand-3d'>🇩🇪 German B1 Master Hub</div>", unsafe_allow_html=True)
+if "menu_open" not in st.session_state:
+    st.session_state["menu_open"] = False
 
-    with col_nav_user:
-        with st.container(key="auth_user_bar"):
-            c_uinfo, c_ulogout = st.columns([1.25, 1])
-            with c_uinfo:
-                badge_cls = "nav-user-pill nav-user-master" if _is_master else "nav-user-pill"
-                badge_prefix = "👑" if _is_master else st.session_state.player_avatar
-                st.markdown(
-                    f"<div class='{badge_cls}'>{badge_prefix} {st.session_state.player_name}</div>",
-                    unsafe_allow_html=True,
-                )
-            with c_ulogout:
-                if st.button("🚪 Logout", key="btn_header_logout", use_container_width=True):
+# 4. Single-Line Header Bar: [ ☰ Menu ]   [ German B1 Master Hub ]   [ (Avatar) (Logout) ]
+with st.container(key="top_header_row"):
+    col_hdr_menu, col_hdr_brand, col_hdr_actions = st.columns([0.9, 3.0, 1.0])
+
+    with col_hdr_menu:
+        with st.container(key="hdr_menu_btn"):
+            menu_label = "✕ Close" if st.session_state["menu_open"] else "☰ Menu"
+            if st.button(menu_label, key="btn_hdr_menu_toggle", use_container_width=True):
+                st.session_state["menu_open"] = not st.session_state["menu_open"]
+                st.rerun()
+
+    with col_hdr_brand:
+        with st.container(key="hdr_brand_btn"):
+            if st.button("🇩🇪 German B1 Master Hub", key="btn_hdr_brand_home", use_container_width=True):
+                _go_to("home")
+
+    with col_hdr_actions:
+        with st.container(key="hdr_icon_pair"):
+            c_ic_prof, c_ic_out = st.columns(2)
+            with c_ic_prof:
+                prof_icon = "👑" if _is_master else st.session_state.player_avatar
+                if st.button(prof_icon, key="btn_hdr_profile", help=f"{st.session_state.player_name}"):
+                    if _is_master:
+                        _go_to("master")
+                    else:
+                        _go_to("analytics")
+            with c_ic_out:
+                if st.button("⎋", key="btn_hdr_logout", help="Logout"):
                     for k in (
                         "authenticated_user",
                         "user_gemini_api_key",
@@ -273,59 +287,36 @@ with st.container(key="top_header_row"):
                         "creator_ip_limit_exceeded",
                         "creator_ip_remaining",
                         "live_friend_session",
+                        "menu_open",
                     ):
                         st.session_state.pop(k, None)
                     st.session_state.lang_choice = "en"
                     st.session_state.app_view = "home"
                     st.rerun()
 
-# 4a. Desktop Navigation Bar (full readable row, hidden on <= 1024px)
-with st.container(key="desktop_nav_bar"):
-    with st.container(key="top_nav_links"):
-        _d_cols = st.columns(6 if _is_master else 5)
-        with _d_cols[0]:
-            if st.button("🏠 Home", key="dnav_home", use_container_width=True, disabled=(st.session_state.app_view == "home")):
-                _go_to("home")
-        with _d_cols[1]:
-            if st.button("📋 Topics", key="dnav_topics", use_container_width=True, disabled=(st.session_state.app_view == "topics")):
-                _go_to("topics")
-        with _d_cols[2]:
-            if st.button("🎯 LSRW", key="dnav_lsrw", use_container_width=True, disabled=(st.session_state.app_view == "lsrw")):
-                _go_to("lsrw", "hub")
-        with _d_cols[3]:
-            if st.button("🎙️ Friend", key="dnav_friend", use_container_width=True, disabled=(st.session_state.app_view == "live_friend")):
-                _go_to("live_friend")
-        with _d_cols[4]:
-            if st.button("📊 Stats", key="dnav_stats", use_container_width=True, disabled=(st.session_state.app_view == "analytics")):
-                _go_to("analytics")
+# 4a. Full-Width Expandable Menu Panel (extends left-to-right when ☰ Menu is clicked)
+if st.session_state["menu_open"]:
+    with st.container(key="fullwidth_menu_drawer"):
+        _menu_items = [
+            ("🎙️ Live German Friend", "live_friend", None),
+            ("🎯 Practice for Exam (LSRW)", "lsrw", "hub"),
+            ("📋 Topics Checklist", "topics", None),
+            ("📊 Progress", "analytics", None),
+            ("📚 Grammar Chart", "chart", None),
+        ]
         if _is_master:
-            with _d_cols[5]:
-                if st.button("⚙️ Admin", key="dnav_admin", use_container_width=True, disabled=(st.session_state.app_view == "master")):
-                    _go_to("master")
+            _menu_items.append(("⚙️ Admin", "master", None))
 
-# 4b. Non-Desktop Menu Panel (clean collapsible menu on <= 1024px, hidden on desktop)
-# Duels/Quizzes removed for non-desktop — focus on German Friend, Practice for Exam (LSRW), and Progress
-with st.container(key="mobile_menu_panel"):
-    with st.expander("☰ Menu — All Modules", expanded=False):
-        with st.container(key="mobile_menu_grid"):
-            mc1, mc2 = st.columns(2)
-            with mc1:
-                if st.button("🏠 Home", key="mnav_home", use_container_width=True, disabled=(st.session_state.app_view == "home")):
-                    _go_to("home")
-                if st.button("🎯 Practice for Exam (LSRW)", key="mnav_lsrw", use_container_width=True, disabled=(st.session_state.app_view == "lsrw")):
-                    _go_to("lsrw", "hub")
-                if st.button("📋 Topics Checklist", key="mnav_topics", use_container_width=True, disabled=(st.session_state.app_view == "topics")):
-                    _go_to("topics")
-            with mc2:
-                if st.button("🎙️ German Friend", key="mnav_friend", use_container_width=True, disabled=(st.session_state.app_view == "live_friend")):
-                    _go_to("live_friend")
-                if st.button("📊 Progress", key="mnav_stats", use_container_width=True, disabled=(st.session_state.app_view == "analytics")):
-                    _go_to("analytics")
-                if st.button("📚 Grammar Chart", key="mnav_chart", use_container_width=True, disabled=(st.session_state.app_view == "chart")):
-                    _go_to("chart")
-            if _is_master:
-                if st.button("⚙️ Admin Control Panel", key="mnav_admin", use_container_width=True, disabled=(st.session_state.app_view == "master")):
-                    _go_to("master")
+        _mcols = st.columns(len(_menu_items))
+        for _i, (_lbl, _vw, _md) in enumerate(_menu_items):
+            with _mcols[_i]:
+                if st.button(
+                    _lbl,
+                    key=f"drawer_nav_{_vw}",
+                    use_container_width=True,
+                    disabled=(st.session_state.app_view == _vw),
+                ):
+                    _go_to(_vw, _md)
 
 # Sync query params with current navigation state (ONLY when view/mod actually changes to prevent history stack pollution)
 target_view = st.session_state.app_view

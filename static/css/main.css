@@ -1318,69 +1318,171 @@ html, body, .stApp {
 }
 
 /* ==============================================================================
-   Desktop vs. Non-Desktop Navigation & Clean Mobile Home
-   - Desktop (> 1024px): full readable pill bar + full dashboard
-   - Non-Desktop (<= 1024px): collapsible ☰ Menu panel + ONLY German Friend & Practice (LSRW) on Home
+   Single-Line Header Bar: [ ☰ Menu ]  [ German B1 Master Hub ]  [ (Avatar)(⎋) ]
+   + Full-Width Left-to-Right Expanding Menu Drawer
    ============================================================================== */
-@media (min-width: 1025px) {
-    .st-key-mobile_menu_panel {
-        display: none !important;
-    }
-    .mobile-menu-hint {
-        display: none !important;
-    }
-    .st-key-desktop_nav_bar {
-        display: block !important;
-        margin-bottom: 6px !important;
-    }
-    .st-key-desktop_nav_bar button p {
-        white-space: nowrap !important;
-        font-size: 0.9rem !important;
-    }
+.st-key-top_header_row {
+    width: 100% !important;
+    margin-bottom: 6px !important;
+}
+.st-key-top_header_row > [data-testid="stHorizontalBlock"] {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr) auto !important;
+    gap: 8px !important;
+    align-items: center !important;
+    width: 100% !important;
+}
+.st-key-top_header_row > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+    width: auto !important;
+    min-width: 0 !important;
+    flex: none !important;
+    padding: 0 !important;
+}
+.st-key-hdr_menu_btn button {
+    min-height: 40px !important;
+    padding: 6px 12px !important;
+    border-radius: 12px !important;
+    font-weight: 800 !important;
+    white-space: nowrap !important;
+}
+.st-key-hdr_brand_btn button {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 4px 6px !important;
+    min-height: 40px !important;
+}
+.st-key-hdr_brand_btn button:hover {
+    background: rgba(99, 102, 241, 0.08) !important;
+    border-radius: 12px !important;
+    transform: none !important;
+}
+.st-key-hdr_brand_btn button p {
+    font-size: 1.25rem !important;
+    font-weight: 900 !important;
+    color: #1e3a8a !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    margin: 0 !important;
+    text-align: center !important;
+}
+.st-key-hdr_icon_pair [data-testid="stHorizontalBlock"] {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+}
+.st-key-hdr_icon_pair [data-testid="stColumn"] {
+    width: 40px !important;
+    min-width: 40px !important;
+    max-width: 40px !important;
+    flex: 0 0 40px !important;
+    padding: 0 !important;
+}
+.st-key-hdr_icon_pair button {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    padding: 0 !important;
+    border-radius: 999px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 1.15rem !important;
+}
+.st-key-hdr_icon_pair button p {
+    margin: 0 !important;
+    line-height: 1 !important;
+    font-size: 1.1rem !important;
 }
 
-@media (max-width: 1024px) {
-    .st-key-desktop_nav_bar {
-        display: none !important;
+/* Full-width expanding menu panel (extends left-to-right under header) */
+@keyframes drawerSlideDown {
+    0% { opacity: 0; transform: translateY(-8px) scaleY(0.96); }
+    100% { opacity: 1; transform: translateY(0) scaleY(1); }
+}
+.st-key-fullwidth_menu_drawer {
+    width: 100% !important;
+    background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%) !important;
+    border: 2px solid #6366f1 !important;
+    border-bottom: 4px solid #3730a3 !important;
+    border-radius: 16px !important;
+    padding: 12px !important;
+    margin: 2px 0 12px 0 !important;
+    box-shadow: 0 16px 34px -8px rgba(49, 46, 129, 0.25) !important;
+    animation: drawerSlideDown 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    transform-origin: top center !important;
+}
+.st-key-fullwidth_menu_drawer button {
+    min-height: 42px !important;
+    font-weight: 700 !important;
+    border-radius: 12px !important;
+}
+
+@media (max-width: 768px) {
+    .st-key-top_header_row > [data-testid="stHorizontalBlock"] {
+        display: grid !important;
+        grid-template-columns: auto minmax(0, 1fr) auto !important;
+        gap: 6px !important;
+        align-items: center !important;
     }
-    .st-key-mobile_menu_panel {
-        display: block !important;
-        margin: 4px 0 8px 0 !important;
+    .st-key-top_header_row > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+        width: auto !important;
+        flex: none !important;
     }
-    .st-key-mobile_menu_panel [data-testid="stExpander"] {
-        border: 2px solid #6366f1 !important;
-        border-bottom: 4px solid #3730a3 !important;
-        border-radius: 14px !important;
-        background: #ffffff !important;
+    .st-key-hdr_menu_btn button {
+        padding: 5px 9px !important;
+        min-height: 36px !important;
+        font-size: 0.78rem !important;
     }
-    .st-key-mobile_menu_panel summary p {
-        font-weight: 800 !important;
-        font-size: 0.95rem !important;
-        color: #1e3a8a !important;
+    .st-key-hdr_menu_btn button p {
+        font-size: 0.78rem !important;
+        margin: 0 !important;
     }
-    .st-key-mobile_menu_grid [data-testid="stHorizontalBlock"] {
+    .st-key-hdr_brand_btn button {
+        min-height: 36px !important;
+        padding: 2px 4px !important;
+    }
+    .st-key-hdr_brand_btn button p {
+        font-size: 0.88rem !important;
+    }
+    .st-key-hdr_icon_pair [data-testid="stColumn"] {
+        width: 36px !important;
+        min-width: 36px !important;
+        max-width: 36px !important;
+        flex: 0 0 36px !important;
+    }
+    .st-key-hdr_icon_pair button {
+        width: 36px !important;
+        height: 36px !important;
+        min-width: 36px !important;
+        min-height: 36px !important;
+    }
+    .st-key-fullwidth_menu_drawer [data-testid="stHorizontalBlock"] {
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 8px !important;
     }
-    .st-key-mobile_menu_grid button {
-        min-height: 44px !important;
-        font-size: 0.84rem !important;
-        font-weight: 700 !important;
-    }
-    /* Non-Desktop Home: show ONLY Live German Friend + Practice Module (LSRW) */
+}
+
+/* Home screen cleanup across devices */
+.mobile-menu-hint {
+    display: block !important;
+    text-align: center !important;
+    font-size: 0.84rem !important;
+    color: #475569 !important;
+    margin: 12px 0 6px 0 !important;
+    padding: 8px 12px !important;
+    background: rgba(255, 255, 255, 0.72) !important;
+    border: 1px dashed #cbd5e1 !important;
+    border-radius: 12px !important;
+}
+@media (max-width: 1024px) {
     .st-key-home_desktop_only {
         display: none !important;
-    }
-    .mobile-menu-hint {
-        display: block !important;
-        text-align: center !important;
-        font-size: 0.82rem !important;
-        color: #475569 !important;
-        margin: 10px 0 4px 0 !important;
-        padding: 8px 12px !important;
-        background: rgba(255, 255, 255, 0.72) !important;
-        border: 1px dashed #cbd5e1 !important;
-        border-radius: 12px !important;
     }
 }
