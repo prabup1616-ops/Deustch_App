@@ -1,16 +1,17 @@
 import streamlit as st
 
+HOME_VIEW_REV = 2
+
 
 def render_home_view():
-    """Renders the main Exam Portal Dashboard with Practice Arenas, Speaking & Modules."""
+    """Renders the clean German B1 Master Hub homepage."""
     st.markdown("""
     <div class="home-hero">
         <h1>🇩🇪 Goethe-Zertifikat B1 Hub</h1>
-        <p>Your Complete Exam Preparation & Competition Platform with Telugu & Kannada Support</p>
+        <p>Your Complete Exam Preparation Platform — Practice Only the Topics You Like</p>
     </div>
     """, unsafe_allow_html=True)
 
-    # On non-desktop (<= 1024px), keep Live German Friend, Practice for Exam (LSRW), and Progress on Home
     with st.container(key="home_core_cards"):
         # 1. Live German Friend (Real-Time Voice Conversation)
         st.markdown("""<div class="module-card unlocked" style="border-top: 4px solid #7c3aed; background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);">
@@ -80,52 +81,8 @@ Track your progress across Reading, Writing, Listening, and Speaking with readin
 
     st.markdown("<p class='mobile-menu-hint'>Tap <strong>☰ Menu</strong> above for Topics Checklist & Grammar Chart.</p>", unsafe_allow_html=True)
 
-    # Desktop-only full dashboard sections
+    # Desktop-only Reference & Individual Exam Prep Shortcuts
     with st.container(key="home_desktop_only"):
-        st.markdown("### 🏆 Active Quizzes")
-        with st.container(key="home_arenas_grid"):
-            col1, col2 = st.columns(2, gap="medium")
-
-            # 1. Pronoun Quiz (Possessivartikel)
-            with col1:
-                st.markdown("""<div class="module-card unlocked">
-<div>
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-<span style="font-size: 2.5rem;">🎯</span>
-<span style="background: #dcfce7; color: #15803d; font-weight: 700; font-size: 0.82rem; padding: 4px 10px; border-radius: 999px;">
-● ACTIVE / OPEN
-</span>
-</div>
-<h3 style="margin: 0; color: #1e3a8a;">Pronoun Quiz</h3>
-<p style="font-size: 0.9rem; color: #475569; margin: 8px 0 16px 0;">
-162 Goethe B1 Questions covering <strong>Possessivartikel</strong> (mein/dein/sein/ihr/unser). 50s timer per question & dedicated pronoun scoreboard.
-</p>
-</div>
-</div>""", unsafe_allow_html=True)
-                if st.button("🚀 Start Pronoun Quiz ➔", type="primary", use_container_width=True, key="btn_home_duel"):
-                    st.session_state.app_view = "quiz"
-                    st.rerun()
-
-            # 2. Gender Quiz (Der / Die / Das)
-            with col2:
-                st.markdown("""<div class="module-card unlocked" style="border-top: 4px solid #059669;">
-<div>
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-<span style="font-size: 2.5rem;">🏷️</span>
-<span style="background: #ecfdf5; color: #047857; font-weight: 700; font-size: 0.82rem; padding: 4px 10px; border-radius: 999px;">
-● NEW / ACTIVE
-</span>
-</div>
-<h3 style="margin: 0; color: #065f46;">Gender Quiz (Artikel)</h3>
-<p style="font-size: 0.9rem; color: #475569; margin: 8px 0 16px 0;">
-522 Nouns from official Goethe B1 Wortliste! Plural forms & English meanings included. Type <strong>der/die/das</strong> with 50s timer & dedicated gender scoreboard.
-</p>
-</div>
-</div>""", unsafe_allow_html=True)
-                if st.button("🏷️ Start Gender Quiz ➔", type="primary", use_container_width=True, key="btn_home_gender"):
-                    st.session_state.app_view = "gender"
-                    st.rerun()
-
         st.markdown("<br>", unsafe_allow_html=True)
         st.markdown("### 📚 Reference & Exam Preparation Modules")
         with st.container(key="home_ref_grid"):
