@@ -315,12 +315,19 @@ if st.session_state["menu_open"]:
         if _is_master:
             _menu_items.append(("⚙️  Admin", "master", None))
 
+        _active_view = st.session_state.app_view
+        # Hide the current page, and on Home hide the 3 modules already shown as Home cards
+        _hidden_in_menu = {_active_view}
+        if _active_view == "home":
+            _hidden_in_menu.update({"live_friend", "lsrw", "analytics"})
+
         for _lbl, _vw, _md in _menu_items:
+            if _vw in _hidden_in_menu:
+                continue
             if st.button(
                 _lbl,
                 key=f"drawer_nav_{_vw}",
                 use_container_width=True,
-                disabled=(st.session_state.app_view == _vw),
             ):
                 _go_to(_vw, _md)
 
