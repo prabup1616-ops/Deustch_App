@@ -230,39 +230,40 @@ def render_checklist_view() -> None:
                     is_done = (cur_st == "done")
                     is_prep = (cur_st == "preparing")
 
-                    c_chk, c_lbl, c_prep, c_go = st.columns([0.5, 4.3, 1.3, 1.2])
-                    with c_chk:
-                        new_checked = st.checkbox(
-                            f"Mark {t['label']} prepared",
-                            value=is_done,
-                            key=f"chk_box_{tid}",
-                            label_visibility="collapsed",
-                        )
-                        if new_checked != is_done:
-                            _set_topic_status(pid, tid, "done" if new_checked else "todo")
-                            st.rerun()
-                    with c_lbl:
-                        if is_done:
-                            st.markdown(f"~~{t['label']}~~  ✅")
-                        elif is_prep:
-                            st.markdown(f"**{t['label']}**  `Preparing`")
-                        else:
-                            st.markdown(t["label"])
-                    with c_prep:
-                        prep_btn_label = "🔄 Studying" if is_prep else "Mark Studying"
-                        if st.button(
-                            prep_btn_label,
-                            key=f"chk_prep_{tid}",
-                            use_container_width=True,
-                            disabled=is_done,
-                        ):
-                            _set_topic_status(pid, tid, "todo" if is_prep else "preparing")
-                            st.rerun()
-                    with c_go:
-                        if st.button("🎯 Practice", key=f"chk_go_{tid}", use_container_width=True):
-                            if cur_st == "todo":
-                                _set_topic_status(pid, tid, "preparing")
-                            _jump_to_lsrw(pid, t.get("lsrw_topic") or t["label"])
+                    with st.container(key=f"chk_row_{tid}"):
+                        c_chk, c_lbl, c_prep, c_go = st.columns([0.5, 4.3, 1.3, 1.2])
+                        with c_chk:
+                            new_checked = st.checkbox(
+                                f"Mark {t['label']} prepared",
+                                value=is_done,
+                                key=f"chk_box_{tid}",
+                                label_visibility="collapsed",
+                            )
+                            if new_checked != is_done:
+                                _set_topic_status(pid, tid, "done" if new_checked else "todo")
+                                st.rerun()
+                        with c_lbl:
+                            if is_done:
+                                st.markdown(f"~~{t['label']}~~  ✅")
+                            elif is_prep:
+                                st.markdown(f"**{t['label']}**  `Preparing`")
+                            else:
+                                st.markdown(t["label"])
+                        with c_prep:
+                            prep_btn_label = "🔄 Studying" if is_prep else "Mark Studying"
+                            if st.button(
+                                prep_btn_label,
+                                key=f"chk_prep_{tid}",
+                                use_container_width=True,
+                                disabled=is_done,
+                            ):
+                                _set_topic_status(pid, tid, "todo" if is_prep else "preparing")
+                                st.rerun()
+                        with c_go:
+                            if st.button("🎯 Practice", key=f"chk_go_{tid}", use_container_width=True):
+                                if cur_st == "todo":
+                                    _set_topic_status(pid, tid, "preparing")
+                                _jump_to_lsrw(pid, t.get("lsrw_topic") or t["label"])
 
     if not shown_any:
         st.info("No topics match your current filter. Try changing the status filter or clearing the search box.")
