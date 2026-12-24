@@ -10,9 +10,9 @@ def render_home_view():
     </div>
     """, unsafe_allow_html=True)
 
-    # On non-desktop (<= 1024px), keep ONLY Live German Friend + Practice Module (LSRW) on Home
+    # On non-desktop (<= 1024px), keep Live German Friend, Practice for Exam (LSRW), and Progress on Home
     with st.container(key="home_core_cards"):
-        # Live German Friend (Real-Time Voice Conversation)
+        # 1. Live German Friend (Real-Time Voice Conversation)
         st.markdown("""<div class="module-card unlocked" style="border-top: 4px solid #7c3aed; background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);">
 <div>
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
@@ -34,37 +34,59 @@ Put on your headphones and talk live in German with <strong>Lukas, Anna, Jonas, 
 
         st.markdown("<div style='margin-top: 12px;'></div>", unsafe_allow_html=True)
 
-        # Practice Module: Goethe B1 Meisterstudio (LSRW)
+        # 2. Practice for Exam (LSRW)
         st.markdown("""<div class="module-card unlocked" style="border-top: 4px solid #3b82f6;">
 <div>
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
 <span style="font-size: 2.5rem;">🎓📖✍️🎧</span>
 <span style="background: #eff6ff; color: #1d4ed8; font-weight: 700; font-size: 0.82rem; padding: 4px 10px; border-radius: 999px;">
-● PRACTICE MODULE
+● PRACTICE FOR EXAM (LSRW)
 </span>
 </div>
-<h3 style="margin: 0; color: #1e40af;">Practice Module — Goethe B1 Meisterstudio (LSRW)</h3>
+<h3 style="margin: 0; color: #1e40af;">Practice for Exam (LSRW)</h3>
 <p style="font-size: 0.9rem; color: #475569; margin: 8px 0 16px 0;">
-Full Goethe-Zertifikat B1 training: <strong>Lesen</strong> (Reading), <strong>Schreiben</strong> (Writing with instant feedback), <strong>Hören</strong> (Listening), and <strong>Sprechen</strong> (Speaking).
+Practice only the topics you like — pick a <strong>single topic</strong> or combine multiple topics across <strong>Lesen</strong> (Reading), <strong>Schreiben</strong> (Writing), <strong>Hören</strong> (Listening), and <strong>Sprechen</strong> (Speaking).
 </p>
 </div>
 </div>""", unsafe_allow_html=True)
-        if st.button("🎯 Enter Practice Module (LSRW) ➔", type="primary", use_container_width=True, key="btn_home_lsrw"):
+        if st.button("🎯 Practice for Exam (LSRW) ➔", type="primary", use_container_width=True, key="btn_home_lsrw"):
             st.session_state.app_view = "lsrw"
             st.session_state.lsrw_module = "hub"
             st.query_params["view"] = "lsrw"
             st.query_params["mod"] = "hub"
             st.rerun()
 
-    st.markdown("<p class='mobile-menu-hint'>Tap <strong>☰ Menu</strong> above for Pronoun Duel, Gender Duel, Topics Checklist, Grammar Chart & Stats.</p>", unsafe_allow_html=True)
+        st.markdown("<div style='margin-top: 12px;'></div>", unsafe_allow_html=True)
 
-    # Desktop-only full dashboard sections (accessible via ☰ Menu on mobile/tablet)
+        # 3. Learning Progress & Exam Readiness
+        st.markdown("""<div class="module-card unlocked" style="border-top: 4px solid #10b981; background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);">
+<div>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+<span style="font-size: 2.5rem;">📊🎯📈</span>
+<span style="background: #dcfce7; color: #15803d; font-weight: 700; font-size: 0.82rem; padding: 4px 10px; border-radius: 999px;">
+● PROGRESS
+</span>
+</div>
+<h3 style="margin: 0; color: #166534;">Progress & Exam Readiness</h3>
+<p style="font-size: 0.9rem; color: #14532d; margin: 8px 0 16px 0;">
+Track your progress across Reading, Writing, Listening, and Speaking with readiness scoring, retention forecasts, and grammar strengths.
+</p>
+</div>
+</div>""", unsafe_allow_html=True)
+        if st.button("📊 View Progress & Exam Readiness ➔", type="primary", use_container_width=True, key="btn_home_analytics"):
+            st.session_state.app_view = "analytics"
+            st.query_params["view"] = "analytics"
+            st.rerun()
+
+    st.markdown("<p class='mobile-menu-hint'>Tap <strong>☰ Menu</strong> above for Topics Checklist & Grammar Chart.</p>", unsafe_allow_html=True)
+
+    # Desktop-only full dashboard sections
     with st.container(key="home_desktop_only"):
-        st.markdown("### 🏆 Active Practice & Competition Arenas")
+        st.markdown("### 🏆 Active Quizzes")
         with st.container(key="home_arenas_grid"):
             col1, col2 = st.columns(2, gap="medium")
 
-            # 1. Pronoun Duel (Possessivartikel)
+            # 1. Pronoun Quiz (Possessivartikel)
             with col1:
                 st.markdown("""<div class="module-card unlocked">
 <div>
@@ -74,17 +96,17 @@ Full Goethe-Zertifikat B1 training: <strong>Lesen</strong> (Reading), <strong>Sc
 ● ACTIVE / OPEN
 </span>
 </div>
-<h3 style="margin: 0; color: #1e3a8a;">Pronoun Duel</h3>
+<h3 style="margin: 0; color: #1e3a8a;">Pronoun Quiz</h3>
 <p style="font-size: 0.9rem; color: #475569; margin: 8px 0 16px 0;">
 162 Goethe B1 Questions covering <strong>Possessivartikel</strong> (mein/dein/sein/ihr/unser). 50s timer per question & dedicated pronoun scoreboard.
 </p>
 </div>
 </div>""", unsafe_allow_html=True)
-                if st.button("🚀 Enter Pronoun Duel ➔", type="primary", use_container_width=True, key="btn_home_duel"):
+                if st.button("🚀 Start Pronoun Quiz ➔", type="primary", use_container_width=True, key="btn_home_duel"):
                     st.session_state.app_view = "quiz"
                     st.rerun()
 
-            # 2. Gender Duel (Der / Die / Das)
+            # 2. Gender Quiz (Der / Die / Das)
             with col2:
                 st.markdown("""<div class="module-card unlocked" style="border-top: 4px solid #059669;">
 <div>
@@ -94,37 +116,15 @@ Full Goethe-Zertifikat B1 training: <strong>Lesen</strong> (Reading), <strong>Sc
 ● NEW / ACTIVE
 </span>
 </div>
-<h3 style="margin: 0; color: #065f46;">Gender Duel (Artikel)</h3>
+<h3 style="margin: 0; color: #065f46;">Gender Quiz (Artikel)</h3>
 <p style="font-size: 0.9rem; color: #475569; margin: 8px 0 16px 0;">
 522 Nouns from official Goethe B1 Wortliste! Plural forms & English meanings included. Type <strong>der/die/das</strong> with 50s timer & dedicated gender scoreboard.
 </p>
 </div>
 </div>""", unsafe_allow_html=True)
-                if st.button("🏷️ Enter Gender Duel ➔", type="primary", use_container_width=True, key="btn_home_gender"):
+                if st.button("🏷️ Start Gender Quiz ➔", type="primary", use_container_width=True, key="btn_home_gender"):
                     st.session_state.app_view = "gender"
                     st.rerun()
-
-        st.markdown("<div style='margin-top: 14px;'></div>", unsafe_allow_html=True)
-
-        # Learning Analytics & Goethe B1 Readiness Dashboard
-        st.markdown("""<div class="module-card unlocked" style="border-top: 4px solid #10b981; background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);">
-<div>
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-<span style="font-size: 2.5rem;">📊🎯📈</span>
-<span style="background: #dcfce7; color: #15803d; font-weight: 700; font-size: 0.82rem; padding: 4px 10px; border-radius: 999px;">
-● EXAM READINESS & ANALYTICS
-</span>
-</div>
-<h3 style="margin: 0; color: #166534;">Learning Progress & Goethe B1 Exam Readiness</h3>
-<p style="font-size: 0.9rem; color: #14532d; margin: 8px 0 16px 0;">
-Personalized performance analytics across Reading, Writing, Listening, and Speaking. Features automated exam readiness scoring, memory retention forecasts, and grammar strength breakdowns.
-</p>
-</div>
-</div>""", unsafe_allow_html=True)
-        if st.button("📊 View Progress & Exam Readiness ➔", type="primary", use_container_width=True, key="btn_home_analytics"):
-            st.session_state.app_view = "analytics"
-            st.query_params["view"] = "analytics"
-            st.rerun()
 
         st.markdown("<br>", unsafe_allow_html=True)
         st.markdown("### 📚 Reference & Exam Preparation Modules")

@@ -79,7 +79,7 @@ def render_quiz_view():
     # SUB-STAGE 1: LOBBY (Player Selection & Quiz Setup)
     # ==========================================================================
     if st.session_state.quiz_stage == "lobby":
-        st.title("🎯 German B1 Daily Duel")
+        st.title("🎯 Pronoun Quiz")
         st.caption("162 Goethe B1 Questions • 50s Timer Per Question • Multi-Attempt Normalization")
 
         col_setup, col_preview = st.columns([3, 2], gap="large")
@@ -159,7 +159,7 @@ def render_quiz_view():
 
             st.write("")
 
-            start_btn = st.button("🚀 START PRONOUN DUEL ➔", type="primary", use_container_width=True)
+            start_btn = st.button("🚀 START PRONOUN QUIZ ➔", type="primary", use_container_width=True)
             if start_btn:
                 clean_name = active_player_name.strip()
                 if not is_player_ready or not clean_name:

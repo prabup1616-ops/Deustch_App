@@ -299,6 +299,7 @@ with st.container(key="desktop_nav_bar"):
                     _go_to("master")
 
 # 4b. Non-Desktop Menu Panel (clean collapsible menu on <= 1024px, hidden on desktop)
+# Duels/Quizzes removed for non-desktop — focus on German Friend, Practice for Exam (LSRW), and Progress
 with st.container(key="mobile_menu_panel"):
     with st.expander("☰ Menu — All Modules", expanded=False):
         with st.container(key="mobile_menu_grid"):
@@ -306,19 +307,15 @@ with st.container(key="mobile_menu_panel"):
             with mc1:
                 if st.button("🏠 Home", key="mnav_home", use_container_width=True, disabled=(st.session_state.app_view == "home")):
                     _go_to("home")
-                if st.button("🎯 Practice (LSRW)", key="mnav_lsrw", use_container_width=True, disabled=(st.session_state.app_view == "lsrw")):
+                if st.button("🎯 Practice for Exam (LSRW)", key="mnav_lsrw", use_container_width=True, disabled=(st.session_state.app_view == "lsrw")):
                     _go_to("lsrw", "hub")
-                if st.button("🎯 Pronoun Duel", key="mnav_quiz", use_container_width=True, disabled=(st.session_state.app_view == "quiz")):
-                    _go_to("quiz")
-                if st.button("📊 Stats", key="mnav_stats", use_container_width=True, disabled=(st.session_state.app_view == "analytics")):
-                    _go_to("analytics")
+                if st.button("📋 Topics Checklist", key="mnav_topics", use_container_width=True, disabled=(st.session_state.app_view == "topics")):
+                    _go_to("topics")
             with mc2:
                 if st.button("🎙️ German Friend", key="mnav_friend", use_container_width=True, disabled=(st.session_state.app_view == "live_friend")):
                     _go_to("live_friend")
-                if st.button("📋 Topics Checklist", key="mnav_topics", use_container_width=True, disabled=(st.session_state.app_view == "topics")):
-                    _go_to("topics")
-                if st.button("🏷️ Gender Duel", key="mnav_gender", use_container_width=True, disabled=(st.session_state.app_view == "gender")):
-                    _go_to("gender")
+                if st.button("📊 Progress", key="mnav_stats", use_container_width=True, disabled=(st.session_state.app_view == "analytics")):
+                    _go_to("analytics")
                 if st.button("📚 Grammar Chart", key="mnav_chart", use_container_width=True, disabled=(st.session_state.app_view == "chart")):
                     _go_to("chart")
             if _is_master:
@@ -347,9 +344,9 @@ _prev_route = st.session_state.get("_transition_prev_route")
 _ROUTE_META = {
     "home:": ("🏠", "Home Dashboard"),
     "topics:": ("📋", "B1 Topics Checklist"),
-    "quiz:": ("🎯", "Pronoun Duel"),
-    "gender:": ("🏷️", "Gender Duel"),
-    "lsrw:hub": ("🎓", "LSRW Meisterstudio"),
+    "quiz:": ("🎯", "Pronoun Quiz"),
+    "gender:": ("🏷️", "Gender Quiz"),
+    "lsrw:hub": ("🎓", "Practice for Exam (LSRW)"),
     "lsrw:reading": ("📖", "Lesen (Reading)"),
     "lsrw:writing": ("✍️", "Schreiben (Writing)"),
     "lsrw:listening": ("🎧", "Hören (Listening)"),

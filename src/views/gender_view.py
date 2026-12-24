@@ -63,7 +63,7 @@ def render_gender_view():
     if st.session_state.gender_stage == "lobby":
         st.markdown("""
         <div class="home-hero" style="padding: 24px 30px; background: linear-gradient(135deg, #065f46 0%, #047857 50%, #059669 100%);">
-            <h1 style="font-size: 2.2rem; color: #ecfdf5;">🏷️ German Gender Duel (Der • Die • Das)</h1>
+            <h1 style="font-size: 2.2rem; color: #ecfdf5;">🏷️ Gender Quiz (Der • Die • Das)</h1>
             <p style="font-size: 1.05rem; color: #a7f3d0;">
                 Master German Noun Genders from the Official Goethe-Zertifikat B1 Wortliste • Plurals & English Meanings Included • 50s Per Question
             </p>

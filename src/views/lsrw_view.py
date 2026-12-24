@@ -72,8 +72,8 @@ def render_lsrw_view():
 
     # Header komplett auf Deutsch
     st.markdown("""<div class="home-hero" style="padding: 20px 30px; background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #0284c7 100%);">
-<h1 style="font-size: 2rem; color: #fff; margin-bottom: 4px;">🎧🗣️📖✍️ Goethe B1 LSRW Meisterstudio</h1>
-<p style="font-size: 1rem; color: #bae6fd; margin: 0;">Lesen • Schreiben • Hören • Sprechen — Kumulatives Prüfungstraining (100% Deutsch)</p>
+<h1 style="font-size: 2rem; color: #fff; margin-bottom: 4px;">🎧🗣️📖✍️ Practice for Exam (LSRW)</h1>
+<p style="font-size: 1rem; color: #bae6fd; margin: 0;">Practice only the topics you like — single topic or cumulative • Lesen • Schreiben • Hören • Sprechen</p>
 </div>""", unsafe_allow_html=True)
 
     # Zurück zur Übersicht
