@@ -413,6 +413,14 @@ Type the correct German Gender (der / die / das):
             st.session_state.gender_stage = "lobby"
             st.rerun()
 
+        from src.components.flag_button import render_flag_question_button
+        render_flag_question_button(
+            module="gender_quiz",
+            topic=str(current_q.get("topic", st.session_state.get("active_gender_topic", ""))),
+            question_preview=str(current_q.get("sentence_de") or current_q.get("noun") or current_q.get("target_de", "")),
+            key_suffix=f"gq_{curr_idx}_{current_q.get('id', curr_idx)}",
+        )
+
         now = time.time()
         elapsed = now - st.session_state.gender_q_start_time
 

@@ -1,6 +1,8 @@
 import streamlit as st
+import storage
+from src.db import db_get_batch, db_get_student_batches, db_join_batch, is_db_connected
 
-HOME_VIEW_REV = 3
+HOME_VIEW_REV = 4
 
 
 def render_home_view():
@@ -12,6 +14,36 @@ def render_home_view():
             <p>Your Complete Exam Preparation Platform — Practice Only the Topics You Like</p>
         </div>
         """, unsafe_allow_html=True)
+
+    # Show Tutor-Assigned Topic Banner if the signed-in student belongs to a batch
+    auth_u = st.session_state.get("authenticated_user") or {}
+    pid = str(auth_u.get("player_id", "")).strip().lower()
+    if pid and is_db_connected():
+        try:
+            student_batches = db_get_student_batches(pid)
+        except Exception:
+            student_batches = []
+        assigned = next((b for b in student_batches if b.get("assigned_topic")), None)
+        if assigned:
+            a_topic = assigned["assigned_topic"]
+            a_note = assigned.get("assigned_note", "")
+            with st.container(border=True):
+                st.markdown(f"**📌 Assigned by Your Tutor ({assigned['batch_name']}):** `{a_topic}`")
+                if a_note:
+                    st.caption(a_note)
+                if st.button(f"🎯 Practice Assigned Topic: {a_topic} ➔", type="primary", use_container_width=True, key="btn_home_assigned_topic"):
+                    storage.add_learned_topic(pid, a_topic)
+                    st.session_state["lsrw_last_custom_topic"] = a_topic
+                    st.session_state["lsrw_custom_topic"] = a_topic
+                    st.session_state["lsrw_current_reading_topic"] = a_topic
+                    st.session_state["lsrw_loop_topic"] = a_topic
+                    st.session_state.pop("lsrw_reading_data", None)
+                    st.session_state.pop("lsrw_reading_submitted", None)
+                    st.session_state.app_view = "lsrw"
+                    st.session_state.lsrw_module = "reading"
+                    st.query_params["view"] = "lsrw"
+                    st.query_params["mod"] = "reading"
+                    st.rerun()
 
     with st.container(key="home_core_cards"):
         # 1. Live German Friend (Real-Time Voice Conversation)

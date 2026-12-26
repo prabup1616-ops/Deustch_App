@@ -24,11 +24,11 @@ import src.views as _mod_views
 import src.views.home_view as _mod_home_v
 import src.views.checklist_view as _mod_check_v
 if (
-    not hasattr(_mod_db, "db_get_topic_checklist")
-    or not hasattr(_mod_auth, "is_master_user")
+    not hasattr(_mod_db, "db_create_batch")
+    or not hasattr(_mod_auth, "is_tutor_user")
     or not hasattr(_mod_key_mgr, "_sync_shared_key_ip_quota")
-    or not hasattr(_mod_views, "render_checklist_view")
-    or getattr(_mod_home_v, "HOME_VIEW_REV", 0) < 3
+    or not hasattr(_mod_views, "render_tutor_view")
+    or getattr(_mod_home_v, "HOME_VIEW_REV", 0) < 4
     or getattr(_mod_check_v, "CHECKLIST_REV", 0) < 2
 ):
     importlib.reload(_mod_db)
@@ -38,12 +38,14 @@ if (
     importlib.reload(_mod_duel_engine)
     import src.views.login_view as _mod_login_v
     import src.views.master_view as _mod_master_v
+    import src.views.tutor_view as _mod_tutor_v
     import src.views.quiz_view as _mod_quiz_v
     import src.views.gender_view as _mod_gender_v
     import src.views.lsrw_view as _mod_lsrw_v
     importlib.reload(_mod_home_v)
     importlib.reload(_mod_login_v)
     importlib.reload(_mod_master_v)
+    importlib.reload(_mod_tutor_v)
     importlib.reload(_mod_check_v)
     importlib.reload(_mod_quiz_v)
     importlib.reload(_mod_gender_v)
@@ -52,6 +54,7 @@ if (
 
 _sync_shared_key_ip_quota = _mod_key_mgr._sync_shared_key_ip_quota
 is_master_user = _mod_auth.is_master_user
+is_tutor_user = _mod_auth.is_tutor_user
 render_chart_view = _mod_views.render_chart_view
 render_home_view = _mod_views.render_home_view
 render_quiz_view = _mod_views.render_quiz_view
@@ -62,6 +65,7 @@ render_live_friend_view = _mod_views.render_live_friend_view
 render_login_view = _mod_views.render_login_view
 render_master_view = _mod_views.render_master_view
 render_checklist_view = _mod_views.render_checklist_view
+render_tutor_view = _mod_views.render_tutor_view
 
 # 1. Page Configuration
 st.set_page_config(
@@ -239,8 +243,9 @@ st.session_state.player_name = _auth_user.get("name", _auth_user.get("username",
 st.session_state.player_avatar = _auth_user.get("avatar", "🦁")
 st.session_state.player_email = _auth_user.get("email", "")
 
-# Keep Shared Creator Key 15-min/day IP allowance ticking across all views (master bypasses)
+# Keep Shared Creator Key 30-min/day demo allowance ticking across all views (master bypasses)
 _is_master = is_master_user()
+_is_tutor = is_tutor_user()
 if not _is_master and st.session_state.get("lang_choice") in ("te", "kn"):
     st.session_state.lang_choice = "en"
 if storage.is_using_shared_key() and not _is_master:
@@ -342,6 +347,8 @@ if st.session_state["menu_open"]:
             ("📊  Progress", "analytics", None),
             ("📚  Grammar Chart", "chart", None),
         ]
+        if _is_tutor:
+            _menu_items.append(("🏫  Tutor Dashboard", "tutor", None))
         if _is_master:
             _menu_items.append(("⚙️  Admin", "master", None))
 
@@ -394,6 +401,7 @@ _ROUTE_META = {
     "analytics:": ("📊", "Progress & Readiness"),
     "chart:": ("📚", "Grammar Chart"),
     "master:": ("👑", "Master Control Panel"),
+    "tutor:": ("🏫", "Tutor Dashboard"),
 }
 
 if _prev_route is not None and _prev_route != _curr_route:
@@ -441,6 +449,8 @@ elif st.session_state.app_view == "chart":
     render_chart_view()
 elif st.session_state.app_view == "topics":
     render_checklist_view()
+elif st.session_state.app_view == "tutor":
+    render_tutor_view()
 elif st.session_state.app_view == "master":
     render_master_view()
 else:

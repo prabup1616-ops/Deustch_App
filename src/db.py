@@ -287,6 +287,42 @@ def init_db():
             );
             """)
 
+            # 10. Tutor Batches (Institutional classes & assigned topics)
+            cur.execute("""
+            CREATE TABLE IF NOT EXISTS tutor_batches (
+                batch_code VARCHAR(40) PRIMARY KEY,
+                batch_name VARCHAR(120) NOT NULL,
+                tutor_id VARCHAR(100) NOT NULL,
+                assigned_topic VARCHAR(200) DEFAULT '',
+                assigned_note TEXT DEFAULT '',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+            """)
+
+            # 11. Batch Student Membership
+            cur.execute("""
+            CREATE TABLE IF NOT EXISTS batch_students (
+                batch_code VARCHAR(40) NOT NULL,
+                player_id VARCHAR(100) NOT NULL,
+                joined_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (batch_code, player_id)
+            );
+            """)
+
+            # 12. Flagged Questions Queue (Quality / accuracy verification)
+            cur.execute("""
+            CREATE TABLE IF NOT EXISTS flagged_questions (
+                id SERIAL PRIMARY KEY,
+                player_id VARCHAR(100) NOT NULL,
+                module VARCHAR(50) NOT NULL,
+                topic VARCHAR(200) DEFAULT '',
+                question_preview TEXT DEFAULT '',
+                note TEXT DEFAULT '',
+                status VARCHAR(20) NOT NULL DEFAULT 'open',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+            """)
+
             # Indexes for ultra-fast lookups
             cur.execute("""
             CREATE INDEX IF NOT EXISTS idx_scores_player ON player_scores(player_id);
@@ -565,6 +601,268 @@ def db_set_topic_checklist_status(player_id: str, topic_id: str, status: str) ->
         return True
     except Exception as e:
         logger.error(f"db_set_topic_checklist_status error: {e}")
+        conn.rollback()
+        return False
+    finally:
+        conn.close()
+
+
+# ==============================================================================
+# TUTOR BATCHES & FLAGGED QUESTIONS
+# ==============================================================================
+
+def db_create_batch(batch_code: str, batch_name: str, tutor_id: str) -> bool:
+    conn = _get_connection()
+    if not conn:
+        return False
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+            INSERT INTO tutor_batches (batch_code, batch_name, tutor_id)
+            VALUES (%s, %s, %s);
+            """, (batch_code.upper().strip(), batch_name.strip(), tutor_id))
+        conn.commit()
+        return True
+    except Exception as e:
+        logger.error(f"db_create_batch error: {e}")
+        conn.rollback()
+        return False
+    finally:
+        conn.close()
+
+
+def db_list_batches(tutor_id: Optional[str] = None) -> List[Dict[str, Any]]:
+    conn = _get_connection()
+    if not conn:
+        return []
+    try:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            if tutor_id:
+                cur.execute("""
+                SELECT batch_code, batch_name, tutor_id, assigned_topic, assigned_note, created_at
+                FROM tutor_batches
+                WHERE tutor_id = %s
+                ORDER BY created_at DESC;
+                """, (tutor_id,))
+            else:
+                cur.execute("""
+                SELECT batch_code, batch_name, tutor_id, assigned_topic, assigned_note, created_at
+                FROM tutor_batches
+                ORDER BY created_at DESC;
+                """)
+            return [dict(r) for r in cur.fetchall()]
+    except Exception as e:
+        logger.error(f"db_list_batches error: {e}")
+        return []
+    finally:
+        conn.close()
+
+
+def db_get_batch(batch_code: str) -> Optional[Dict[str, Any]]:
+    conn = _get_connection()
+    if not conn:
+        return None
+    try:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("""
+            SELECT batch_code, batch_name, tutor_id, assigned_topic, assigned_note, created_at
+            FROM tutor_batches WHERE UPPER(batch_code) = UPPER(%s) LIMIT 1;
+            """, (batch_code.strip(),))
+            row = cur.fetchone()
+            return dict(row) if row else None
+    except Exception as e:
+        logger.error(f"db_get_batch error: {e}")
+        return None
+    finally:
+        conn.close()
+
+
+def db_assign_batch_topic(batch_code: str, topic: str, note: str = "") -> bool:
+    conn = _get_connection()
+    if not conn:
+        return False
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+            UPDATE tutor_batches
+            SET assigned_topic = %s, assigned_note = %s
+            WHERE UPPER(batch_code) = UPPER(%s);
+            """, (topic.strip(), note.strip(), batch_code.strip()))
+        conn.commit()
+        return True
+    except Exception as e:
+        logger.error(f"db_assign_batch_topic error: {e}")
+        conn.rollback()
+        return False
+    finally:
+        conn.close()
+
+
+def db_join_batch(batch_code: str, player_id: str) -> bool:
+    conn = _get_connection()
+    if not conn:
+        return False
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+            INSERT INTO batch_students (batch_code, player_id)
+            VALUES (UPPER(%s), %s)
+            ON CONFLICT (batch_code, player_id) DO NOTHING;
+            """, (batch_code.strip(), player_id))
+        conn.commit()
+        return True
+    except Exception as e:
+        logger.error(f"db_join_batch error: {e}")
+        conn.rollback()
+        return False
+    finally:
+        conn.close()
+
+
+def db_get_student_batches(player_id: str) -> List[Dict[str, Any]]:
+    conn = _get_connection()
+    if not conn:
+        return []
+    try:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("""
+            SELECT b.batch_code, b.batch_name, b.tutor_id, b.assigned_topic, b.assigned_note
+            FROM batch_students bs
+            JOIN tutor_batches b ON UPPER(b.batch_code) = UPPER(bs.batch_code)
+            WHERE bs.player_id = %s
+            ORDER BY bs.joined_at DESC;
+            """, (player_id,))
+            return [dict(r) for r in cur.fetchall()]
+    except Exception as e:
+        logger.error(f"db_get_student_batches error: {e}")
+        return []
+    finally:
+        conn.close()
+
+
+def db_get_batch_progress(batch_code: str) -> List[Dict[str, Any]]:
+    """Aggregates checklist progress, LSRW attempts, and quiz average for students in a batch."""
+    conn = _get_connection()
+    if not conn:
+        return []
+    try:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("""
+            SELECT
+                bs.player_id,
+                COALESCE(ua.display_name, p.name, bs.player_id) AS display_name,
+                COALESCE(ua.avatar, p.avatar, '🦁') AS avatar,
+                COALESCE(chk.done_cnt, 0) AS topics_done,
+                COALESCE(chk.prep_cnt, 0) AS topics_preparing,
+                COALESCE(sub.lsrw_cnt, 0) AS lsrw_attempts,
+                COALESCE(sc.quiz_cnt, 0) AS quiz_attempts,
+                COALESCE(sc.quiz_avg, 0) AS quiz_avg
+            FROM batch_students bs
+            LEFT JOIN user_accounts ua ON ua.player_id = bs.player_id
+            LEFT JOIN players p ON p.player_id = bs.player_id
+            LEFT JOIN (
+                SELECT player_id,
+                    SUM(CASE WHEN status = 'done' THEN 1 ELSE 0 END) AS done_cnt,
+                    SUM(CASE WHEN status = 'preparing' THEN 1 ELSE 0 END) AS prep_cnt
+                FROM user_topic_checklist
+                GROUP BY player_id
+            ) chk ON chk.player_id = bs.player_id
+            LEFT JOIN (
+                SELECT player_id, COUNT(*) AS lsrw_cnt
+                FROM lsrw_submissions
+                GROUP BY player_id
+            ) sub ON sub.player_id = bs.player_id
+            LEFT JOIN (
+                SELECT player_id, COUNT(*) AS quiz_cnt, ROUND(AVG(score::numeric), 2) AS quiz_avg
+                FROM player_scores
+                WHERE category IN ('pronoun', 'gender')
+                GROUP BY player_id
+            ) sc ON sc.player_id = bs.player_id
+            WHERE UPPER(bs.batch_code) = UPPER(%s)
+            ORDER BY topics_done DESC, lsrw_attempts DESC;
+            """, (batch_code.strip(),))
+            return [dict(r) for r in cur.fetchall()]
+    except Exception as e:
+        logger.error(f"db_get_batch_progress error: {e}")
+        return []
+    finally:
+        conn.close()
+
+
+def db_add_flagged_question(
+    player_id: str,
+    module: str,
+    topic: str,
+    question_preview: str,
+    note: str = "",
+) -> bool:
+    conn = _get_connection()
+    if not conn:
+        return False
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+            INSERT INTO flagged_questions (player_id, module, topic, question_preview, note, status)
+            VALUES (%s, %s, %s, %s, %s, 'open');
+            """, (
+                player_id,
+                str(module)[:50],
+                str(topic)[:200],
+                str(question_preview)[:1000],
+                str(note)[:500],
+            ))
+        conn.commit()
+        return True
+    except Exception as e:
+        logger.error(f"db_add_flagged_question error: {e}")
+        conn.rollback()
+        return False
+    finally:
+        conn.close()
+
+
+def db_list_flagged_questions(status: Optional[str] = "open") -> List[Dict[str, Any]]:
+    conn = _get_connection()
+    if not conn:
+        return []
+    try:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            if status:
+                cur.execute("""
+                SELECT id, player_id, module, topic, question_preview, note, status, created_at
+                FROM flagged_questions
+                WHERE status = %s
+                ORDER BY created_at DESC;
+                """, (status,))
+            else:
+                cur.execute("""
+                SELECT id, player_id, module, topic, question_preview, note, status, created_at
+                FROM flagged_questions
+                ORDER BY created_at DESC;
+                """)
+            return [dict(r) for r in cur.fetchall()]
+    except Exception as e:
+        logger.error(f"db_list_flagged_questions error: {e}")
+        return []
+    finally:
+        conn.close()
+
+
+def db_update_flagged_status(flag_id: int, status: str) -> bool:
+    conn = _get_connection()
+    if not conn:
+        return False
+    clean_status = status if status in ("open", "resolved", "dismissed") else "resolved"
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                "UPDATE flagged_questions SET status = %s WHERE id = %s;",
+                (clean_status, int(flag_id)),
+            )
+        conn.commit()
+        return True
+    except Exception as e:
+        logger.error(f"db_update_flagged_status error: {e}")
         conn.rollback()
         return False
     finally:

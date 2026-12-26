@@ -816,6 +816,13 @@ def _render_reading_module():
                 _switch_to_module("writing", active_t)
 
     # Modulspezifischer Verlauf (Unten als aufklappbarer Bereich)
+    from src.components.flag_button import render_flag_question_button
+    render_flag_question_button(
+        module="reading",
+        topic=str(chosen_topic),
+        question_preview=str((data.get("paragraph1") or {}).get("title", "")),
+        key_suffix=f"lsrw_read_{str(chosen_topic)[:20]}",
+    )
     _render_module_history("reading", pid)
 
 
@@ -1006,6 +1013,13 @@ def _render_writing_module():
                 _switch_to_module("listening", active_t)
 
     # Modulspezifischer Verlauf (Unten als aufklappbarer Bereich)
+    from src.components.flag_button import render_flag_question_button
+    render_flag_question_button(
+        module="writing",
+        topic=str(chosen_topic),
+        question_preview=str(data.get("scenario_de", ""))[:240],
+        key_suffix=f"lsrw_write_{str(chosen_topic)[:20]}",
+    )
     _render_module_history("writing", pid)
 
 

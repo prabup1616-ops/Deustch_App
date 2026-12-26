@@ -21,7 +21,9 @@ from src.db import (
     db_delete_player_scores,
     db_delete_user_account,
     db_get_ip_usage,
+    db_get_student_batches,
     db_get_user_account,
+    db_join_batch,
     db_list_ip_usage,
     db_list_user_accounts,
     db_reset_ip_usage,
@@ -33,7 +35,7 @@ from src.db import (
 )
 
 PBKDF2_ITERATIONS = 260_000
-DAILY_CREATOR_KEY_LIMIT_SECONDS = 15 * 60  # 15 minutes per IP per day
+DAILY_CREATOR_KEY_LIMIT_SECONDS = 30 * 60  # 30 minutes per IP per day (demo cap)
 MAX_TICK_DELTA_SECONDS = 60  # Cap single rerun delta so idle tabs don't drain quota
 
 
@@ -64,6 +66,19 @@ def is_master_user(user: Optional[Dict[str, Any]] = None) -> bool:
     if not isinstance(user, dict):
         return False
     return str(user.get("role", "user")).lower() == "master" or bool(user.get("is_master", False))
+
+
+def is_tutor_user(user: Optional[Dict[str, Any]] = None) -> bool:
+    """Returns True when the given or currently signed-in user has tutor (or master) privileges."""
+    if user is None:
+        try:
+            import streamlit as st
+            user = st.session_state.get("authenticated_user")
+        except Exception:
+            return False
+    if not isinstance(user, dict):
+        return False
+    return str(user.get("role", "user")).lower() in ("tutor", "master") or bool(user.get("is_master", False))
 
 
 def hash_password(password: str) -> str:
@@ -223,6 +238,12 @@ def authenticate_user(identifier: str, password: str) -> Tuple[bool, str, Option
         return False, "Incorrect username/email or password.", None
 
     role = str(account.get("role") or "user").lower()
+    joined_batches = []
+    if is_db_connected():
+        try:
+            joined_batches = [b["batch_code"] for b in db_get_student_batches(account["player_id"])]
+        except Exception:
+            joined_batches = []
     public_user = {
         "player_id": account["player_id"],
         "username": account.get("username", account["player_id"]),
@@ -231,6 +252,8 @@ def authenticate_user(identifier: str, password: str) -> Tuple[bool, str, Option
         "avatar": account.get("avatar", "🦁"),
         "role": role,
         "is_master": role == "master",
+        "is_tutor": role in ("tutor", "master"),
+        "batch_codes": joined_batches,
     }
     return True, "Welcome back!", public_user
 
@@ -369,7 +392,8 @@ def list_all_accounts() -> list:
 
 def set_user_role(player_id: str, role: str) -> Tuple[bool, str]:
     _ensure_tables_once()
-    clean_role = "master" if str(role).lower() == "master" else "user"
+    raw_role = str(role).lower().strip()
+    clean_role = raw_role if raw_role in ("user", "tutor", "master") else "user"
     if is_db_connected():
         ok = db_update_user_role(player_id, clean_role)
         return (ok, f"Updated role to '{clean_role}'." if ok else "Failed to update role.")

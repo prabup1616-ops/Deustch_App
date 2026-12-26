@@ -301,6 +301,14 @@ def render_quiz_view():
             st.session_state.quiz_stage = "lobby"
             st.rerun()
 
+        from src.components.flag_button import render_flag_question_button
+        render_flag_question_button(
+            module="pronoun_quiz",
+            topic=str(current_q.get("topic", "")),
+            question_preview=str(current_q.get("target_de", "")),
+            key_suffix=f"pq_{curr_idx}_{current_q.get('id', curr_idx)}",
+        )
+
         now = time.time()
         elapsed = now - st.session_state.q_start_time
 

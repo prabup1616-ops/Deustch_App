@@ -61,7 +61,11 @@ def render_master_view() -> None:
                     "Username": acc.get("username", acc.get("player_id", "")),
                     "Display Name": acc.get("display_name", ""),
                     "Email": acc.get("email", "") or "—",
-                    "Role": "👑 master" if str(acc.get("role", "user")).lower() == "master" else "user",
+                    "Role": (
+                        "👑 master"
+                        if str(acc.get("role", "user")).lower() == "master"
+                        else ("🏫 tutor" if str(acc.get("role", "user")).lower() == "tutor" else "user")
+                    ),
                     "Created": created or "—",
                 })
             st.table(table_rows)
@@ -86,13 +90,14 @@ def render_master_view() -> None:
 
             with c_role:
                 st.write("**Role & Removal**")
-                next_role = "user" if current_role == "master" else "master"
-                role_label = "Demote to User" if current_role == "master" else "Promote to Master"
-                if st.button(f"🛡️ {role_label}", key="master_toggle_role", use_container_width=True):
-                    if target_pid == st.session_state.get("authenticated_user", {}).get("player_id"):
+                _role_opts = ["user", "tutor", "master"]
+                _role_idx = _role_opts.index(current_role) if current_role in _role_opts else 0
+                new_role_pick = st.selectbox("Account Role:", options=_role_opts, index=_role_idx, key=f"master_role_sel_{target_pid}")
+                if st.button("🛡️ Save Role", key="master_toggle_role", use_container_width=True):
+                    if target_pid == st.session_state.get("authenticated_user", {}).get("player_id") and new_role_pick != "master":
                         st.warning("You cannot demote your own currently active master session.")
                     else:
-                        ok, msg = set_user_role(target_pid, next_role)
+                        ok, msg = set_user_role(target_pid, new_role_pick)
                         if ok:
                             st.success(msg)
                             st.rerun()

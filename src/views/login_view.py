@@ -23,6 +23,10 @@ def _apply_authenticated_session(user: dict) -> None:
         st.session_state["use_shared_creator_key"] = True
         st.session_state["creator_ip_limit_exceeded"] = False
         st.session_state["creator_ip_remaining"] = 999999
+    elif str(user.get("role", "user")).lower() == "tutor" or user.get("batch_codes"):
+        # Zero API-key setup friction for tutors & batch students (30 min/day demo cap applies)
+        st.session_state["use_shared_creator_key"] = True
+        st.session_state["creator_ip_limit_exceeded"] = False
     storage.set_last_active_player(user["player_id"], st.session_state["player_name"])
 
 
@@ -134,6 +138,11 @@ def render_login_view() -> None:
                             placeholder="Repeat your password",
                             key="signup_password_confirm",
                         )
+                        new_batch_code = st.text_input(
+                            "Class / Batch Code (optional — from your tutor)",
+                            placeholder="e.g. B1-4F2K",
+                            key="signup_batch_code",
+                        )
                         created = st.form_submit_button("✨ Create Account & Start", type="primary", use_container_width=True)
                         if created:
                             ok, msg, user = register_user(
@@ -144,6 +153,12 @@ def render_login_view() -> None:
                                 avatar=new_avatar,
                             )
                             if ok and user:
+                                b_code = new_batch_code.strip().upper()
+                                if b_code:
+                                    from src.db import db_get_batch, db_join_batch, is_db_connected
+                                    if is_db_connected() and db_get_batch(b_code):
+                                        db_join_batch(b_code, user["player_id"])
+                                        user["batch_codes"] = [b_code]
                                 _apply_authenticated_session(user)
                                 st.success("🎉 Account created! Welcome aboard.")
                                 st.rerun()
@@ -161,6 +176,6 @@ def render_login_view() -> None:
                         st.rerun()
 
             st.caption(
-                "⏱️ Visitors using the shared **Creator Key** receive **15 minutes per day per IP**. "
+                "⏱️ Demo access includes **30 minutes per day per IP**. "
                 "Add your own free personal key anytime inside the app for unlimited practice."
             )

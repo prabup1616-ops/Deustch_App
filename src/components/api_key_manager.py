@@ -43,7 +43,7 @@ def render_api_key_banner():
         rem_str = format_seconds_mmss(quota["seconds_remaining"])
         if quota["limit_exceeded"]:
             st.error(
-                "⏱️ **Daily 15-minute Shared Creator Key limit reached for your IP.** "
+                "⏱️ **Daily 30-minute demo limit reached for your IP.** "
                 "Please enter your own free Gemini API key below for unlimited private access!"
             )
             st.session_state["show_api_key_dialog"] = True
@@ -70,7 +70,7 @@ def render_api_key_banner():
             st.markdown(f"""
             <div style="background: #fefce8; border: 1.5px solid #f59e0b; border-radius: 10px; padding: 7px 12px; font-size: 0.85rem; color: #854d0e; display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
                 <span>⚠️</span>
-                <span><strong>Creator Key Active (Shared Demo Mode):</strong> Shared rate limits apply. Daily IP allowance left: <strong>{rem_str} / 15:00</strong>.</span>
+                <span><strong>Demo Key Active:</strong> Daily allowance remaining: <strong>{rem_str} / 30:00</strong>.</span>
             </div>
             """, unsafe_allow_html=True)
         else:
@@ -198,13 +198,13 @@ def render_api_key_prompt(context_title: str = "This AI Module", is_dialog: bool
                 rem_mmss = format_seconds_mmss(ip_status["seconds_remaining"])
                 st.markdown(f"""
                 <div style="background: #fef2f2; border: 2px solid #ef4444; border-radius: 12px; padding: 12px 14px; margin: 8px 0 12px 0; font-size: 0.84rem; color: #991b1b; line-height: 1.5;">
-                    ⚠️ <strong>WARNING — 15-MIN DAILY IP LIMIT & RATE-LIMIT NOTICE:</strong><br>
-                    Each network IP can use the Creator Key for <strong>15 minutes per day</strong> (remaining today: <strong>{rem_mmss} / 15:00</strong>).<br>
-                    This key is shared across visitors, so requests <strong>may be throttled or delayed (HTTP 429)</strong>.<br>
+                    ⚠️ <strong>DEMO ALLOWANCE — 30 MIN/DAY PER IP:</strong><br>
+                    Each network IP can use the demo key for <strong>30 minutes per day</strong> (remaining today: <strong>{rem_mmss} / 30:00</strong>).<br>
+                    Shared requests may occasionally pause briefly under heavy load.<br>
                     <em>For unlimited private access, use Option 1 with your own free personal key.</em>
                 </div>
                 """, unsafe_allow_html=True)
-                btn_lbl = "⚡ Use Creator Key (15 min/day Shared Demo)" if not ip_status["limit_exceeded"] else "⏱️ Daily 15-min IP Limit Reached"
+                btn_lbl = "⚡ Use Demo Key (30 min/day)" if not ip_status["limit_exceeded"] else "⏱️ Daily 30-min Demo Limit Reached"
                 btn_disabled = ip_status["limit_exceeded"]
 
             if st.button(
