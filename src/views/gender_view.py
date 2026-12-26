@@ -97,24 +97,31 @@ def render_gender_view():
                 cur_day = 1
                 is_today_done = False
 
+            from src.services.auth_service import is_master_user
+            _can_regional = is_master_user()
             st.markdown("---")
-            with st.container(key="gender_lang_highlight"):
-                st.markdown("### 2. 🌐 Choose Quiz Language")
-                st.caption("Highlighted picker — English is default. Each question shows the German noun, plural, and English meaning; add Telugu or Kannada notes anytime:")
-                _g_lang_opts = ["English", "Telugu (తెలుగు)", "Kannada (ಕನ್ನಡ)"]
-                _g_lang_idx = {"en": 0, "te": 1, "kn": 2}.get(st.session_state.get("lang_choice", "en"), 0)
-                lang_input = st.selectbox(
-                    "Quiz Language",
-                    options=_g_lang_opts,
-                    index=_g_lang_idx,
-                    key="gender_lang_selectbox",
-                )
-                if "Telugu" in lang_input:
-                    st.session_state.lang_choice = "te"
-                elif "Kannada" in lang_input:
-                    st.session_state.lang_choice = "kn"
-                else:
-                    st.session_state.lang_choice = "en"
+            if _can_regional:
+                with st.container(key="gender_lang_highlight"):
+                    st.markdown("### 2. 🌐 Choose Quiz Language")
+                    st.caption("Master access — choose English, Telugu, or Kannada:")
+                    _g_lang_opts = ["English", "Telugu (తెలుగు)", "Kannada (ಕನ್ನಡ)"]
+                    _g_lang_idx = {"en": 0, "te": 1, "kn": 2}.get(st.session_state.get("lang_choice", "en"), 0)
+                    lang_input = st.selectbox(
+                        "Quiz Language",
+                        options=_g_lang_opts,
+                        index=_g_lang_idx,
+                        key="gender_lang_selectbox",
+                    )
+                    if "Telugu" in lang_input:
+                        st.session_state.lang_choice = "te"
+                    elif "Kannada" in lang_input:
+                        st.session_state.lang_choice = "kn"
+                    else:
+                        st.session_state.lang_choice = "en"
+            else:
+                st.session_state.lang_choice = "en"
+                lang_input = "English"
+                st.info("🌐 **Quiz Language:** English & German")
 
             st.markdown("---")
             st.markdown("### 3. 🎯 Choose Gender Quiz Set")

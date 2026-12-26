@@ -109,23 +109,30 @@ def render_quiz_view():
                 cur_day = 1
                 is_today_done = False
 
+            from src.services.auth_service import is_master_user
+            _can_regional = is_master_user()
             st.markdown("---")
-            with st.container(key="quiz_lang_highlight"):
-                st.markdown("### 2. 🌐 Choose Quiz Language")
-                st.caption("Highlighted picker — English is default. Switch anytime to Telugu or Kannada:")
-                curr_lang_code = st.session_state.get("lang_choice", "en")
-                lang_input = st.selectbox(
-                    "Quiz Language",
-                    options=_LANG_OPTIONS,
-                    index=_LANG_CODE_TO_IDX.get(curr_lang_code, 0),
-                    key="quiz_lang_selectbox",
-                )
-                if "Telugu" in lang_input:
-                    st.session_state.lang_choice = "te"
-                elif "Kannada" in lang_input:
-                    st.session_state.lang_choice = "kn"
-                else:
-                    st.session_state.lang_choice = "en"
+            if _can_regional:
+                with st.container(key="quiz_lang_highlight"):
+                    st.markdown("### 2. 🌐 Choose Quiz Language")
+                    st.caption("Master access — choose English, Telugu, or Kannada:")
+                    curr_lang_code = st.session_state.get("lang_choice", "en")
+                    lang_input = st.selectbox(
+                        "Quiz Language",
+                        options=_LANG_OPTIONS,
+                        index=_LANG_CODE_TO_IDX.get(curr_lang_code, 0),
+                        key="quiz_lang_selectbox",
+                    )
+                    if "Telugu" in lang_input:
+                        st.session_state.lang_choice = "te"
+                    elif "Kannada" in lang_input:
+                        st.session_state.lang_choice = "kn"
+                    else:
+                        st.session_state.lang_choice = "en"
+            else:
+                st.session_state.lang_choice = "en"
+                lang_input = "English"
+                st.info("🌐 **Quiz Language:** English & German")
 
             st.markdown("---")
             st.markdown("### 3. 🎯 Choose Quiz Set")

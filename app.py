@@ -241,6 +241,8 @@ st.session_state.player_email = _auth_user.get("email", "")
 
 # Keep Shared Creator Key 15-min/day IP allowance ticking across all views (master bypasses)
 _is_master = is_master_user()
+if not _is_master and st.session_state.get("lang_choice") in ("te", "kn"):
+    st.session_state.lang_choice = "en"
 if storage.is_using_shared_key() and not _is_master:
     _sync_shared_key_ip_quota()
 

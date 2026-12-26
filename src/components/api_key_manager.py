@@ -105,7 +105,7 @@ def render_api_key_prompt(context_title: str = "This AI Module", is_dialog: bool
                 border-radius: 16px; padding: 22px 24px; color: white; margin-bottom: 20px; box-shadow: 0 8px 24px rgba(59,130,246,0.2);">
         <h3 style="margin: 0 0 6px 0; color: #ffffff;">🔑 AI Activation & API Key Setup</h3>
         <p style="margin: 0; font-size: 0.92rem; color: #bfdbfe;">
-            To power <strong>{context_title}</strong> (bilingual Telugu/Kannada grammar explanations, writing evaluations, and audio exams), an AI key is required.
+            To power <strong>{context_title}</strong> (real-time voice practice, writing evaluations, reading & listening exams), an AI key is required.
         </p>
     </div>
     """, unsafe_allow_html=True)
@@ -165,7 +165,7 @@ def render_api_key_prompt(context_title: str = "This AI Module", is_dialog: bool
                 * **Anthropic (Claude API):** [console.anthropic.com](https://console.anthropic.com/) *(Requires paid balance)*
                 * **Groq Cloud (Llama 3):** [console.groq.com/keys](https://console.groq.com/keys) *(Free with rate limits)*
 
-                > 💡 **Why Google Gemini?** This application specifically uses the Google Gemini engine because it is the only model that natively provides flawless bilingual **Telugu (తెలుగు)** and **Kannada (ಕನ್ನಡ)** grammar translations alongside official Goethe B1 German exam training for free.
+                > 💡 **Why Google Gemini?** It provides fast German B1 exam generation, writing feedback, listening tasks, and live voice conversations on a generous free tier.
                 """)
 
         # ======================================================================
