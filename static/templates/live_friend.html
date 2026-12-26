@@ -430,8 +430,19 @@
     <button class="btn btn-start" id="btnStart" type="button">🎧 Start Talking</button>
     <button class="btn btn-mute" id="btnMute" type="button" disabled>🎙️ Mute</button>
     <button class="btn btn-replay" id="btnReplay" type="button" disabled>🔊 Replay Last</button>
+    <button class="btn btn-replay" id="btnPocket" type="button" disabled>🌙 Pocket Mode</button>
     <button class="btn btn-end" id="btnEnd" type="button" disabled>📵 End Call</button>
   </div>
+</div>
+
+<!-- Hidden media element so Android/iOS treat Live Friend as active audio when locked -->
+<audio id="bgStreamAudio" autoplay playsinline style="display:none;"></audio>
+
+<!-- Full-screen pure-black Pocket Mode overlay (keeps mic + speaker live in pocket) -->
+<div id="pocketOverlay" style="display:none; position:fixed; inset:0; z-index:99999; background:#000000; color:#94a3b8; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; user-select:none; -webkit-user-select:none;">
+  <div style="font-size:2.2rem; opacity:0.55; margin-bottom:10px;">🌙</div>
+  <div id="pocketStatus" style="font-size:1.05rem; font-weight:700; color:#cbd5e1;">Pocket Mode Active</div>
+  <div style="font-size:0.84rem; color:#64748b; margin-top:8px;">Mic &amp; speaker stay live. Double-tap anywhere to exit.</div>
 </div>
 
 <script>
@@ -458,7 +469,14 @@
   const btnStart = document.getElementById('btnStart');
   const btnMute = document.getElementById('btnMute');
   const btnReplay = document.getElementById('btnReplay');
+  const btnPocket = document.getElementById('btnPocket');
   const btnEnd = document.getElementById('btnEnd');
+  const bgStreamAudio = document.getElementById('bgStreamAudio');
+  const pocketOverlay = document.getElementById('pocketOverlay');
+  const pocketStatus = document.getElementById('pocketStatus');
+  let bgStreamDest = null;
+  let wakeLockSentinel = null;
+  let lastPocketTapTs = 0;
   const btnCopy = document.getElementById('btnCopy');
   const btnTestSound = document.getElementById('btnTestSound');
   const btnToggleTranscript = document.getElementById('btnToggleTranscript');
@@ -540,15 +558,127 @@
       audioCtx = new AudioCtx({ latencyHint: 'interactive' });
       outputGain = audioCtx.createGain();
       outputGain.gain.value = 1.0;
-      outputGain.connect(audioCtx.destination);
+
+      // Route output through <audio> via MediaStreamAudioDestinationNode so mobile OS
+      // recognizes this as active media playback even when the screen locks.
+      let routedToAudioEl = false;
+      if (bgStreamAudio && typeof audioCtx.createMediaStreamDestination === 'function') {
+        try {
+          bgStreamDest = audioCtx.createMediaStreamDestination();
+          outputGain.connect(bgStreamDest);
+          bgStreamAudio.srcObject = bgStreamDest.stream;
+          bgStreamAudio.muted = false;
+          const p = bgStreamAudio.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {
+              try { outputGain.connect(audioCtx.destination); } catch (_) {}
+            });
+          }
+          routedToAudioEl = true;
+        } catch (_) {}
+      }
+      if (!routedToAudioEl) {
+        outputGain.connect(audioCtx.destination);
+      }
     }
     return audioCtx;
+  }
+
+  async function requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator && navigator.wakeLock && !wakeLockSentinel) {
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+        wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+      }
+    } catch (_) {}
+  }
+
+  function releaseWakeLock() {
+    try {
+      if (wakeLockSentinel) {
+        wakeLockSentinel.release().catch(() => {});
+        wakeLockSentinel = null;
+      }
+    } catch (_) {}
+  }
+
+  function activateMediaSession() {
+    try {
+      if ('mediaSession' in navigator && navigator.mediaSession) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: `Live German Friend (${friendName})`,
+          artist: 'German B1 Master Hub',
+          album: 'Hands-Free German Practice'
+        });
+        navigator.mediaSession.playbackState = 'playing';
+        navigator.mediaSession.setActionHandler('play', () => {
+          unlockAudioPlayback();
+          if (bgStreamAudio) bgStreamAudio.play().catch(() => {});
+          if (navigator.mediaSession) navigator.mediaSession.playbackState = 'playing';
+        });
+        navigator.mediaSession.setActionHandler('pause', () => {
+          if (audioCtx && audioCtx.state === 'running') {
+            audioCtx.suspend().catch(() => {});
+          }
+          if (navigator.mediaSession) navigator.mediaSession.playbackState = 'paused';
+        });
+        navigator.mediaSession.setActionHandler('stop', () => {
+          if (btnEnd && !btnEnd.disabled) btnEnd.click();
+        });
+      }
+    } catch (_) {}
+  }
+
+  function clearMediaSession() {
+    try {
+      if ('mediaSession' in navigator && navigator.mediaSession) {
+        navigator.mediaSession.playbackState = 'none';
+      }
+    } catch (_) {}
+  }
+
+  function setPocketMode(open) {
+    if (!pocketOverlay) return;
+    pocketOverlay.style.display = open ? 'flex' : 'none';
+    if (open && pocketStatus) {
+      pocketStatus.textContent = `${friendName} — Live Voice Active`;
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && callActive) {
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      if (bgStreamAudio && bgStreamAudio.paused) {
+        bgStreamAudio.play().catch(() => {});
+      }
+      requestWakeLock();
+    }
+  });
+
+  if (btnPocket) {
+    btnPocket.addEventListener('click', () => setPocketMode(true));
+  }
+  if (pocketOverlay) {
+    pocketOverlay.addEventListener('click', () => {
+      const now = Date.now();
+      if (now - lastPocketTapTs < 420) {
+        setPocketMode(false);
+        lastPocketTapTs = 0;
+      } else {
+        lastPocketTapTs = now;
+      }
+    });
   }
 
   function unlockAudioPlayback() {
     const ctx = ensureAudioContext();
     if (ctx.state === 'suspended') {
       ctx.resume().catch(() => {});
+    }
+    if (bgStreamAudio && bgStreamAudio.srcObject) {
+      bgStreamAudio.play().catch(() => {});
     }
     // Play a 1-sample silent buffer immediately inside user gesture to unlock audio
     try {
@@ -1000,9 +1130,13 @@
       ws = null;
     }
     btnMute.disabled = true;
+    btnPocket.disabled = true;
     btnEnd.disabled = true;
     textNote.disabled = true;
     btnSendText.disabled = true;
+    setPocketMode(false);
+    releaseWakeLock();
+    clearMediaSession();
   }
 
   function openLiveSocket(isReconnect) {
@@ -1038,10 +1172,13 @@
         callActive = true;
         if (!isReconnect) startTimer();
         btnMute.disabled = false;
+        btnPocket.disabled = false;
         btnEnd.disabled = false;
         textNote.disabled = false;
         btnSendText.disabled = false;
         btnStart.disabled = true;
+        activateMediaSession();
+        requestWakeLock();
         setStatus('listening', 'Connected', `${friendName} is joining with voice…`);
         stageHint.textContent = 'Just speak naturally in German — tap "Mute" to pause or "Replay Last" to hear the last answer again.';
 
