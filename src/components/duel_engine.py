@@ -193,7 +193,8 @@ def render_player_progress_dashboard(
     """, unsafe_allow_html=True)
 
     # 4 Quick Metric Cards
-    m1, m2, m3, m4 = st.columns(4)
+    with st.container(key="quiz_metrics_grid"):
+        m1, m2, m3, m4 = st.columns(4)
     with m1:
         st.metric(
             label="Current Day",

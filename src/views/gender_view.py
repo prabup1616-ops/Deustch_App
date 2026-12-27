@@ -34,6 +34,12 @@ def get_app_saved_players():
 
 
 def render_gender_view():
+    """Renders the Gender Quiz (Der, Die, Das) with mobile-friendly layout."""
+    with st.container(key="gender_quiz_shell"):
+        _render_gender_view_inner()
+
+
+def _render_gender_view_inner():
     """
     Renders the Gender Duel (Der, Die, Das) Arena:
     - Dedicated to German Noun Genders from official Goethe B1 Wortliste.
@@ -258,12 +264,12 @@ def render_gender_view():
 
         # Top Bar
         st.markdown(f"""
-        <div style="background: linear-gradient(90deg, #065f46 0%, #059669 100%); padding: 14px 20px; border-radius: 14px; color: white; display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-            <div style="font-size: 1.15rem; font-weight: 700;">
-                {p_avatar} Player: <strong>{p_name}</strong> | 🏷️ {pack_title} • 📚 {st.session_state.get('active_gender_topic', 'Goethe B1 Nouns')}
+        <div class="gq-topbar" style="background: linear-gradient(90deg, #065f46 0%, #059669 100%); padding: 12px 16px; border-radius: 14px; color: white; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+            <div style="font-size: 1rem; font-weight: 700;">
+                {p_avatar} <strong>{p_name}</strong> • 🏷️ {pack_title}
             </div>
-            <div style="font-size: 0.95rem; background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px;">
-                Mode: <strong>Gender Duel (Der / Die / Das)</strong>
+            <div style="font-size: 0.8rem; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 20px;">
+                <strong>Der / Die / Das</strong>
             </div>
         </div>
         """, unsafe_allow_html=True)
@@ -339,7 +345,7 @@ QUESTION {curr_idx + 1} OF 5 • GOETHE B1 WORTLISTE
 <div style="font-size: 0.9rem; color: #166534; font-weight: 700; text-transform: uppercase; margin-bottom: 6px;">
 Type the correct German Gender (der / die / das):
 </div>
-<div style="font-size: 2.8rem; font-weight: 900; color: #1e3a8a; letter-spacing: 1px;">
+<div class="gq-noun-word" style="font-size: 2.8rem; font-weight: 900; color: #1e3a8a; letter-spacing: 1px; word-break: break-word;">
 <span style="color: #94a3b8; font-weight: 400; font-size: 2.2rem;">[ ? ]</span> {current_q.get('noun', '')}
 </div>
 <div style="margin-top: 10px; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
@@ -375,7 +381,8 @@ Type the correct German Gender (der / die / das):
             
             typed_key = f"gender_input_{curr_idx}_{current_q['id']}"
             
-            col_type, col_quick1, col_quick2, col_quick3 = st.columns([3, 1, 1, 1])
+            with st.container(key="gender_quick_btns"):
+                col_type, col_quick1, col_quick2, col_quick3 = st.columns([3, 1, 1, 1])
             
             with col_type:
                 typed_answer = st.text_input(
@@ -629,7 +636,7 @@ Question {idx}: <span style="color: #2563eb; font-size: 1.15rem;">{sent_text}</s
                 medal = "🥇" if rank == 1 else "🥈" if rank == 2 else "🥉" if rank == 3 else f"#{rank}"
                 is_active = (p["player_id"] == p_name.lower().replace(" ", "_"))
                 bg_color = "#f0fdf4" if is_active else "white"
-                border_style = "2px solid #86efac" if is_active else "1fr solid #e2e8f0"
+                border_style = "2px solid #86efac" if is_active else "1px solid #e2e8f0"
 
                 st.markdown(f"""<div style="display: flex; justify-content: space-between; align-items: center; background: {bg_color}; border: {border_style}; border-radius: 10px; padding: 12px 18px; margin-bottom: 8px;">
 <div style="display: flex; align-items: center; gap: 12px;">

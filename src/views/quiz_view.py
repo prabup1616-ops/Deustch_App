@@ -73,7 +73,12 @@ def get_app_saved_players():
 
 
 def render_quiz_view():
-    """Renders the 3 stages of the Daily Duel Quiz: Lobby, Arena, and Results."""
+    """Renders the 3 stages of the Pronoun Quiz: Lobby, Arena, and Results."""
+    with st.container(key="pronoun_quiz_shell"):
+        _render_quiz_view_inner()
+
+
+def _render_quiz_view_inner():
     
     # ==========================================================================
     # SUB-STAGE 1: LOBBY (Player Selection & Quiz Setup)
@@ -282,15 +287,17 @@ def render_quiz_view():
                     st.caption(en_hint)
 
         choice_key = f"q_step_{curr_idx}_{current_q['id']}"
-        selected_option = st.radio(
-            f"Select translation for Question {curr_idx + 1}:",
-            options=current_q["options"],
-            index=None,
-            key=choice_key,
-            label_visibility="collapsed"
-        )
+        with st.container(key="quiz_arena_options"):
+            selected_option = st.radio(
+                f"Select translation for Question {curr_idx + 1}:",
+                options=current_q["options"],
+                index=None,
+                key=choice_key,
+                label_visibility="collapsed"
+            )
 
-        col_submit, col_exit = st.columns([3, 1])
+        with st.container(key="quiz_arena_actions"):
+            col_submit, col_exit = st.columns([3, 1])
         with col_submit:
             btn_label = "✅ Lock In Answer & Next Question ➔" if curr_idx < 4 else "🚀 Submit Final Quiz & See Score 🏆"
             lock_clicked = st.button(btn_label, type="primary", use_container_width=True, key=f"btn_lock_{curr_idx}")
@@ -393,7 +400,8 @@ def render_quiz_view():
             st.subheader(badge_title)
             st.markdown(f"## {score} / 5")
             st.markdown(f"**{p_avatar} {p_name}**")
-            c_m1, c_m2, c_m3 = st.columns(3)
+            with st.container(key="quiz_results_metrics"):
+                c_m1, c_m2, c_m3 = st.columns(3)
             with c_m1:
                 st.metric("Normalized Daily Average", f"{stats['average_score']:.2f} / 5.0")
             with c_m2:

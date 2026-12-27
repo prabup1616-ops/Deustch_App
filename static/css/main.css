@@ -1627,4 +1627,107 @@ div.st-key-hdr_icon_pair div[data-testid="stColumn"] {
         box-shadow: none !important;
         transition: background 0.1s ease !important;
     }
+
+    /* ======================================================================
+       Mobile Optimization for Both Quiz Modules (Pronoun Quiz & Gender Quiz)
+       ====================================================================== */
+    .st-key-pronoun_quiz_shell h1,
+    .st-key-gender_quiz_shell h1 {
+        font-size: 1.35rem !important;
+        line-height: 1.25 !important;
+    }
+    .st-key-pronoun_quiz_shell h2,
+    .st-key-gender_quiz_shell h2 {
+        font-size: 1.15rem !important;
+    }
+    .st-key-pronoun_quiz_shell h3,
+    .st-key-gender_quiz_shell h3 {
+        font-size: 1rem !important;
+    }
+
+    /* 2x2 KPI metrics grid inside both quiz dashboards & results */
+    .st-key-quiz_metrics_grid div[data-testid="stHorizontalBlock"] {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+    .st-key-quiz_results_metrics div[data-testid="stHorizontalBlock"] {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+    }
+    .st-key-quiz_metrics_grid [data-testid="stMetric"],
+    .st-key-quiz_results_metrics [data-testid="stMetric"] {
+        padding: 10px 10px !important;
+        border-radius: 12px !important;
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+    }
+    .st-key-quiz_metrics_grid [data-testid="stMetricValue"],
+    .st-key-quiz_results_metrics [data-testid="stMetricValue"] {
+        font-size: 1.15rem !important;
+    }
+
+    /* Card-style tappable radio options inside Pronoun & Gender Quiz */
+    .st-key-pronoun_quiz_shell [data-testid="stRadio"] > div,
+    .st-key-gender_quiz_shell [data-testid="stRadio"] > div {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+    }
+    .st-key-pronoun_quiz_shell [data-testid="stRadio"] label,
+    .st-key-gender_quiz_shell [data-testid="stRadio"] label {
+        width: 100% !important;
+        background: #ffffff !important;
+        border: 1.5px solid #cbd5e1 !important;
+        border-radius: 12px !important;
+        padding: 11px 12px !important;
+        min-height: 46px !important;
+        box-sizing: border-box !important;
+        align-items: center !important;
+    }
+    .st-key-pronoun_quiz_shell [data-testid="stRadio"] label p,
+    .st-key-gender_quiz_shell [data-testid="stRadio"] label p {
+        font-size: 0.9rem !important;
+        line-height: 1.35 !important;
+    }
+
+    /* Gender Quiz quick-tap row: full-width input on line 1, 3 side-by-side der/die/das buttons on line 2 */
+    .st-key-gender_quick_btns div[data-testid="stHorizontalBlock"] {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+    .st-key-gender_quick_btns div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:nth-child(1) {
+        grid-column: 1 / -1 !important;
+    }
+    .st-key-gender_quick_btns button {
+        min-height: 44px !important;
+        font-weight: 800 !important;
+        font-size: 0.84rem !important;
+        padding: 8px 4px !important;
+    }
+
+    /* Scale down huge Gender Quiz noun text on narrow phones */
+    .gq-noun-word {
+        font-size: 1.75rem !important;
+        line-height: 1.25 !important;
+    }
+    .gq-noun-word span {
+        font-size: 1.35rem !important;
+    }
+    .gq-topbar {
+        padding: 10px 12px !important;
+        gap: 6px !important;
+    }
+    .st-key-gender_quiz_shell .question-card-anim div[style*="font-size: 1.55rem"] {
+        font-size: 1.15rem !important;
+    }
+    .st-key-gender_quiz_shell div[style*="grid-template-columns: 1fr 1fr"] {
+        grid-template-columns: 1fr !important;
+        gap: 6px !important;
+    }
+    .st-key-quiz_arena_actions button {
+        min-height: 44px !important;
+    }
 }
