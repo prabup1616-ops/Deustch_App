@@ -27,12 +27,26 @@ from src.db import (
 )
 from src.services.auth_service import is_master_user, is_tutor_user
 
-TUTOR_VIEW_REV = 1
+TUTOR_VIEW_REV = 2
 SYLLABUS_FILE = os.path.join(BASE_DIR, "data", "b1_syllabus.json")
+_TUTOR_TABLES_READY = False
+
+
+def _ensure_tutor_tables() -> None:
+    """Runs init_db() at most once per process instead of on every button click."""
+    global _TUTOR_TABLES_READY
+    if _TUTOR_TABLES_READY:
+        return
+    if is_db_connected():
+        try:
+            init_db()
+            _TUTOR_TABLES_READY = True
+        except Exception:
+            pass
 
 
 @st.cache_data(show_spinner=False)
-def _load_syllabus_topics() -> list:
+def _load_syllabus_topics(_mtime: float) -> list:
     if not os.path.exists(SYLLABUS_FILE):
         return []
     with open(SYLLABUS_FILE, "r", encoding="utf-8") as f:
@@ -49,23 +63,49 @@ def _load_syllabus_topics() -> list:
     return topics
 
 
+def _get_cached_batches(cache_key: str, tutor_id: str, is_master: bool, force: bool = False) -> list:
+    if not force and cache_key in st.session_state:
+        return st.session_state[cache_key]
+    rows = db_list_batches(tutor_id=None if is_master else tutor_id)
+    st.session_state[cache_key] = rows
+    return rows
+
+
+def _get_cached_progress(batch_code: str, force: bool = False) -> list:
+    ck = f"_tutor_prog_{batch_code}"
+    if not force and ck in st.session_state:
+        return st.session_state[ck]
+    rows = db_get_batch_progress(batch_code)
+    st.session_state[ck] = rows
+    return rows
+
+
+def _get_cached_flags(force: bool = False) -> list:
+    ck = "_tutor_open_flags"
+    if not force and ck in st.session_state:
+        return st.session_state[ck]
+    rows = db_list_flagged_questions(status="open")
+    st.session_state[ck] = rows
+    return rows
+
+
 def _generate_batch_code() -> str:
     alphabet = string.ascii_uppercase + string.digits
     return "B1-" + "".join(secrets.choice(alphabet) for _ in range(4))
 
 
 def render_tutor_view() -> None:
-    """Renders the Tutor Dashboard for tutors and masters."""
+    """Renders the fast, cached Tutor Dashboard for tutors and masters."""
     if not is_tutor_user():
         st.error("🚫 Access denied. Tutor privileges are required to view this page.")
         return
 
-    if is_db_connected():
-        init_db()
+    _ensure_tutor_tables()
 
     auth_u = st.session_state.get("authenticated_user") or {}
     tutor_id = str(auth_u.get("player_id", "")).strip().lower()
     is_master = is_master_user()
+    batch_cache_key = f"_tutor_batches_{'all' if is_master else tutor_id}"
 
     st.markdown("""
     <div class="home-hero">
@@ -78,18 +118,24 @@ def render_tutor_view() -> None:
         st.warning("Database connection is currently unavailable. Please reconnect to manage batches.")
         return
 
-    tab_batches, tab_students, tab_flags = st.tabs([
-        "📚 Batches & Assigned Topic",
-        "📊 Student Progress",
-        "🚩 Flagged Questions",
-    ])
+    c_nav, c_ref = st.columns([4.2, 0.8])
+    with c_nav:
+        section = st.radio(
+            "Tutor section",
+            options=["📚 Batches & Assigned Topic", "📊 Student Progress", "🚩 Flagged Questions"],
+            horizontal=True,
+            label_visibility="collapsed",
+            key="tutor_active_section",
+        )
+    with c_ref:
+        force_refresh = st.button("🔄 Refresh", key="tutor_force_refresh", use_container_width=True)
 
-    batches = db_list_batches(tutor_id=None if is_master else tutor_id)
+    batches = _get_cached_batches(batch_cache_key, tutor_id, is_master, force=force_refresh)
 
     # ==========================================================================
-    # TAB 1: BATCHES & ASSIGNED TOPIC
+    # SECTION 1: BATCHES & ASSIGNED TOPIC
     # ==========================================================================
-    with tab_batches:
+    if section == "📚 Batches & Assigned Topic":
         st.subheader("Create a New Batch")
         with st.form("tutor_create_batch_form", clear_on_submit=True):
             c1, c2 = st.columns([2, 1])
@@ -103,6 +149,7 @@ def render_tutor_view() -> None:
                 else:
                     code = (new_bcode.strip().upper().replace(" ", "-") if new_bcode.strip() else _generate_batch_code())[:40]
                     if db_create_batch(code, new_bname.strip(), tutor_id):
+                        st.session_state.pop(batch_cache_key, None)
                         st.success(f"✅ Batch **{new_bname.strip()}** created! Share join code **`{code}`** with your students.")
                         st.rerun()
                     else:
@@ -123,7 +170,8 @@ def render_tutor_view() -> None:
             sel_batch = next((b for b in batches if b["batch_code"] == sel_code), {})
             st.info(f"**Join Code to share with students:** `{sel_code}`")
 
-            syl_topics = _load_syllabus_topics()
+            _syl_mtime = os.path.getmtime(SYLLABUS_FILE) if os.path.exists(SYLLABUS_FILE) else 0.0
+            syl_topics = _load_syllabus_topics(_syl_mtime)
             cur_assigned = sel_batch.get("assigned_topic", "")
             opts = [""] + syl_topics
             default_idx = opts.index(cur_assigned) if cur_assigned in opts else 0
@@ -148,6 +196,7 @@ def render_tutor_view() -> None:
                 if st.form_submit_button("📌 Assign Topic to Batch", type="primary", use_container_width=True):
                     final_topic = custom_topic.strip() or pick_topic.strip()
                     if db_assign_batch_topic(sel_code, final_topic, note.strip()):
+                        st.session_state.pop(batch_cache_key, None)
                         st.success(f"📌 Assigned **{final_topic or '(cleared)'}** to **{sel_batch.get('batch_name', sel_code)}**!")
                         st.rerun()
                     else:
@@ -164,12 +213,12 @@ def render_tutor_view() -> None:
             ])
 
     # ==========================================================================
-    # TAB 2: STUDENT PROGRESS
+    # SECTION 2: STUDENT PROGRESS (lazy — only queried when opened!)
     # ==========================================================================
-    with tab_students:
+    elif section == "📊 Student Progress":
         st.subheader("Batch Student Progress")
         if not batches:
-            st.info("No batches yet. Create a batch in Tab 1 and share the join code with your students.")
+            st.info("No batches yet. Create a batch in Batches & Assigned Topic and share the join code with your students.")
         else:
             b_labels = {b["batch_code"]: f"{b['batch_name']} ({b['batch_code']})" for b in batches}
             prog_code = st.selectbox(
@@ -178,7 +227,7 @@ def render_tutor_view() -> None:
                 format_func=lambda c: b_labels[c],
                 key="tutor_prog_batch_sel",
             )
-            rows = db_get_batch_progress(prog_code)
+            rows = _get_cached_progress(prog_code, force=force_refresh)
             if not rows:
                 st.info(f"No students have joined **`{prog_code}`** yet. Have them enter `{prog_code}` when creating their account.")
             else:
@@ -194,12 +243,12 @@ def render_tutor_view() -> None:
                 ])
 
     # ==========================================================================
-    # TAB 3: FLAGGED QUESTIONS
+    # SECTION 3: FLAGGED QUESTIONS (lazy — only queried when opened!)
     # ==========================================================================
-    with tab_flags:
+    else:
         st.subheader("Flagged Questions Review Queue")
         st.caption("Questions students reported as unclear, awkward, or having a wrong answer key.")
-        flags = db_list_flagged_questions(status="open")
+        flags = _get_cached_flags(force=force_refresh)
         if not flags:
             st.success("🎉 No open flagged questions right now!")
         else:
@@ -215,8 +264,10 @@ def render_tutor_view() -> None:
                     with c_res:
                         if st.button("✅ Mark Resolved", key=f"flag_resolve_{fid}", use_container_width=True):
                             db_update_flagged_status(fid, "resolved")
+                            st.session_state.pop("_tutor_open_flags", None)
                             st.rerun()
                     with c_dis:
                         if st.button("🗑️ Dismiss", key=f"flag_dismiss_{fid}", use_container_width=True):
                             db_update_flagged_status(fid, "dismissed")
+                            st.session_state.pop("_tutor_open_flags", None)
                             st.rerun()

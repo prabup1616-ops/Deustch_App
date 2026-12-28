@@ -23,6 +23,7 @@ import src.views as _mod_views
 # Guard against stale sys.modules cache during Streamlit Cloud hot-reloads
 import src.views.home_view as _mod_home_v
 import src.views.checklist_view as _mod_check_v
+import src.views.tutor_view as _mod_tutor_v
 if (
     not hasattr(_mod_db, "db_create_batch")
     or not hasattr(_mod_auth, "is_tutor_user")
@@ -30,6 +31,7 @@ if (
     or not hasattr(_mod_views, "render_tutor_view")
     or getattr(_mod_home_v, "HOME_VIEW_REV", 0) < 4
     or getattr(_mod_check_v, "CHECKLIST_REV", 0) < 2
+    or getattr(_mod_tutor_v, "TUTOR_VIEW_REV", 0) < 2
 ):
     importlib.reload(_mod_db)
     importlib.reload(storage)
@@ -38,7 +40,6 @@ if (
     importlib.reload(_mod_duel_engine)
     import src.views.login_view as _mod_login_v
     import src.views.master_view as _mod_master_v
-    import src.views.tutor_view as _mod_tutor_v
     import src.views.quiz_view as _mod_quiz_v
     import src.views.gender_view as _mod_gender_v
     import src.views.lsrw_view as _mod_lsrw_v
