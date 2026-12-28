@@ -26,7 +26,7 @@ PHRASES_FILE = _get_data_path("german_phrases.json")
 LSRW_CACHE_FILE = _get_data_path("lsrw_cache.json")
 
 # App Constants
-APP_TITLE = "German B1 Master Hub | Exam Prep & Live Voice"
+APP_TITLE = "Deutsch Buddy — German B1 Prep & Live Voice"
 APP_ICON = "🇩🇪"
 
 AVATAR_CHOICES = ["🦁", "🦊", "🐼", "🐯", "🚀", "⚡", "🌟", "🦉", "🎯", "🔥", "💎", "🐬", "👑"]
