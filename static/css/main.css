@@ -1564,20 +1564,24 @@ div.st-key-hdr_icon_pair div[data-testid="stColumn"] {
     }
 }
 
-/* Home screen cleanup across devices */
+/* Mobile-only hint (hidden on laptops/desktops) */
 .mobile-menu-hint {
-    display: block !important;
-    text-align: center !important;
-    font-size: 0.84rem !important;
-    color: #475569 !important;
-    margin: 12px 0 6px 0 !important;
-    padding: 8px 12px !important;
-    background: rgba(255, 255, 255, 0.72) !important;
-    border: 1px dashed #cbd5e1 !important;
-    border-radius: 12px !important;
+    display: none !important;
 }
-/* Hide Goethe-Zertifikat B1 Hub hero banner, ALL 3D banners & heavy blur/3D animations on non-desktop */
-@media (max-width: 1024px) {
+/* Mobile UI ONLY (<= 768px): hides 3D hero banners, heavy blur/3D animations, and desktop-only sections.
+   Laptops (including 125%-150% Windows scaling around 853px-1024px) keep the FULL Desktop UI! */
+@media (max-width: 768px) {
+    .mobile-menu-hint {
+        display: block !important;
+        text-align: center !important;
+        font-size: 0.84rem !important;
+        color: #475569 !important;
+        margin: 12px 0 6px 0 !important;
+        padding: 8px 12px !important;
+        background: rgba(255, 255, 255, 0.72) !important;
+        border: 1px dashed #cbd5e1 !important;
+        border-radius: 12px !important;
+    }
     .st-key-home_hero_wrap,
     .st-key-home_desktop_only,
     .route-transition-curtain,
