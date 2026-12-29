@@ -101,18 +101,18 @@ export default function App() {
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--c-surface-bg)', color: 'var(--c-text-primary)' }}>
-      {/* Single-line header: Menu | Title | Avatar + Logout */}
+      {/* Single-line header with true geometric centering across all screen sizes */}
       <header className="sticky top-0 z-30 app-header">
         <div className="de-stripe" aria-hidden="true" />
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:px-5">
-          <div className="flex items-center gap-2 min-w-0">
+        <div className="mx-auto grid h-14 max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-5">
+          <div className="flex items-center justify-self-start min-w-0">
             <button
               type="button"
               data-open={drawerOpen}
               onClick={() => setDrawerOpen((o) => !o)}
               aria-label="Toggle menu"
               aria-expanded={drawerOpen}
-              className="menu-btn shrink-0 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+              className="menu-btn shrink-0 inline-flex items-center gap-1.5 rounded-lg border px-2 sm:px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
               style={{
                 backgroundColor: 'var(--c-brand-primarySoft)',
                 borderColor: 'var(--c-brand-primaryBorder)',
@@ -124,18 +124,18 @@ export default function App() {
               </span>
               <span>Menu</span>
             </button>
-
-            <button
-              type="button"
-              onClick={() => navigate('home')}
-              className="truncate text-sm sm:text-base font-extrabold cursor-pointer transition hover:opacity-80"
-              style={{ color: 'var(--c-text-primary)' }}
-            >
-              German B1 Master Hub
-            </button>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => navigate('home')}
+            className="truncate text-center text-xs sm:text-base font-extrabold cursor-pointer transition hover:opacity-80 px-1"
+            style={{ color: 'var(--c-text-primary)' }}
+          >
+            German B1 Master Hub
+          </button>
+
+          <div className="flex items-center gap-1.5 sm:gap-2 justify-self-end shrink-0">
             <div
               title={`${user.name} (${user.role})`}
               className="flex h-8 w-8 items-center justify-center rounded-full border text-sm"

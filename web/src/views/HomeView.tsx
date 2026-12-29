@@ -47,22 +47,17 @@ export function HomeView({
 }) {
   return (
     <div className="space-y-6">
-      {/* Desktop German flagship hero; hidden on mobile for clean compact start */}
-      <div className="hidden md:flex items-center justify-between gap-4 rounded-2xl hero-banner px-7 py-6">
-        <div>
-          <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-300">
-            Deutsch · Goethe-Zertifikat B1
-          </div>
-          <h2 className="text-2xl font-extrabold mt-1">
-            Willkommen, {user.name} {user.avatar}
-          </h2>
-          <p className="text-sm text-stone-200 mt-1">
-            Speak live, practice all 4 exam modules, drill quizzes & track your syllabus in one place.
-          </p>
+      {/* Desktop German flagship hero — symmetrically centered */}
+      <div className="hidden md:flex flex-col items-center justify-center text-center rounded-2xl hero-banner px-7 py-6">
+        <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-300">
+          Deutsch · Goethe-Zertifikat B1
         </div>
-        <div className="hidden lg:flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-3xl border border-white/20">
-          🇩🇪
-        </div>
+        <h2 className="text-2xl font-extrabold mt-1">
+          Willkommen, {user.name} {user.avatar}
+        </h2>
+        <p className="text-sm text-stone-200 mt-1 max-w-xl">
+          Speak live, practice all 4 exam modules, drill quizzes & track your syllabus in one place.
+        </p>
       </div>
 
       {/* TIER 1 — Primary practice modules (strongest visual emphasis) */}
