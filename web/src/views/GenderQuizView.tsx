@@ -97,7 +97,7 @@ export function GenderQuizView({ user }: { user: PublicUser }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-extrabold text-slate-900">🏷️ Gender Quiz (Artikel)</h2>
-          <p className="text-xs text-slate-500">{bank.length} Goethe B1 nouns</p>
+          <p className="text-xs text-slate-500">{bank.length} German B1 nouns</p>
         </div>
 
         {user.is_master && (

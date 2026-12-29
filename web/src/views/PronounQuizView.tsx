@@ -106,7 +106,7 @@ export function PronounQuizView({ user }: { user: PublicUser }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-extrabold text-slate-900">🎯 Pronoun Quiz</h2>
-          <p className="text-xs text-slate-500">{bank.length} Goethe B1 Possessivartikel questions</p>
+          <p className="text-xs text-slate-500">{bank.length} German B1 Possessivartikel questions</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

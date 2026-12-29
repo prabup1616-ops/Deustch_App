@@ -28,7 +28,7 @@ export function ProgressView() {
       <div>
         <h2 className="text-xl font-extrabold">📊 Progress & Exam Readiness</h2>
         <p className="text-xs text-slate-500">
-          Goethe B1 requires at least 60% in each module. Passing right now: {passing}/4.
+          Target: at least 60% in each B1 module. Passing right now: {passing}/4.
         </p>
       </div>
 

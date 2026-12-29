@@ -31,7 +31,7 @@ const SECONDARY_CARDS: {
     id: 'progress',
     icon: '📊',
     title: 'Progress',
-    desc: 'Goethe B1 readiness score, 4-module breakdown & weak topics.',
+    desc: 'B1 readiness score, 4-module breakdown & weak topics.',
     accentVar: 'var(--c-modules-progress)',
     softVar: 'var(--c-modules-progressSoft)',
     borderVar: 'var(--c-modules-progressBorder)',
@@ -50,7 +50,7 @@ export function HomeView({
       {/* Desktop German flagship hero — symmetrically centered */}
       <div className="hidden md:flex flex-col items-center justify-center text-center rounded-2xl hero-banner px-7 py-6">
         <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-300">
-          Deutsch · Goethe-Zertifikat B1
+          Deutsch · B1 Practice Hub
         </div>
         <h2 className="text-2xl font-extrabold mt-1">
           Willkommen, {user.name} {user.avatar}

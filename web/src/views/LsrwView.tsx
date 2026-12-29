@@ -331,7 +331,7 @@ export function LsrwView() {
           🎯 Practice for Exam (LSRW)
         </h2>
         <p className="text-xs" style={{ color: 'var(--c-text-secondary)' }}>
-          100% German Goethe B1 practice — Lesen, Schreiben, Hören & Sprechen (cached in SQL for instant reload).
+          100% German B1 practice — Lesen, Schreiben, Hören & Sprechen (cached in SQL for instant reload).
         </p>
       </div>
 

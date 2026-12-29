@@ -109,9 +109,9 @@ export const FRIEND_SCENARIOS: Record<
     greeting_hint: 'Begrüße ihn freundlich und frage, wie es ihm geht und ob er gerade viel Sport macht.',
   },
   goethe_b1: {
-    label: '🎓 Goethe B1 Speaking Prep',
+    label: '🎓 B1 Speaking Practice',
     instruction:
-      'Übe spielerisch wie ein netter Gesprächspartner für das Goethe-Zertifikat B1 (Sprechen Teil 1–3): gemeinsam etwas planen, eine kurze Meinung austauschen und freundliche Rückfragen stellen.',
+      'Übe spielerisch wie ein netter Gesprächspartner für die B1-Prüfung (Sprechen Teil 1–3): gemeinsam etwas planen, eine kurze Meinung austauschen und freundliche Rückfragen stellen.',
     greeting_hint: 'Schlage locker vor, gemeinsam einen Wochenendausflug oder eine kleine Feier zu planen.',
   },
   custom: {
