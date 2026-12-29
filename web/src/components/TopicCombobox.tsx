@@ -96,7 +96,7 @@ export function TopicCombobox({
       {open && (filtered.length > 0 || (trimmed && !hasExact)) && (
         <ul
           role="listbox"
-          className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border bg-white shadow-lg"
+          className="dropdown-panel absolute z-20 mt-1.5 max-h-60 w-full overflow-y-auto rounded-xl border bg-white shadow-xl"
           style={{ borderColor: 'var(--mod-border, var(--c-surface-border))' }}
         >
           {trimmed && !hasExact && (
@@ -126,7 +126,7 @@ export function TopicCombobox({
                   e.preventDefault();
                   pick(opt);
                 }}
-                className="w-full px-3 py-2 text-left text-sm hover:bg-slate-50 cursor-pointer"
+                className="dropdown-option w-full px-3 py-2 text-left text-sm cursor-pointer"
                 style={{ color: 'var(--c-text-primary)' }}
               >
                 {opt}

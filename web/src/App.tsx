@@ -107,16 +107,20 @@ export default function App() {
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
+              data-open={drawerOpen}
               onClick={() => setDrawerOpen((o) => !o)}
               aria-label="Toggle menu"
-              className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold cursor-pointer transition hover:opacity-90"
+              aria-expanded={drawerOpen}
+              className="menu-btn shrink-0 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
               style={{
                 backgroundColor: 'var(--c-brand-primarySoft)',
                 borderColor: 'var(--c-brand-primaryBorder)',
                 color: 'var(--c-brand-primary)',
               }}
             >
-              <span aria-hidden="true">☰</span>
+              <span className="menu-icon" aria-hidden="true">
+                {drawerOpen ? '✕' : '☰'}
+              </span>
               <span>Menu</span>
             </button>
 
@@ -155,74 +159,80 @@ export default function App() {
         </div>
       </header>
 
-      {/* Flat left-side slide-out drawer */}
-      {drawerOpen && (
-        <div className="fixed inset-0 z-40 flex">
-          <nav
-            aria-label="Modules"
-            className="w-64 max-w-[80vw] h-full bg-white border-r border-slate-200 p-4 flex flex-col gap-1.5"
-          >
-            <div className="flex items-center justify-between pb-3 mb-2 border-b border-slate-100">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Modules
-              </span>
-              <button
-                type="button"
-                onClick={() => setDrawerOpen(false)}
-                aria-label="Close menu"
-                className="h-7 w-7 rounded-md text-slate-500 hover:bg-slate-100 cursor-pointer"
-              >
-                ✕
-              </button>
+      {/* Smooth animated left-side slide-out drawer */}
+      <div
+        className="drawer-root fixed inset-0 z-40 flex"
+        data-open={drawerOpen}
+        aria-hidden={!drawerOpen}
+      >
+        <nav
+          aria-label="Modules"
+          className="drawer-panel w-68 max-w-[82vw] h-full bg-white border-r p-4 flex flex-col gap-1.5"
+          style={{ borderColor: 'var(--c-surface-border)' }}
+        >
+          <div className="de-stripe -mx-4 -mt-4 mb-3" aria-hidden="true" />
+          <div className="flex items-center justify-between pb-3 mb-2 border-b border-slate-100">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              Modules
+            </span>
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(false)}
+              aria-label="Close menu"
+              className="h-7 w-7 rounded-md text-slate-500 hover:bg-slate-100 cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
+          {visibleMenu.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => navigate(item.id)}
+              className="drawer-item flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-slate-800 cursor-pointer"
+            >
+              <span className="text-base">{item.icon}</span>
+              <span>{item.label}</span>
+            </button>
+          ))}
+          {quota && !quota.unlimited && (
+            <div className="mt-auto pt-3 border-t border-slate-100 text-[11px] text-slate-500">
+              Daily demo time left:{' '}
+              <strong className="text-slate-700">
+                {Math.floor(quota.seconds_remaining / 60)}:
+                {String(quota.seconds_remaining % 60).padStart(2, '0')}
+              </strong>
             </div>
-            {visibleMenu.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => navigate(item.id)}
-                className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-slate-800 hover:bg-slate-100 cursor-pointer"
-              >
-                <span>{item.icon}</span>
-                <span>{item.label}</span>
-              </button>
-            ))}
-            {quota && !quota.unlimited && (
-              <div className="mt-auto pt-3 border-t border-slate-100 text-[11px] text-slate-500">
-                Daily demo time left:{' '}
-                <strong className="text-slate-700">
-                  {Math.floor(quota.seconds_remaining / 60)}:
-                  {String(quota.seconds_remaining % 60).padStart(2, '0')}
-                </strong>
-              </div>
-            )}
-          </nav>
-          <button
-            type="button"
-            aria-label="Close menu backdrop"
-            onClick={() => setDrawerOpen(false)}
-            className="flex-1 bg-slate-900/30 cursor-default"
-          />
-        </div>
-      )}
+          )}
+        </nav>
+        <button
+          type="button"
+          aria-label="Close menu backdrop"
+          onClick={() => setDrawerOpen(false)}
+          className="drawer-backdrop flex-1 cursor-default"
+        />
+      </div>
 
       <main className="mx-auto max-w-6xl px-3 sm:px-5 py-5">
-        {view === 'home' ? (
-          <HomeView user={user} onNavigate={navigate} />
-        ) : (
-          <div className={`mod-shell ${VIEW_THEME[view] || ''}`}>
-            {view === 'lsrw' && <LsrwView />}
-            {view === 'pronoun_quiz' && <PronounQuizView user={user} />}
-            {view === 'gender_quiz' && <GenderQuizView user={user} />}
-            {view === 'checklist' && <ChecklistView user={user} />}
-            {view === 'progress' && <ProgressView />}
-            {view === 'chart' && <GrammarChartView />}
-            {view === 'tutor' && user.is_tutor && <TutorView />}
-            {view === 'master' && user.is_master && <MasterView />}
-            {view === 'live_friend' && (
-              <LiveFriendView user={user} quota={quota} onQuotaUpdate={setQuota} />
-            )}
-          </div>
-        )}
+        <div key={view} className="view-enter">
+          {view === 'home' ? (
+            <HomeView user={user} onNavigate={navigate} />
+          ) : (
+            <div className={`mod-shell ${VIEW_THEME[view] || ''}`}>
+              {view === 'lsrw' && <LsrwView />}
+              {view === 'pronoun_quiz' && <PronounQuizView user={user} />}
+              {view === 'gender_quiz' && <GenderQuizView user={user} />}
+              {view === 'checklist' && <ChecklistView user={user} />}
+              {view === 'progress' && <ProgressView />}
+              {view === 'chart' && <GrammarChartView />}
+              {view === 'tutor' && user.is_tutor && <TutorView />}
+              {view === 'master' && user.is_master && <MasterView />}
+              {view === 'live_friend' && (
+                <LiveFriendView user={user} quota={quota} onQuotaUpdate={setQuota} />
+              )}
+            </div>
+          )}
+        </div>
       </main>
     </div>
   );

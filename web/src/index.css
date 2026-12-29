@@ -8,7 +8,13 @@ body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   margin: 0;
   background-color: var(--c-surface-bg, #f3f6f5);
+  background-image: radial-gradient(
+    circle at 85% 0%,
+    color-mix(in srgb, var(--c-brand-primarySoft, #edf4fc) 85%, transparent) 0%,
+    transparent 45%
+  );
   color: var(--c-text-primary, #1b3644);
+  letter-spacing: -0.006em;
 }
 
 /* Subtle German tricolor strip from Sanzo Wada palette (Black / Carmine / Yellow Ocher) */
@@ -22,25 +28,144 @@ body {
   );
 }
 
+/* Polished sticky header with subtle frosted surface */
 .app-header {
-  background-color: var(--c-surface-card, #ffffff);
+  background-color: color-mix(in srgb, var(--c-surface-card, #ffffff) 92%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-bottom: 1.5px solid var(--c-surface-border, #b5d1cc);
-  box-shadow: 0 1px 4px rgba(27, 54, 68, 0.06);
+  box-shadow: 0 2px 10px rgba(27, 54, 68, 0.06);
 }
 
+/* Global smooth button feel */
+button,
+a {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 180ms ease,
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 140ms ease;
+}
+button:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+/* Smooth menu button icon morph */
+.menu-btn[data-open="true"] {
+  background-color: var(--c-brand-primary, #0057ba) !important;
+  border-color: var(--c-brand-primary, #0057ba) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--c-brand-primary, #0057ba) 28%, transparent);
+}
+.menu-btn .menu-icon {
+  display: inline-block;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.menu-btn[data-open="true"] .menu-icon {
+  transform: rotate(90deg);
+}
+
+/* Smooth left-side slide-out drawer (always mounted for open + close transitions) */
+.drawer-root {
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 260ms ease;
+}
+.drawer-root[data-open="true"] {
+  pointer-events: auto;
+  visibility: visible;
+}
+.drawer-backdrop {
+  background-color: rgba(27, 54, 68, 0.36);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+.drawer-root[data-open="true"] .drawer-backdrop {
+  opacity: 1;
+}
+.drawer-panel {
+  transform: translateX(-100%);
+  box-shadow: 0 12px 36px rgba(27, 54, 68, 0.18);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.drawer-root[data-open="true"] .drawer-panel {
+  transform: translateX(0);
+}
+.drawer-item {
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.drawer-item:hover {
+  background-color: var(--c-brand-primarySoft, #edf4fc);
+  color: var(--c-brand-primary, #0057ba);
+  transform: translateX(3px);
+}
+
+/* Dropdown pop animation */
+@keyframes dropdownEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.dropdown-panel {
+  animation: dropdownEnter 170ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: top center;
+}
+.dropdown-option {
+  transition: background-color 120ms ease, padding-left 140ms ease, color 120ms ease;
+}
+.dropdown-option:hover {
+  background-color: var(--mod-soft, var(--c-brand-primarySoft, #edf4fc));
+  color: var(--mod-accent, var(--c-brand-primary, #0057ba));
+  padding-left: 1rem;
+}
+
+/* Smooth page/module enter transition */
+@keyframes viewEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.view-enter {
+  animation: viewEnter 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Professional elevated cards */
 .ui-card {
   background-color: var(--c-surface-card, #ffffff);
   border: 1.5px solid var(--c-surface-border, #b5d1cc);
-  border-radius: 1rem;
-  box-shadow: 0 1px 3px rgba(27, 54, 68, 0.05);
-  transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+  border-radius: 1.125rem;
+  box-shadow:
+    0 1px 2px rgba(27, 54, 68, 0.04),
+    0 4px 12px rgba(27, 54, 68, 0.04);
+  transition:
+    border-color 180ms ease,
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (hover: hover) and (min-width: 769px) {
   .ui-card-interactive:hover {
     border-color: var(--c-brand-primaryBorder, #96bfe6);
-    box-shadow: 0 8px 20px rgba(0, 87, 186, 0.1);
-    transform: translateY(-1px);
+    box-shadow:
+      0 6px 16px rgba(27, 54, 68, 0.08),
+      0 12px 28px rgba(0, 87, 186, 0.09);
+    transform: translateY(-2px);
   }
 }
 
@@ -53,41 +178,48 @@ body {
   color: var(--c-text-onPrimary, #ffffff);
   border-radius: 0.75rem;
   font-weight: 700;
-  transition: filter 120ms ease, transform 100ms ease;
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--mod-accent, #0057ba) 24%, transparent);
 }
 .btn-primary:hover:not(:disabled) {
-  filter: brightness(0.9);
+  filter: brightness(0.93);
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--mod-accent, #0057ba) 30%, transparent);
+  transform: translateY(-1px);
 }
 .btn-primary:active:not(:disabled) {
-  transform: scale(0.99);
+  transform: scale(0.97);
 }
 
 .ui-input {
   background-color: var(--c-surface-card, #ffffff);
   border: 1.5px solid var(--c-surface-border, #b5d1cc);
   color: var(--c-text-primary, #1b3644);
-  transition: border-color 120ms ease, box-shadow 120ms ease;
+  transition: border-color 140ms ease, box-shadow 160ms ease, background-color 140ms ease;
+}
+.ui-input:hover {
+  border-color: var(--mod-border, var(--c-surface-borderStrong, #5c7287));
 }
 .ui-input:focus {
   border-color: var(--mod-accent, var(--c-brand-primary, #0057ba));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mod-accent, #0057ba) 18%, transparent);
+  box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--mod-accent, #0057ba) 18%, transparent);
   outline: none;
 }
 
-/* Strong color hierarchy so dropdowns stand out clearly */
+/* Strong color hierarchy + smooth hover for native select dropdowns */
 select {
   background-color: var(--mod-soft, var(--c-brand-primarySoft, #edf4fc));
   border: 1.5px solid var(--mod-border, var(--c-brand-primaryBorder, #96bfe6));
   color: var(--c-text-primary, #1b3644);
   font-weight: 600;
   cursor: pointer;
+  transition: border-color 150ms ease, box-shadow 160ms ease, background-color 150ms ease, transform 120ms ease;
 }
 select:hover {
   border-color: var(--mod-accent, var(--c-brand-primary, #0057ba));
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--mod-accent, #0057ba) 14%, transparent);
 }
 select:focus {
   border-color: var(--mod-accent, var(--c-brand-primary, #0057ba));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mod-accent, #0057ba) 20%, transparent);
+  box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--mod-accent, #0057ba) 20%, transparent);
   outline: none;
 }
 
@@ -99,6 +231,7 @@ select:focus {
     var(--c-modules-liveFriend, #4d52de) 100%
   );
   color: var(--c-text-onPrimary, #ffffff);
+  box-shadow: 0 10px 26px rgba(0, 87, 186, 0.16);
 }
 
 /* =========================================================================
@@ -106,20 +239,24 @@ select:focus {
    ========================================================================= */
 .mod-shell {
   border-top: 4px solid var(--mod-accent, var(--c-brand-primary));
-  border-radius: 1rem;
+  border-radius: 1.125rem;
   background-color: color-mix(in srgb, var(--mod-soft, #ffffff) 48%, #ffffff);
   padding: 1rem;
+  border-left: 1px solid color-mix(in srgb, var(--mod-border, transparent) 55%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--mod-border, transparent) 55%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--mod-border, transparent) 55%, transparent);
 }
 
 @media (min-width: 769px) {
   .mod-shell {
-    padding: 1.25rem;
-    box-shadow: 0 2px 10px rgba(27, 54, 68, 0.05);
+    padding: 1.4rem;
+    box-shadow: 0 6px 22px rgba(27, 54, 68, 0.06);
   }
 }
 
 .mod-shell h2 {
   color: var(--mod-accent, var(--c-text-primary));
+  letter-spacing: -0.015em;
 }
 
 .mod-shell .ui-card {
@@ -187,4 +324,22 @@ select:focus {
   border-color: var(--c-modules-genderBorder);
   background-color: var(--c-modules-genderSoft);
   color: var(--c-modules-gender);
+}
+@media (hover: hover) {
+  .art-der:hover,
+  .art-die:hover,
+  .art-das:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(27, 54, 68, 0.1);
+  }
+}
+
+/* Respect user accessibility settings */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
