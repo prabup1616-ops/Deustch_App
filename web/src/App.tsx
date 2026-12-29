@@ -77,16 +77,22 @@ export default function App() {
   });
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen" style={{ backgroundColor: 'var(--c-surface-bg)', color: 'var(--c-text-primary)' }}>
       {/* Single-line header: Menu | Title | Avatar + Logout */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
+      <header className="sticky top-0 z-30 app-header">
+        <div className="de-stripe" aria-hidden="true" />
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:px-5">
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
               onClick={() => setDrawerOpen((o) => !o)}
               aria-label="Toggle menu"
-              className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer"
+              className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold cursor-pointer transition hover:opacity-90"
+              style={{
+                backgroundColor: 'var(--c-brand-primarySoft)',
+                borderColor: 'var(--c-brand-primaryBorder)',
+                color: 'var(--c-brand-primary)',
+              }}
             >
               <span aria-hidden="true">☰</span>
               <span>Menu</span>
@@ -95,7 +101,8 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigate('home')}
-              className="truncate text-sm sm:text-base font-extrabold text-slate-900 hover:text-blue-700 cursor-pointer"
+              className="truncate text-sm sm:text-base font-extrabold cursor-pointer transition hover:opacity-80"
+              style={{ color: 'var(--c-text-primary)' }}
             >
               German B1 Master Hub
             </button>
@@ -104,7 +111,11 @@ export default function App() {
           <div className="flex items-center gap-2 shrink-0">
             <div
               title={`${user.name} (${user.role})`}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-300 bg-slate-100 text-sm"
+              className="flex h-8 w-8 items-center justify-center rounded-full border text-sm"
+              style={{
+                backgroundColor: 'var(--c-modules-checklistSoft)',
+                borderColor: 'var(--c-surface-border)',
+              }}
             >
               {user.avatar}
             </div>
@@ -113,7 +124,8 @@ export default function App() {
               onClick={handleLogout}
               title="Sign out"
               aria-label="Sign out"
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-300 bg-white text-sm text-slate-700 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-300 cursor-pointer"
+              className="flex h-8 w-8 items-center justify-center rounded-full border bg-white text-sm text-slate-700 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-300 cursor-pointer transition"
+              style={{ borderColor: 'var(--c-surface-border)' }}
             >
               ⎋
             </button>

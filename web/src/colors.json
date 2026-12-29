@@ -1,0 +1,48 @@
+{
+  "brand": {
+    "primary": "#1d4ed8",
+    "primaryHover": "#1e40af",
+    "primarySoft": "#eff6ff",
+    "primaryBorder": "#bfdbfe",
+    "germanBlack": "#18181b",
+    "germanRed": "#dc2626",
+    "germanGold": "#d97706"
+  },
+  "surface": {
+    "bg": "#f4f6fb",
+    "card": "#ffffff",
+    "cardTint": "#f8fafc",
+    "border": "#dce3ee",
+    "borderStrong": "#94a3b8"
+  },
+  "text": {
+    "primary": "#0f172a",
+    "secondary": "#475569",
+    "muted": "#64748b",
+    "onPrimary": "#ffffff"
+  },
+  "modules": {
+    "liveFriend": "#4f46e5",
+    "liveFriendSoft": "#eef2ff",
+    "liveFriendBorder": "#c7d2fe",
+    "lsrw": "#0369a1",
+    "lsrwSoft": "#f0f9ff",
+    "lsrwBorder": "#bae6fd",
+    "pronoun": "#1d4ed8",
+    "pronounSoft": "#eff6ff",
+    "gender": "#059669",
+    "genderSoft": "#ecfdf5",
+    "checklist": "#b45309",
+    "checklistSoft": "#fffbeb",
+    "chart": "#6d28d9",
+    "chartSoft": "#f5f3ff"
+  },
+  "status": {
+    "success": "#059669",
+    "successSoft": "#ecfdf5",
+    "warning": "#b45309",
+    "warningSoft": "#fffbeb",
+    "danger": "#e11d48",
+    "dangerSoft": "#fff1f2"
+  }
+}

@@ -97,6 +97,16 @@ async function getQuotaStatus(ip: string, user: PublicUser | null) {
 
 const app = new Hono();
 
+app.onError((err, c) => {
+  console.error('API error:', err);
+  const code = (err as { code?: string })?.code;
+  const msg =
+    code === 'ENOTFOUND' || code === 'ECONNRESET' || code === 'ETIMEDOUT'
+      ? 'Database is unreachable right now. Check your internet connection and try again.'
+      : 'Server error. Please try again.';
+  return c.json({ error: msg }, code === 'ENOTFOUND' ? 503 : 500);
+});
+
 app.get('/api/health', async (c) => {
   let db = false;
   if (pool) {
