@@ -102,7 +102,7 @@ export function LiveFriendView({
         <iframe
           title="Live German Friend"
           srcDoc={srcDoc}
-          allow="microphone; autoplay"
+          allow="microphone; autoplay; screen-wake-lock"
           className="w-full h-[640px] rounded-2xl border-0 bg-transparent"
         />
       </div>

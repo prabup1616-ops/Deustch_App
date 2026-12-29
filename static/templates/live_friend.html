@@ -436,7 +436,7 @@
 </div>
 
 <!-- Hidden media element so Android/iOS treat Live Friend as active audio when locked -->
-<audio id="bgStreamAudio" autoplay playsinline style="display:none;"></audio>
+<audio id="bgStreamAudio" autoplay playsinline webkit-playsinline style="display:none;"></audio>
 
 <!-- Full-screen pure-black Pocket Mode overlay (keeps mic + speaker live in pocket) -->
 <div id="pocketOverlay" style="display:none; position:fixed; inset:0; z-index:99999; background:#000000; color:#94a3b8; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; user-select:none; -webkit-user-select:none;">
@@ -475,6 +475,9 @@
   const pocketOverlay = document.getElementById('pocketOverlay');
   const pocketStatus = document.getElementById('pocketStatus');
   let bgStreamDest = null;
+  let keepAliveOsc = null;
+  let keepAliveGain = null;
+  let reconnectAttempts = 0;
   let wakeLockSentinel = null;
   let lastPocketTapTs = 0;
   const btnCopy = document.getElementById('btnCopy');
@@ -577,11 +580,41 @@
           routedToAudioEl = true;
         } catch (_) {}
       }
+      // Keep a continuous near-inaudible (-80 dB) carrier active during calls so mobile OSes
+      // don't suspend AudioContext or freeze the tab during silent pauses when locked.
+      audioCtx.onstatechange = () => {
+        if (callActive && !userEnded && audioCtx && audioCtx.state !== 'running') {
+          audioCtx.resume().catch(() => {});
+          if (bgStreamAudio && bgStreamAudio.paused) bgStreamAudio.play().catch(() => {});
+        }
+      };
+
       if (!routedToAudioEl) {
         outputGain.connect(audioCtx.destination);
       }
     }
     return audioCtx;
+  }
+
+  function startKeepAlive() {
+    if (keepAliveOsc || !outputGain) return;
+    try {
+      const ctx = ensureAudioContext();
+      keepAliveGain = ctx.createGain();
+      keepAliveGain.gain.value = 0.0001; // -80 dB: silent to ears, keeps OS audio session alive
+      keepAliveOsc = ctx.createOscillator();
+      keepAliveOsc.frequency.value = 20;
+      keepAliveOsc.connect(keepAliveGain);
+      keepAliveGain.connect(outputGain);
+      keepAliveOsc.start();
+    } catch (_) {}
+  }
+
+  function stopKeepAlive() {
+    try { if (keepAliveOsc) { keepAliveOsc.stop(); keepAliveOsc.disconnect(); } } catch (_) {}
+    try { if (keepAliveGain) keepAliveGain.disconnect(); } catch (_) {}
+    keepAliveOsc = null;
+    keepAliveGain = null;
   }
 
   async function requestWakeLock() {
@@ -1119,6 +1152,7 @@
     stopTimer();
     stopPlaybackQueue();
     stopMicrophone();
+    stopKeepAlive();
     updateLevel(0);
     if (ws) {
       try {
@@ -1179,6 +1213,8 @@
         btnStart.disabled = true;
         activateMediaSession();
         requestWakeLock();
+        startKeepAlive();
+        reconnectAttempts = 0;
         setStatus('listening', 'Connected', `${friendName} is joining with voice…`);
         stageHint.textContent = 'Just speak naturally in German — tap "Mute" to pause or "Replay Last" to hear the last answer again.';
 
@@ -1252,6 +1288,15 @@
       if (ev.code === 1000 && resumeHandle && callActive) {
         return;
       }
+      // Auto-reconnect on transient mobile lock-screen/network drops when a resume handle exists
+      if (resumeHandle && ev.code !== 1008 && reconnectAttempts < 3) {
+        reconnectAttempts++;
+        addSystemNote(`Reconnecting call (${reconnectAttempts}/3)…`);
+        setTimeout(() => {
+          if (!userEnded) openLiveSocket(true);
+        }, 600 * reconnectAttempts);
+        return;
+      }
       cleanupAudioAndSocket();
       if (ev.code === 1008) {
         setStatus('ended', 'Paused', 'Session paused after silence or expired. Click "Start New Call" above to continue.');
@@ -1277,8 +1322,11 @@
     setStatus('connecting', 'Connecting…', `Calling ${friendName} in ${p.city || 'Germany'}…`);
 
     try {
-      // Unlock Web Audio right inside the user click gesture
+      // Unlock Web Audio + MediaSession right inside the user click gesture
       unlockAudioPlayback();
+      startKeepAlive();
+      activateMediaSession();
+      requestWakeLock();
       await startMicrophone();
       openLiveSocket(false);
     } catch (err) {
