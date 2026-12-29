@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, loadDataJson } from '../api';
 import { FlagButton } from '../components/FlagButton';
+import { TopicCombobox } from '../components/TopicCombobox';
 import type { SyllabusData } from '../types';
 
 type ModKey = 'reading' | 'writing' | 'listening_easy' | 'listening_real' | 'speaking';
@@ -54,8 +55,6 @@ export function LsrwView() {
   const [topics, setTopics] = useState<string[]>([]);
   const [cachedMap, setCachedMap] = useState<Record<string, string[]>>({});
   const [syllabusOpts, setSyllabusOpts] = useState<string[]>([]);
-  const [customInput, setCustomInput] = useState('');
-  const [pickTopic, setPickTopic] = useState('');
   const [ownApiKey, setOwnApiKey] = useState('');
   const [activeMod, setActiveMod] = useState<ModKey | 'history'>('reading');
   const [loading, setLoading] = useState(false);
@@ -124,13 +123,8 @@ export function LsrwView() {
   async function addTopic(raw: string) {
     const clean = raw.trim();
     if (!clean) return;
-    if (topics.some((t) => t.toLowerCase() === clean.toLowerCase())) {
-      setCustomInput('');
-      return;
-    }
+    if (topics.some((t) => t.toLowerCase() === clean.toLowerCase())) return;
     setTopics((prev) => [...prev, clean]);
-    setCustomInput('');
-    setPickTopic('');
     api.addLsrwTopic(clean).catch(() => {});
   }
 
@@ -365,38 +359,12 @@ export function LsrwView() {
           )}
         </div>
 
-        <div className="grid gap-2 sm:grid-cols-[1fr_auto_1fr_auto]">
-          <input
-            type="text"
-            value={customInput}
-            onChange={(e) => setCustomInput(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && addTopic(customInput)}
-            placeholder="Type any topic (e.g. Konjunktiv II)..."
-            className="rounded-lg px-3 py-2 text-sm ui-input"
+        <div className="grid gap-2 sm:grid-cols-[1fr_220px]">
+          <TopicCombobox
+            options={syllabusOpts}
+            placeholder="Search B1 topic or type a new one..."
+            onSelect={(t) => addTopic(t)}
           />
-          <button
-            type="button"
-            onClick={() => addTopic(customInput)}
-            className="btn-primary px-4 py-2 text-xs cursor-pointer"
-          >
-            + Add
-          </button>
-          <select
-            value={pickTopic}
-            onChange={(e) => {
-              setPickTopic(e.target.value);
-              if (e.target.value) addTopic(e.target.value);
-            }}
-            aria-label="Pick from B1 syllabus"
-            className="rounded-lg px-3 py-2 text-xs"
-          >
-            <option value="">Or pick B1 syllabus topic...</option>
-            {syllabusOpts.map((opt) => (
-              <option key={opt} value={opt}>
-                {opt}
-              </option>
-            ))}
-          </select>
           <input
             type="password"
             value={ownApiKey}

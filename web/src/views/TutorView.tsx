@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, loadDataJson } from '../api';
+import { TopicCombobox } from '../components/TopicCombobox';
 import type { SyllabusData } from '../types';
 
 export function TutorView() {
@@ -10,7 +11,6 @@ export function TutorView() {
   const [batchCode, setBatchCode] = useState('');
   const [selCode, setSelCode] = useState('');
   const [assignTopic, setAssignTopic] = useState('');
-  const [assignCustom, setAssignCustom] = useState('');
   const [assignNote, setAssignNote] = useState('');
   const [progressRows, setProgressRows] = useState<Awaited<ReturnType<typeof api.tutorProgress>>['rows']>([]);
   const [flags, setFlags] = useState<Awaited<ReturnType<typeof api.tutorFlags>>['flags']>([]);
@@ -77,7 +77,7 @@ export function TutorView() {
     e.preventDefault();
     setErr('');
     setMsg('');
-    const finalTopic = assignCustom.trim() || assignTopic.trim();
+    const finalTopic = assignTopic.trim();
     try {
       await api.tutorAssignTopic(selCode, finalTopic, assignNote.trim());
       setMsg(`Assigned "${finalTopic || '(cleared)'}" to ${selCode}.`);
@@ -168,24 +168,13 @@ export function TutorView() {
                   </option>
                 ))}
               </select>
-              <select
+              <TopicCombobox
+                options={syllabusOpts}
                 value={assignTopic}
-                onChange={(e) => setAssignTopic(e.target.value)}
-                className="w-full rounded-lg px-3 py-2 text-sm"
-              >
-                <option value="">Pick from B1 syllabus...</option>
-                {syllabusOpts.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
-              <input
-                type="text"
-                value={assignCustom}
-                onChange={(e) => setAssignCustom(e.target.value)}
-                placeholder="Or type custom topic..."
-                className="w-full rounded-lg px-3 py-2 text-sm ui-input"
+                onChange={setAssignTopic}
+                onSelect={(t) => setAssignTopic(t)}
+                clearOnSelect={false}
+                placeholder="Search B1 syllabus or type custom topic..."
               />
               <input
                 type="text"
