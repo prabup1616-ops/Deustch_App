@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, loadDataJson } from '../api';
 import { FlagButton } from '../components/FlagButton';
 import { ScoreboardPanel } from '../components/ScoreboardPanel';
+import { TimerBar } from '../components/TimerBar';
 import type { PronounQuestion, PublicUser } from '../types';
 
 const ROUND_SIZE = 5;
@@ -24,8 +25,8 @@ export function PronounQuizView({ user }: { user: PublicUser }) {
   const [lang, setLang] = useState<'de_en' | 'te' | 'kn'>('de_en');
   const [round, setRound] = useState<PronounQuestion[]>([]);
   const [idx, setIdx] = useState(0);
-  const [picked, setPicked] = useState<number | null>(null);
-  const [score, setScore] = useState(0);
+  // One entry per question: chosen option index, or null (time up)
+  const [answers, setAnswers] = useState<(number | null)[]>([]);
   const [done, setDone] = useState(false);
   const [timeLeft, setTimeLeft] = useState(SECONDS_PER_Q);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -45,52 +46,60 @@ export function PronounQuizView({ user }: { user: PublicUser }) {
   const current = round[idx];
   const activeRound = round.length > 0 && !done;
 
+  const advance = useCallback(
+    (choiceIdx: number | null) => {
+      if (!activeRound) return;
+      const nextAnswers = [...answers, choiceIdx];
+      setAnswers(nextAnswers);
+      if (idx + 1 >= round.length) {
+        const finalScore = round.reduce(
+          (acc, q, i) => acc + (nextAnswers[i] === q.correct_index ? 1 : 0),
+          0
+        );
+        setDone(true);
+        api
+          .saveScore(
+            'pronoun',
+            finalScore,
+            round.length,
+            caseFilter === 'All' ? 'Mixed Cases' : caseFilter
+          )
+          .then(() => setRefreshKey((k) => k + 1))
+          .catch(() => {});
+      } else {
+        setIdx((i) => i + 1);
+        setTimeLeft(SECONDS_PER_Q);
+      }
+    },
+    [activeRound, answers, idx, round, caseFilter]
+  );
+
+  // Per-question countdown; auto-advances with null on timeout
   useEffect(() => {
-    if (!activeRound || picked !== null) return;
-    const id = window.setInterval(() => {
-      setTimeLeft((t) => {
-        if (t <= 1) {
-          setPicked(-1);
-          return 0;
-        }
-        return t - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [activeRound, picked, idx]);
+    if (!activeRound) return;
+    if (timeLeft <= 0) {
+      advance(null);
+      return;
+    }
+    const id = window.setTimeout(() => setTimeLeft((t) => t - 1), 1000);
+    return () => window.clearTimeout(id);
+  }, [activeRound, timeLeft, advance]);
 
   function startRound() {
     const pool =
       caseFilter === 'All' ? bank : bank.filter((q) => (q.case || '') === caseFilter);
     setRound(shuffle(pool).slice(0, ROUND_SIZE));
     setIdx(0);
-    setPicked(null);
-    setScore(0);
+    setAnswers([]);
     setDone(false);
     setTimeLeft(SECONDS_PER_Q);
   }
 
-  function chooseOption(optIdx: number) {
-    if (picked !== null || !current) return;
-    setPicked(optIdx);
-    if (optIdx === current.correct_index) setScore((s) => s + 1);
-  }
-
-  function next() {
-    if (idx + 1 >= round.length) {
-      setDone(true);
-      api
-        .saveScore('pronoun', score, round.length, caseFilter === 'All' ? 'Mixed Cases' : caseFilter)
-        .then(() => setRefreshKey((k) => k + 1))
-        .catch(() => {});
-    } else {
-      setIdx((i) => i + 1);
-      setPicked(null);
-      setTimeLeft(SECONDS_PER_Q);
-    }
-  }
-
   if (loading) return <p className="text-sm text-slate-500">Loading quiz bank...</p>;
+
+  const finalScore = done
+    ? round.reduce((acc, q, i) => acc + (answers[i] === q.correct_index ? 1 : 0), 0)
+    : 0;
 
   return (
     <div className="space-y-4">
@@ -130,43 +139,79 @@ export function PronounQuizView({ user }: { user: PublicUser }) {
       </div>
 
       {round.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center">
+        <div className="ui-card p-6 text-center">
           <p className="text-sm text-slate-600 mb-4">
-            {ROUND_SIZE} questions · {SECONDS_PER_Q}s timer each · instant feedback
+            {ROUND_SIZE} questions · {SECONDS_PER_Q}s per question — answers revealed at the end.
           </p>
           <button
             type="button"
             onClick={startRound}
-            className="rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-bold text-white hover:bg-blue-700 cursor-pointer"
+            className="btn-primary px-6 py-2.5 text-sm cursor-pointer"
           >
             Start Pronoun Quiz
           </button>
         </div>
       ) : done ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center">
-          <div className="text-4xl mb-2">{score === round.length ? '🏆' : '🎉'}</div>
-          <h3 className="text-2xl font-extrabold text-slate-900">
-            {score} / {round.length}
-          </h3>
-          <p className="text-xs text-slate-500 mt-1 mb-4">Score saved automatically.</p>
-          <button
-            type="button"
-            onClick={startRound}
-            className="rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-bold text-white hover:bg-blue-700 cursor-pointer"
-          >
-            Play Again
-          </button>
+        <div className="ui-card p-5 space-y-4">
+          <div className="text-center pb-3 border-b border-slate-100">
+            <div className="text-4xl mb-1">{finalScore === round.length ? '🏆' : '🎉'}</div>
+            <h3 className="text-2xl font-extrabold text-slate-900">
+              {finalScore} / {round.length}
+            </h3>
+            <p className="text-xs text-slate-500 mt-1 mb-3">
+              Score saved automatically. Review all answers below:
+            </p>
+            <button
+              type="button"
+              onClick={startRound}
+              className="btn-primary px-6 py-2 text-sm cursor-pointer"
+            >
+              Play Again
+            </button>
+          </div>
+
+          <ul className="space-y-3">
+            {round.map((q, i) => {
+              const userIdx = answers[i];
+              const ok = userIdx === q.correct_index;
+              return (
+                <li
+                  key={`${q.id}-${i}`}
+                  className={`rounded-xl border p-3.5 text-xs space-y-1.5 ${
+                    ok ? 'border-emerald-300 bg-emerald-50/70' : 'border-rose-200 bg-rose-50/70'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold text-slate-900">
+                      {i + 1}. {q.topic}
+                    </span>
+                    <span className={`font-bold ${ok ? 'text-emerald-700' : 'text-rose-700'}`}>
+                      {ok ? '✓ Correct' : userIdx === null ? '⏱ Time up' : '✗ Incorrect'}
+                    </span>
+                  </div>
+                  {!ok && userIdx !== null && (
+                    <p className="text-rose-800">
+                      <strong>Your answer:</strong> {q.options[userIdx]}
+                    </p>
+                  )}
+                  <p className="text-emerald-900">
+                    <strong>Correct:</strong> {q.options[q.correct_index]}
+                  </p>
+                  <p className="text-slate-600">{q.explanation}</p>
+                  <FlagButton module="pronoun" topic={q.topic} preview={q.target_de} />
+                </li>
+              );
+            })}
+          </ul>
         </div>
       ) : (
         current && (
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
-              <span>
+          <div className="ui-card p-5 space-y-4">
+            <div className="space-y-2">
+              <div className="text-xs font-semibold text-slate-600">
                 Question {idx + 1} / {round.length} · {current.topic}
-              </span>
-              <span className={timeLeft <= 10 ? 'text-rose-600 font-bold' : 'text-slate-700'}>
-                ⏱ {timeLeft}s
-              </span>
+              </div>
+              <TimerBar secondsLeft={timeLeft} totalSeconds={SECONDS_PER_Q} />
             </div>
 
             <div className="rounded-xl bg-slate-50 border border-slate-200 p-4">
@@ -184,63 +229,17 @@ export function PronounQuizView({ user }: { user: PublicUser }) {
             </div>
 
             <div className="grid gap-2.5">
-              {current.options.map((opt, i) => {
-                const isCorrect = i === current.correct_index;
-                const isChosen = picked === i;
-                let cls = 'border-slate-300 bg-white text-slate-900 hover:border-blue-400';
-                if (picked !== null) {
-                  if (isCorrect) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
-                  else if (isChosen) cls = 'border-rose-500 bg-rose-50 text-rose-900';
-                  else cls = 'border-slate-200 bg-slate-50 text-slate-500';
-                }
-                return (
-                  <button
-                    key={opt}
-                    type="button"
-                    disabled={picked !== null}
-                    onClick={() => chooseOption(i)}
-                    className={`w-full rounded-xl border p-3.5 text-left text-sm transition cursor-pointer disabled:cursor-default ${cls}`}
-                  >
-                    {opt}
-                  </button>
-                );
-              })}
-            </div>
-
-            {picked !== null && (
-              <div className="space-y-3">
-                <div
-                  className={`rounded-xl border px-4 py-3 text-xs ${
-                    picked === current.correct_index
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-                      : 'border-amber-200 bg-amber-50 text-amber-900'
-                  }`}
+              {current.options.map((opt, i) => (
+                <button
+                  key={opt}
+                  type="button"
+                  onClick={() => advance(i)}
+                  className="w-full rounded-xl border border-slate-300 bg-white p-3.5 text-left text-sm text-slate-900 hover:border-blue-500 hover:bg-blue-50 transition cursor-pointer active:scale-[0.99]"
                 >
-                  <strong>
-                    {picked === current.correct_index
-                      ? 'Correct!'
-                      : picked === -1
-                        ? "Time's up."
-                        : 'Not quite.'}
-                  </strong>{' '}
-                  {current.explanation}
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <FlagButton
-                    module="pronoun"
-                    topic={current.topic}
-                    preview={current.target_de}
-                  />
-                  <button
-                    type="button"
-                    onClick={next}
-                    className="rounded-xl bg-blue-600 px-5 py-2 text-sm font-bold text-white hover:bg-blue-700 cursor-pointer"
-                  >
-                    {idx + 1 >= round.length ? 'Finish Round' : 'Next →'}
-                  </button>
-                </div>
-              </div>
-            )}
+                  {opt}
+                </button>
+              ))}
+            </div>
           </div>
         )
       )}
