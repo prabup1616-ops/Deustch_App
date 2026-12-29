@@ -1117,14 +1117,22 @@ app.get('/data/:file', (c) => {
 });
 
 // Production static SPA serving (web/dist)
+// Always revalidate HTML so browsers never keep a stale cached bundle after a deploy.
 if (fs.existsSync(WEB_DIST_DIR)) {
   const relDist = path.relative(process.cwd(), WEB_DIST_DIR);
-  app.use('/*', serveStatic({ root: relDist }));
-  app.get('*', (c) => {
+  const sendIndex = (c: { header: (k: string, v: string) => void; html: (b: string) => Response | Promise<Response> }) => {
     const indexPath = path.join(WEB_DIST_DIR, 'index.html');
-    if (fs.existsSync(indexPath)) return c.html(fs.readFileSync(indexPath, 'utf8'));
-    return c.text('Not found', 404);
+    if (!fs.existsSync(indexPath)) return new Response('Not found', { status: 404 });
+    c.header('Cache-Control', 'no-store, no-cache, must-revalidate');
+    return c.html(fs.readFileSync(indexPath, 'utf8'));
+  };
+  app.get('/', sendIndex);
+  app.use('/assets/*', async (c, next) => {
+    await next();
+    c.header('Cache-Control', 'public, max-age=31536000, immutable');
   });
+  app.use('/*', serveStatic({ root: relDist }));
+  app.get('*', sendIndex);
 }
 
 const port = Number(process.env.PORT || 3001);
