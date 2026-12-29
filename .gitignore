@@ -9,3 +9,5 @@ env/
 .streamlit/secrets.toml
 .neon
 node_modules/
+api/dist/
+web/dist/

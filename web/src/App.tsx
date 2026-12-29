@@ -1,0 +1,186 @@
+import { useEffect, useState } from 'react';
+import { api } from './api';
+import type { PublicUser, QuotaStatus, ViewId } from './types';
+import { LoginView } from './views/LoginView';
+import { HomeView } from './views/HomeView';
+import { PronounQuizView } from './views/PronounQuizView';
+import { GenderQuizView } from './views/GenderQuizView';
+import { ChecklistView } from './views/ChecklistView';
+import { GrammarChartView } from './views/GrammarChartView';
+import { LiveFriendView } from './views/LiveFriendView';
+
+const NAV_ITEMS: { id: ViewId; label: string; icon: string }[] = [
+  { id: 'live_friend', label: 'Live German Friend', icon: '🎙️' },
+  { id: 'pronoun_quiz', label: 'Pronoun Quiz', icon: '🎯' },
+  { id: 'gender_quiz', label: 'Gender Quiz', icon: '🏷️' },
+  { id: 'checklist', label: 'Topics Checklist', icon: '📋' },
+  { id: 'chart', label: 'Grammar Chart', icon: '📚' },
+];
+
+export default function App() {
+  const [user, setUser] = useState<PublicUser | null>(null);
+  const [quota, setQuota] = useState<QuotaStatus | null>(null);
+  const [checking, setChecking] = useState(true);
+  const [view, setView] = useState<ViewId>('home');
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    api
+      .me()
+      .then((res) => {
+        setUser(res.user);
+        if (res.quota) setQuota(res.quota);
+      })
+      .catch(() => setUser(null))
+      .finally(() => setChecking(false));
+  }, []);
+
+  function navigate(next: ViewId) {
+    setView(next);
+    setDrawerOpen(false);
+    window.scrollTo({ top: 0 });
+  }
+
+  async function handleLogout() {
+    await api.logout().catch(() => {});
+    setUser(null);
+    setQuota(null);
+    setView('home');
+    setDrawerOpen(false);
+  }
+
+  if (checking) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-sm text-slate-500">
+        Loading Deutsch Buddy...
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <LoginView
+        onAuth={(u, q) => {
+          setUser(u);
+          setQuota(q);
+          setView('home');
+        }}
+      />
+    );
+  }
+
+  // Dynamic menu: never show the current view, and on Home hide Live German Friend (already shown on Home)
+  const visibleMenu = NAV_ITEMS.filter((item) => {
+    if (item.id === view) return false;
+    if (view === 'home' && item.id === 'live_friend') return false;
+    return true;
+  });
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      {/* Single-line header: Menu | Title | Avatar + Logout */}
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:px-5">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen((o) => !o)}
+              aria-label="Toggle menu"
+              className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer"
+            >
+              <span aria-hidden="true">☰</span>
+              <span>Menu</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate('home')}
+              className="truncate text-sm sm:text-base font-extrabold text-slate-900 hover:text-blue-700 cursor-pointer"
+            >
+              German B1 Master Hub
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <div
+              title={`${user.name} (${user.role})`}
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-300 bg-slate-100 text-sm"
+            >
+              {user.avatar}
+            </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="Sign out"
+              aria-label="Sign out"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-300 bg-white text-sm text-slate-700 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-300 cursor-pointer"
+            >
+              ⎋
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Flat left-side slide-out drawer */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-40 flex">
+          <nav
+            aria-label="Modules"
+            className="w-64 max-w-[80vw] h-full bg-white border-r border-slate-200 p-4 flex flex-col gap-1.5"
+          >
+            <div className="flex items-center justify-between pb-3 mb-2 border-b border-slate-100">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Modules
+              </span>
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(false)}
+                aria-label="Close menu"
+                className="h-7 w-7 rounded-md text-slate-500 hover:bg-slate-100 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+            {visibleMenu.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => navigate(item.id)}
+                className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-slate-800 hover:bg-slate-100 cursor-pointer"
+              >
+                <span>{item.icon}</span>
+                <span>{item.label}</span>
+              </button>
+            ))}
+            {quota && !quota.unlimited && (
+              <div className="mt-auto pt-3 border-t border-slate-100 text-[11px] text-slate-500">
+                Daily demo time left:{' '}
+                <strong className="text-slate-700">
+                  {Math.floor(quota.seconds_remaining / 60)}:
+                  {String(quota.seconds_remaining % 60).padStart(2, '0')}
+                </strong>
+              </div>
+            )}
+          </nav>
+          <button
+            type="button"
+            aria-label="Close menu backdrop"
+            onClick={() => setDrawerOpen(false)}
+            className="flex-1 bg-slate-900/30 cursor-default"
+          />
+        </div>
+      )}
+
+      <main className="mx-auto max-w-6xl px-3 sm:px-5 py-5">
+        {view === 'home' && <HomeView user={user} onNavigate={navigate} />}
+        {view === 'pronoun_quiz' && <PronounQuizView user={user} />}
+        {view === 'gender_quiz' && <GenderQuizView user={user} />}
+        {view === 'checklist' && <ChecklistView user={user} />}
+        {view === 'chart' && <GrammarChartView />}
+        {view === 'live_friend' && (
+          <LiveFriendView user={user} quota={quota} onQuotaUpdate={setQuota} />
+        )}
+      </main>
+    </div>
+  );
+}

@@ -1,0 +1,27 @@
+# Single-container build for Phase 1 React SPA + Hono API (keeps existing Streamlit Dockerfile untouched until cutover)
+FROM node:24-slim AS build
+WORKDIR /app
+
+COPY web/package*.json ./web/
+RUN cd web && npm ci
+COPY web ./web
+RUN cd web && npm run build
+
+COPY api/package*.json ./api/
+RUN cd api && npm ci
+COPY api ./api
+RUN cd api && npm run build
+
+FROM node:24-slim
+WORKDIR /app
+ENV NODE_ENV=production PORT=3001
+
+COPY api/package*.json ./api/
+RUN cd api && npm ci --omit=dev
+COPY --from=build /app/api/dist ./api/dist
+COPY --from=build /app/web/dist ./web/dist
+COPY data ./data
+COPY static/templates/live_friend.html ./static/templates/live_friend.html
+
+EXPOSE 3001
+CMD ["node", "api/dist/index.js"]
