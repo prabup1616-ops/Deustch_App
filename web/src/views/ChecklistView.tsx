@@ -82,7 +82,7 @@ export function ChecklistView({ user }: { user: PublicUser }) {
       <div className="ui-card p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-xl font-extrabold">📋 B1 Topics Checklist</h2>
+            <h2 className="text-xl font-extrabold">📋 B1 Syllabus Tracker</h2>
             <p className="text-xs text-slate-500">
               Select a level below and check off each topic as you finish it.
             </p>

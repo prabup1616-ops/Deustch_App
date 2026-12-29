@@ -18,7 +18,7 @@ const NAV_ITEMS: { id: ViewId; label: string; icon: string; tutorOnly?: boolean;
   { id: 'lsrw', label: 'Practice for Exam (LSRW)', icon: '🎯' },
   { id: 'pronoun_quiz', label: 'Pronoun Quiz', icon: '📝' },
   { id: 'gender_quiz', label: 'Gender Quiz', icon: '🏷️' },
-  { id: 'checklist', label: 'Topics Checklist', icon: '📋' },
+  { id: 'checklist', label: 'B1 Syllabus Tracker', icon: '📋' },
   { id: 'progress', label: 'Progress', icon: '📊' },
   { id: 'chart', label: 'Grammar Chart', icon: '📚' },
   { id: 'tutor', label: 'Tutor Dashboard', icon: '🏫', tutorOnly: true },

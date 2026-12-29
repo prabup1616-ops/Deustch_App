@@ -27,8 +27,8 @@ const EXTRA_CARDS: {
   {
     id: 'checklist',
     icon: '📋',
-    title: 'Topics Checklist',
-    desc: 'Track 110 Goethe B1 topics with instant sync.',
+    title: 'B1 Syllabus Tracker',
+    desc: 'Check off all 110 A2/B1 exam topics and see what is left.',
     accentVar: 'var(--c-modules-checklist)',
     softVar: 'var(--c-modules-checklistSoft)',
   },
