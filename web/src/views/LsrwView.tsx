@@ -124,8 +124,16 @@ export function LsrwView() {
     const clean = raw.trim();
     if (!clean) return;
     if (topics.some((t) => t.toLowerCase() === clean.toLowerCase())) return;
-    setTopics((prev) => [...prev, clean]);
-    api.addLsrwTopic(clean).catch(() => {});
+    setError('');
+    setLoading(true);
+    try {
+      await api.addLsrwTopic(clean);
+      setTopics((prev) => [...prev, clean]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not add topic.');
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function removeTopic(t: string) {

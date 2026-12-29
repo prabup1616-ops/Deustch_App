@@ -187,3 +187,19 @@ export function extractScoreOutOf10(feedback: string): number {
   if (!m) return 5;
   return Math.max(0, Math.min(10, Number.parseInt(m[1], 10)));
 }
+
+/** Checks if a custom topic is relevant to German language learning. Fails open on API errors. */
+export async function isGermanLearningTopic(apiKey: string, topic: string): Promise<boolean> {
+  const sys =
+    'You are a strict topic validator for a German (Deutsch A1–B2 / Goethe B1) language learning app. ' +
+    'Return ONLY JSON: {"valid": true} or {"valid": false}. ' +
+    'Mark valid=true for German grammar, vocabulary themes, everyday conversation/exam topics (e.g., travel, housing, job interview, health, Passiv, Dativ, Konjunktiv II, Relativsätze, ordering food, shopping, media, environment, fake news). ' +
+    'Mark valid=false for gibberish, random keyboard smashes, unrelated domains (coding, crypto, math homework, hacking, adult/spam/insults, celebrity gossip, asking general chatbot questions).';
+  try {
+    const raw = await callGemini(apiKey, `Topic: "${topic}"`, sys, true);
+    const parsed = parseJson(raw) as { valid?: unknown };
+    return Boolean(parsed?.valid);
+  } catch {
+    return true;
+  }
+}

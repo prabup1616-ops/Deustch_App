@@ -27,7 +27,9 @@ import {
   evaluateWriting,
   extractScoreOutOf10,
   generateLsrwExercise,
+  isGermanLearningTopic,
 } from './gemini.js';
+import { isObviousJunkTopic, nextStrikeState } from './topicGuard.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '../..');
@@ -570,13 +572,135 @@ app.get('/api/lsrw/topics', async (c) => {
   return c.json({ topics, cached });
 });
 
+// Load known B1 syllabus topics once so valid syllabus picks skip AI checks (0 ms)
+const KNOWN_SYLLABUS_TOPICS = new Set<string>();
+try {
+  const sylRaw = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'b1_syllabus.json'), 'utf8')) as {
+    parts?: { categories?: { topics?: { label?: string; lsrw_topic?: string }[] }[] }[];
+  };
+  for (const part of sylRaw.parts || []) {
+    for (const cat of part.categories || []) {
+      for (const t of cat.topics || []) {
+        if (t.label) KNOWN_SYLLABUS_TOPICS.add(t.label.trim().toLowerCase());
+        if (t.lsrw_topic) KNOWN_SYLLABUS_TOPICS.add(t.lsrw_topic.trim().toLowerCase());
+      }
+    }
+  }
+} catch {
+  // Ignore if syllabus file missing
+}
+
+let guardTableReady = false;
+async function ensureGuardTable() {
+  if (guardTableReady || !pool) return;
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS topic_guard_strikes (
+      ip_address VARCHAR(64) PRIMARY KEY,
+      strikes INT NOT NULL DEFAULT 0,
+      blocked_until BIGINT NOT NULL DEFAULT 0,
+      last_strike_at BIGINT NOT NULL DEFAULT 0
+    )
+  `);
+  guardTableReady = true;
+}
+
+async function getActiveIpBlock(ip: string): Promise<number> {
+  if (!pool) return 0;
+  await ensureGuardTable();
+  const r = await pool.query('SELECT blocked_until FROM topic_guard_strikes WHERE ip_address = $1', [
+    ip,
+  ]);
+  const until = Number(r.rows[0]?.blocked_until || 0);
+  return until > Date.now() ? until : 0;
+}
+
+async function recordInvalidTopicStrike(ip: string, playerId: string, topic: string) {
+  const now = Date.now();
+  let prev = { strikes: 0, blockedUntil: 0, lastStrikeAt: 0 };
+  if (pool) {
+    await ensureGuardTable();
+    const r = await pool.query(
+      'SELECT strikes, blocked_until, last_strike_at FROM topic_guard_strikes WHERE ip_address = $1',
+      [ip]
+    );
+    if (r.rows[0]) {
+      prev = {
+        strikes: Number(r.rows[0].strikes || 0),
+        blockedUntil: Number(r.rows[0].blocked_until || 0),
+        lastStrikeAt: Number(r.rows[0].last_strike_at || 0),
+      };
+    }
+  }
+  const outcome = nextStrikeState(prev, now);
+  if (pool) {
+    await pool.query(
+      `INSERT INTO topic_guard_strikes (ip_address, strikes, blocked_until, last_strike_at)
+       VALUES ($1, $2, $3, $4)
+       ON CONFLICT (ip_address) DO UPDATE
+       SET strikes = EXCLUDED.strikes, blocked_until = EXCLUDED.blocked_until, last_strike_at = EXCLUDED.last_strike_at`,
+      [ip, outcome.next.strikes, outcome.next.blockedUntil, outcome.next.lastStrikeAt]
+    );
+    await pool
+      .query(
+        `INSERT INTO flagged_questions (player_id, module, topic, question_preview, note, status)
+         VALUES ($1, 'topic_guard', $2, $3, $4, 'open')`,
+        [playerId, topic.slice(0, 200), `Strike ${outcome.next.strikes} (${ip})`, outcome.action]
+      )
+      .catch(() => {});
+  }
+  return outcome;
+}
+
 app.post('/api/lsrw/topics', async (c) => {
   const user = verifySession(getCookie(c, SESSION_COOKIE));
   if (!user) return c.json({ error: 'Unauthorized' }, 401);
   if (!pool) return c.json({ ok: false }, 503);
+  const ip = getClientIp(c.req.raw.headers);
+
+  if (!user.is_master) {
+    const blockedUntil = await getActiveIpBlock(ip);
+    if (blockedUntil > 0) {
+      const mins = Math.max(1, Math.ceil((blockedUntil - Date.now()) / 60_000));
+      return c.json(
+        {
+          error: `Your IP is temporarily blocked for ${mins} more minute(s) due to repeated irrelevant topics.`,
+          guard: 'block',
+        },
+        429
+      );
+    }
+  }
+
   const body = await c.req.json().catch(() => ({}));
   const topic = String(body.topic || '').trim().slice(0, 200);
   if (!topic) return c.json({ error: 'Topic is required.' }, 400);
+
+  // Validate custom topics (skip AI check for known B1 syllabus topics)
+  if (!KNOWN_SYLLABUS_TOPICS.has(topic.toLowerCase())) {
+    let valid = !isObviousJunkTopic(topic);
+    if (valid) {
+      const apiKey = String(body.apiKey || '').trim() || (process.env.GEMINI_API_KEY || '').trim();
+      if (apiKey) valid = await isGermanLearningTopic(apiKey, topic);
+    }
+    if (!valid) {
+      if (user.is_master) {
+        return c.json(
+          {
+            error:
+              'Flagged: Please enter a relevant topic about German language learning (master accounts are exempt from IP blocking).',
+            guard: 'flag',
+          },
+          400
+        );
+      }
+      const outcome = await recordInvalidTopicStrike(ip, user.player_id, topic);
+      return c.json(
+        { error: outcome.message, guard: outcome.action },
+        outcome.action === 'block' ? 429 : 400
+      );
+    }
+  }
+
   await pool.query(
     'INSERT INTO learned_topics (player_id, topic) VALUES ($1, $2) ON CONFLICT (player_id, topic) DO NOTHING',
     [user.player_id, topic]
@@ -602,6 +726,16 @@ const LSRW_MODULES = new Set(['reading', 'writing', 'listening_easy', 'listening
 app.post('/api/lsrw/generate', async (c) => {
   const user = verifySession(getCookie(c, SESSION_COOKIE));
   if (!user) return c.json({ error: 'Unauthorized' }, 401);
+  if (!user.is_master) {
+    const blockedUntil = await getActiveIpBlock(getClientIp(c.req.raw.headers));
+    if (blockedUntil > 0) {
+      const mins = Math.max(1, Math.ceil((blockedUntil - Date.now()) / 60_000));
+      return c.json(
+        { error: `Your IP is temporarily blocked for ${mins} more minute(s) due to repeated irrelevant topics.` },
+        429
+      );
+    }
+  }
   const body = await c.req.json().catch(() => ({}));
   const mod = String(body.module || 'reading');
   if (!LSRW_MODULES.has(mod)) return c.json({ error: 'Invalid module.' }, 400);
