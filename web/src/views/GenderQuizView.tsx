@@ -118,7 +118,7 @@ export function GenderQuizView({ user }: { user: PublicUser }) {
         <div className="ui-card p-6 text-center">
           <p className="text-sm text-slate-600 mb-4">
             Pick <strong>der</strong>, <strong>die</strong>, or <strong>das</strong> for {ROUND_SIZE}{' '}
-            nouns ({SECONDS_PER_Q}s per question — answers revealed at the end).
+            nouns · {SECONDS_PER_Q}s per question
           </p>
           <button
             type="button"

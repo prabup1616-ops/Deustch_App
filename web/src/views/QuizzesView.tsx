@@ -10,7 +10,7 @@ export function QuizzesView({ user }: { user: PublicUser }) {
 
   return (
     <div className="space-y-5">
-      <div className="ui-card p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="ui-card p-5 flex flex-col items-center text-center gap-3">
         <div>
           <h2 className="text-xl font-extrabold">🧠 Quizzes</h2>
           <p className="text-xs mt-0.5" style={{ color: 'var(--c-text-secondary)' }}>
@@ -18,7 +18,7 @@ export function QuizzesView({ user }: { user: PublicUser }) {
           </p>
         </div>
 
-        <label className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 shrink-0">
+        <label className="flex flex-col items-center gap-1.5 w-full max-w-xs">
           <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--c-text-muted)' }}>
             Quiz Type
           </span>
@@ -26,7 +26,7 @@ export function QuizzesView({ user }: { user: PublicUser }) {
             value={selected}
             onChange={(e) => setSelected(e.target.value as QuizKind)}
             aria-label="Select quiz"
-            className="rounded-xl px-4 py-2.5 text-sm font-bold min-w-[240px]"
+            className="w-full rounded-xl px-4 py-2.5 text-sm font-bold text-center"
           >
             <option value="pronoun">📝 Pronoun Quiz (Possessivartikel)</option>
             <option value="gender">🏷️ Gender Quiz (der / die / das)</option>

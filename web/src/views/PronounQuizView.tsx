@@ -141,7 +141,7 @@ export function PronounQuizView({ user }: { user: PublicUser }) {
       {round.length === 0 ? (
         <div className="ui-card p-6 text-center">
           <p className="text-sm text-slate-600 mb-4">
-            {ROUND_SIZE} questions · {SECONDS_PER_Q}s per question — answers revealed at the end.
+            {ROUND_SIZE} questions · {SECONDS_PER_Q}s per question
           </p>
           <button
             type="button"
