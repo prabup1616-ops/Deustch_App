@@ -114,7 +114,12 @@ export function PronounQuizView({ user }: { user: PublicUser }) {
             value={caseFilter}
             onChange={(e) => setCaseFilter(e.target.value)}
             aria-label="Filter by case"
-            className="rounded-lg px-3 py-1.5 text-xs font-semibold"
+            className="rounded-xl px-4 py-2 text-xs font-extrabold shadow-sm"
+            style={{
+              backgroundColor: 'var(--c-modules-pronounSoft)',
+              border: '2px solid var(--c-modules-pronoun)',
+              color: 'var(--c-modules-pronoun)',
+            }}
           >
             {cases.map((c) => (
               <option key={c} value={c}>
@@ -128,7 +133,12 @@ export function PronounQuizView({ user }: { user: PublicUser }) {
               value={lang}
               onChange={(e) => setLang(e.target.value as 'de_en' | 'te' | 'kn')}
               aria-label="Prompt language"
-              className="rounded-lg px-3 py-1.5 text-xs font-semibold"
+              className="rounded-xl px-4 py-2 text-xs font-extrabold shadow-sm"
+              style={{
+                backgroundColor: 'var(--c-modules-quizzesSoft)',
+                border: '2px solid var(--c-modules-quizzes)',
+                color: 'var(--c-text-primary)',
+              }}
             >
               <option value="de_en">English / German</option>
               <option value="te">Telugu</option>

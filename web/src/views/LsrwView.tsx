@@ -55,7 +55,6 @@ export function LsrwView() {
   const [topics, setTopics] = useState<string[]>([]);
   const [cachedMap, setCachedMap] = useState<Record<string, string[]>>({});
   const [syllabusOpts, setSyllabusOpts] = useState<string[]>([]);
-  const [ownApiKey, setOwnApiKey] = useState('');
   const [activeMod, setActiveMod] = useState<ModKey | 'history'>('reading');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -154,7 +153,6 @@ export function LsrwView() {
         module: mod,
         topics,
         force,
-        apiKey: ownApiKey.trim() || undefined,
       });
       if (mod === 'reading') {
         setReading(res.data as ReadingData);
@@ -254,7 +252,6 @@ export function LsrwView() {
         promptData: writing,
         userText: writingText,
         topics,
-        apiKey: ownApiKey.trim() || undefined,
       });
       setWritingFeedback(res.feedback);
       setWritingScore(res.score);
@@ -311,7 +308,6 @@ export function LsrwView() {
         typedText: speakText.trim() || undefined,
         audioBase64: audioBase64 || undefined,
         audioMime: audioMime || undefined,
-        apiKey: ownApiKey.trim() || undefined,
       });
       setSpeakFeedback(res.feedback);
       setSpeakScore(res.score);
@@ -367,20 +363,11 @@ export function LsrwView() {
           )}
         </div>
 
-        <div className="grid gap-2 sm:grid-cols-[1fr_220px]">
-          <TopicCombobox
-            options={syllabusOpts}
-            placeholder="Search B1 topic or type a new one..."
-            onSelect={(t) => addTopic(t)}
-          />
-          <input
-            type="password"
-            value={ownApiKey}
-            onChange={(e) => setOwnApiKey(e.target.value)}
-            placeholder="Own Gemini key (optional)"
-            className="rounded-lg px-3 py-2 text-xs ui-input"
-          />
-        </div>
+        <TopicCombobox
+          options={syllabusOpts}
+          placeholder="Search B1 topic or type a new one..."
+          onSelect={(t) => addTopic(t)}
+        />
       </div>
 
       {/* Module Tabs */}

@@ -19,7 +19,6 @@ export function LiveFriendView({
   const [scenarioId, setScenarioId] = useState('free_talk');
   const [customTopic, setCustomTopic] = useState('');
   const [gentle, setGentle] = useState(true);
-  const [ownApiKey, setOwnApiKey] = useState('');
   const [templateHtml, setTemplateHtml] = useState('');
   const [srcDoc, setSrcDoc] = useState('');
   const [activePersona, setActivePersona] = useState('');
@@ -40,12 +39,12 @@ export function LiveFriendView({
 
   // Tick shared demo quota every 30s while a live call is open
   useEffect(() => {
-    if (!srcDoc || user.is_master || ownApiKey.trim()) return;
+    if (!srcDoc || user.is_master) return;
     const id = window.setInterval(() => {
       api.quotaTick(30).then(onQuotaUpdate).catch(() => {});
     }, 30_000);
     return () => window.clearInterval(id);
-  }, [srcDoc, user.is_master, ownApiKey, onQuotaUpdate]);
+  }, [srcDoc, user.is_master, onQuotaUpdate]);
 
   async function startCall() {
     setError('');
@@ -63,7 +62,6 @@ export function LiveFriendView({
         scenarioId,
         gentleCorrections: gentle,
         customTopic,
-        apiKey: ownApiKey.trim() || undefined,
       });
       const safeJson = JSON.stringify(session).replace(/<\//g, '<\\/');
       setSrcDoc(html.replace('{{SESSION_CONFIG_JSON}}', safeJson));
@@ -127,7 +125,7 @@ export function LiveFriendView({
             {Math.floor(quota.seconds_remaining / 60)}:
             {String(quota.seconds_remaining % 60).padStart(2, '0')}
           </strong>
-          . Optionally paste your own Gemini API key below for unlimited private calls.
+          .
         </div>
       )}
 
@@ -194,19 +192,6 @@ export function LiveFriendView({
             />
           </div>
         )}
-
-        <div className="sm:col-span-2">
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
-            Your Own Gemini API Key (optional — stays in browser memory only)
-          </label>
-          <input
-            type="password"
-            value={ownApiKey}
-            onChange={(e) => setOwnApiKey(e.target.value)}
-            placeholder="Leave empty to use shared demo key"
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
-          />
-        </div>
 
         <label className="sm:col-span-2 flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
           <input

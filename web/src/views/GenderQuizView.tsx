@@ -105,7 +105,12 @@ export function GenderQuizView({ user }: { user: PublicUser }) {
             value={lang}
             onChange={(e) => setLang(e.target.value as 'en' | 'te' | 'kn')}
             aria-label="Meaning language"
-            className="rounded-lg px-3 py-1.5 text-xs font-semibold"
+            className="rounded-xl px-4 py-2 text-xs font-extrabold shadow-sm"
+            style={{
+              backgroundColor: 'var(--c-modules-quizzesSoft)',
+              border: '2px solid var(--c-modules-quizzes)',
+              color: 'var(--c-text-primary)',
+            }}
           >
             <option value="en">English</option>
             <option value="te">Telugu</option>
