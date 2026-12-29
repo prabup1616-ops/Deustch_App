@@ -5,6 +5,7 @@ import { LoginView } from './views/LoginView';
 import { HomeView } from './views/HomeView';
 import { PronounQuizView } from './views/PronounQuizView';
 import { GenderQuizView } from './views/GenderQuizView';
+import { QuizzesView } from './views/QuizzesView';
 import { ChecklistView } from './views/ChecklistView';
 import { GrammarChartView } from './views/GrammarChartView';
 import { LiveFriendView } from './views/LiveFriendView';
@@ -16,8 +17,7 @@ import { MasterView } from './views/MasterView';
 const NAV_ITEMS: { id: ViewId; label: string; icon: string; tutorOnly?: boolean; masterOnly?: boolean }[] = [
   { id: 'live_friend', label: 'Live German Friend', icon: '🎙️' },
   { id: 'lsrw', label: 'Practice for Exam (LSRW)', icon: '🎯' },
-  { id: 'pronoun_quiz', label: 'Pronoun Quiz', icon: '📝' },
-  { id: 'gender_quiz', label: 'Gender Quiz', icon: '🏷️' },
+  { id: 'quizzes', label: 'Quizzes', icon: '🧠' },
   { id: 'checklist', label: 'B1 Syllabus Tracker', icon: '📋' },
   { id: 'progress', label: 'Progress', icon: '📊' },
   { id: 'chart', label: 'Grammar Chart', icon: '📚' },
@@ -28,6 +28,7 @@ const NAV_ITEMS: { id: ViewId; label: string; icon: string; tutorOnly?: boolean;
 const VIEW_THEME: Partial<Record<ViewId, string>> = {
   live_friend: 'mod-live',
   lsrw: 'mod-lsrw',
+  quizzes: 'mod-quizzes',
   pronoun_quiz: 'mod-pronoun',
   gender_quiz: 'mod-gender',
   checklist: 'mod-checklist',
@@ -220,6 +221,7 @@ export default function App() {
           ) : (
             <div className={`mod-shell ${VIEW_THEME[view] || ''}`}>
               {view === 'lsrw' && <LsrwView />}
+              {view === 'quizzes' && <QuizzesView user={user} />}
               {view === 'pronoun_quiz' && <PronounQuizView user={user} />}
               {view === 'gender_quiz' && <GenderQuizView user={user} />}
               {view === 'checklist' && <ChecklistView user={user} />}

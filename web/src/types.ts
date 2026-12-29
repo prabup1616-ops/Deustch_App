@@ -2,6 +2,7 @@ export type ViewId =
   | 'home'
   | 'live_friend'
   | 'lsrw'
+  | 'quizzes'
   | 'pronoun_quiz'
   | 'gender_quiz'
   | 'checklist'
