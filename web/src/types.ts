@@ -1,10 +1,14 @@
 export type ViewId =
   | 'home'
   | 'live_friend'
+  | 'lsrw'
   | 'pronoun_quiz'
   | 'gender_quiz'
   | 'checklist'
-  | 'chart';
+  | 'chart'
+  | 'progress'
+  | 'tutor'
+  | 'master';
 
 export interface PublicUser {
   player_id: string;

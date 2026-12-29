@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,6 +22,12 @@ import {
   FRIEND_SCENARIOS,
   createLiveFriendToken,
 } from './liveFriend.js';
+import {
+  evaluateSpeaking,
+  evaluateWriting,
+  extractScoreOutOf10,
+  generateLsrwExercise,
+} from './gemini.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '../..');
@@ -508,6 +515,587 @@ app.post('/api/live-friend/token', async (c) => {
     console.error('live-friend token error:', err);
     return c.json({ error: 'Could not start the voice call right now.' }, 500);
   }
+});
+
+// ============================================================================
+// PHASE 2: LSRW (Lesen / Schreiben / Hören / Sprechen)
+// ============================================================================
+
+async function resolveAiKey(user: PublicUser, headers: Headers, userKey: string): Promise<{ apiKey?: string; error?: string; status?: number }> {
+  const own = userKey.trim();
+  if (own) return { apiKey: own };
+  if (!user.is_master) {
+    const quota = await getQuotaStatus(getClientIp(headers), user);
+    if (quota.limit_exceeded) {
+      return { error: 'Daily 30-minute shared demo limit reached. Please enter your own Gemini API key.', status: 429 };
+    }
+  }
+  const shared = (process.env.GEMINI_API_KEY || '').trim();
+  if (!shared) return { error: 'No Gemini API key is configured. Please enter your own key.', status: 400 };
+  return { apiKey: shared };
+}
+
+function lsrwErrorStatus(err: unknown): { msg: string; status: 401 | 429 | 500 } {
+  const raw = err instanceof Error ? err.message : String(err);
+  if (/429|quota|resource_exhausted/i.test(raw)) {
+    return { msg: 'AI rate limit reached. Wait a moment or enter your own Gemini API key.', status: 429 };
+  }
+  if (/api.?key|unauthenticated|invalid/i.test(raw)) {
+    return { msg: 'Gemini API key could not be verified.', status: 401 };
+  }
+  return { msg: 'Could not generate right now. Please try again.', status: 500 };
+}
+
+app.get('/api/lsrw/topics', async (c) => {
+  const user = verifySession(getCookie(c, SESSION_COOKIE));
+  if (!user) return c.json({ error: 'Unauthorized' }, 401);
+  if (!pool) return c.json({ topics: [], cached: {} });
+  const r = await pool.query(
+    'SELECT topic, added_at FROM learned_topics WHERE player_id = $1 ORDER BY added_at ASC',
+    [user.player_id]
+  );
+  const topics = r.rows.map((row) => String(row.topic)).filter(Boolean);
+  const cached: Record<string, string[]> = {};
+  if (topics.length > 0) {
+    const cRes = await pool.query(
+      'SELECT LOWER(topic) AS t, LOWER(module) AS m FROM exercise_bank WHERE LOWER(topic) = ANY($1) GROUP BY LOWER(topic), LOWER(module)',
+      [topics.map((t) => t.toLowerCase())]
+    );
+    for (const row of cRes.rows) {
+      const k = String(row.t);
+      if (!cached[k]) cached[k] = [];
+      cached[k].push(String(row.m));
+    }
+  }
+  return c.json({ topics, cached });
+});
+
+app.post('/api/lsrw/topics', async (c) => {
+  const user = verifySession(getCookie(c, SESSION_COOKIE));
+  if (!user) return c.json({ error: 'Unauthorized' }, 401);
+  if (!pool) return c.json({ ok: false }, 503);
+  const body = await c.req.json().catch(() => ({}));
+  const topic = String(body.topic || '').trim().slice(0, 200);
+  if (!topic) return c.json({ error: 'Topic is required.' }, 400);
+  await pool.query(
+    'INSERT INTO learned_topics (player_id, topic) VALUES ($1, $2) ON CONFLICT (player_id, topic) DO NOTHING',
+    [user.player_id, topic]
+  );
+  return c.json({ ok: true, topic });
+});
+
+app.delete('/api/lsrw/topics', async (c) => {
+  const user = verifySession(getCookie(c, SESSION_COOKIE));
+  if (!user) return c.json({ error: 'Unauthorized' }, 401);
+  if (!pool) return c.json({ ok: false }, 503);
+  const topic = String(c.req.query('topic') || '').trim();
+  if (!topic) return c.json({ error: 'Topic is required.' }, 400);
+  await pool.query('DELETE FROM learned_topics WHERE player_id = $1 AND LOWER(topic) = LOWER($2)', [
+    user.player_id,
+    topic,
+  ]);
+  return c.json({ ok: true });
+});
+
+const LSRW_MODULES = new Set(['reading', 'writing', 'listening_easy', 'listening_real', 'speaking']);
+
+app.post('/api/lsrw/generate', async (c) => {
+  const user = verifySession(getCookie(c, SESSION_COOKIE));
+  if (!user) return c.json({ error: 'Unauthorized' }, 401);
+  const body = await c.req.json().catch(() => ({}));
+  const mod = String(body.module || 'reading');
+  if (!LSRW_MODULES.has(mod)) return c.json({ error: 'Invalid module.' }, 400);
+  const rawTopics = Array.isArray(body.topics) ? body.topics : [String(body.topic || '')];
+  const topics = rawTopics.map((t: unknown) => String(t).trim()).filter(Boolean).slice(0, 6);
+  if (topics.length === 0) return c.json({ error: 'Please select or add at least one topic.' }, 400);
+  const cacheKey = topics.join(', ');
+  const force = Boolean(body.force);
+
+  // Instant SQL cache check (0ms vs Gemini call)
+  if (!force && pool) {
+    const cached = await pool.query(
+      `SELECT exercise_data FROM exercise_bank
+       WHERE LOWER(module) = LOWER($1) AND LOWER(topic) = LOWER($2)
+       ORDER BY created_at DESC LIMIT 1`,
+      [mod, cacheKey]
+    );
+    if (cached.rows[0]?.exercise_data) {
+      return c.json({ data: cached.rows[0].exercise_data, cached: true });
+    }
+  }
+
+  const keyRes = await resolveAiKey(user, c.req.raw.headers, String(body.apiKey || ''));
+  if (!keyRes.apiKey) return c.json({ error: keyRes.error }, (keyRes.status || 400) as 400 | 429);
+
+  try {
+    const data = await generateLsrwExercise({
+      apiKey: keyRes.apiKey,
+      module: mod as 'reading' | 'writing' | 'listening_easy' | 'listening_real' | 'speaking',
+      topics,
+      exclude: Array.isArray(body.exclude) ? body.exclude.map(String) : [],
+      prior: Array.isArray(body.prior) ? body.prior.map(String) : [],
+    });
+    if (pool) {
+      await pool
+        .query('INSERT INTO exercise_bank (module, topic, exercise_data) VALUES ($1, $2, $3)', [
+          mod,
+          cacheKey,
+          JSON.stringify(data),
+        ])
+        .catch(() => {});
+    }
+    return c.json({ data, cached: false });
+  } catch (err) {
+    console.error('lsrw generate error:', err);
+    const e = lsrwErrorStatus(err);
+    return c.json({ error: e.msg }, e.status);
+  }
+});
+
+app.post('/api/lsrw/evaluate-writing', async (c) => {
+  const user = verifySession(getCookie(c, SESSION_COOKIE));
+  if (!user) return c.json({ error: 'Unauthorized' }, 401);
+  const body = await c.req.json().catch(() => ({}));
+  const userText = String(body.userText || '').trim();
+  if (userText.length < 10) return c.json({ error: 'Please write at least a couple of sentences first.' }, 400);
+  const topics = Array.isArray(body.topics) ? body.topics.map(String).filter(Boolean) : [];
+  const keyRes = await resolveAiKey(user, c.req.raw.headers, String(body.apiKey || ''));
+  if (!keyRes.apiKey) return c.json({ error: keyRes.error }, (keyRes.status || 400) as 400 | 429);
+
+  try {
+    const feedback = await evaluateWriting({
+      apiKey: keyRes.apiKey,
+      promptData: body.promptData || {},
+      userText,
+      topics,
+    });
+    const score = extractScoreOutOf10(feedback);
+    if (pool) {
+      await pool
+        .query(
+          `INSERT INTO lsrw_submissions (player_id, module, topic, prompt_data, user_submission, feedback, score, total)
+           VALUES ($1, 'writing', $2, $3, $4, $5, $6, 10)`,
+          [user.player_id, topics.join(', ').slice(0, 200), JSON.stringify(body.promptData || {}), userText, feedback, score]
+        )
+        .catch(() => {});
+    }
+    return c.json({ feedback, score, total: 10 });
+  } catch (err) {
+    console.error('evaluate-writing error:', err);
+    const e = lsrwErrorStatus(err);
+    return c.json({ error: e.msg }, e.status);
+  }
+});
+
+app.post('/api/lsrw/evaluate-speaking', async (c) => {
+  const user = verifySession(getCookie(c, SESSION_COOKIE));
+  if (!user) return c.json({ error: 'Unauthorized' }, 401);
+  const body = await c.req.json().catch(() => ({}));
+  const typedText = String(body.typedText || '').trim();
+  const audioBase64 = String(body.audioBase64 || '').trim();
+  if (!typedText && !audioBase64) {
+    return c.json({ error: 'Please record audio or type your spoken answer first.' }, 400);
+  }
+  const keyRes = await resolveAiKey(user, c.req.raw.headers, String(body.apiKey || ''));
+  if (!keyRes.apiKey) return c.json({ error: keyRes.error }, (keyRes.status || 400) as 400 | 429);
+
+  try {
+    const feedback = await evaluateSpeaking({
+      apiKey: keyRes.apiKey,
+      topic: String(body.topic || 'Allgemein'),
+      grammarFocus: String(body.grammarFocus || 'B1-Grammatik'),
+      typedText: typedText || undefined,
+      audioBase64: audioBase64 || undefined,
+      audioMime: String(body.audioMime || 'audio/webm'),
+    });
+    const score = extractScoreOutOf10(feedback);
+    if (pool) {
+      await pool
+        .query(
+          `INSERT INTO lsrw_submissions (player_id, module, topic, prompt_data, user_submission, feedback, score, total)
+           VALUES ($1, 'speaking', $2, $3, $4, $5, $6, 10)`,
+          [
+            user.player_id,
+            String(body.topic || 'Speaking').slice(0, 200),
+            JSON.stringify({ grammarFocus: body.grammarFocus || '' }),
+            typedText || '[audio recording]',
+            feedback,
+            score,
+          ]
+        )
+        .catch(() => {});
+    }
+    return c.json({ feedback, score, total: 10 });
+  } catch (err) {
+    console.error('evaluate-speaking error:', err);
+    const e = lsrwErrorStatus(err);
+    return c.json({ error: e.msg }, e.status);
+  }
+});
+
+app.get('/api/lsrw/submissions', async (c) => {
+  const user = verifySession(getCookie(c, SESSION_COOKIE));
+  if (!user) return c.json({ error: 'Unauthorized' }, 401);
+  if (!pool) return c.json({ items: [] });
+  const mod = c.req.query('module');
+  const r = mod
+    ? await pool.query(
+        `SELECT id, module, topic, score, total, feedback, user_submission, created_at
+         FROM lsrw_submissions WHERE player_id = $1 AND module = $2 ORDER BY created_at DESC LIMIT 20`,
+        [user.player_id, mod]
+      )
+    : await pool.query(
+        `SELECT id, module, topic, score, total, feedback, user_submission, created_at
+         FROM lsrw_submissions WHERE player_id = $1 ORDER BY created_at DESC LIMIT 20`,
+        [user.player_id]
+      );
+  return c.json({ items: r.rows });
+});
+
+app.post('/api/lsrw/submissions', async (c) => {
+  const user = verifySession(getCookie(c, SESSION_COOKIE));
+  if (!user) return c.json({ error: 'Unauthorized' }, 401);
+  if (!pool) return c.json({ ok: false }, 503);
+  const body = await c.req.json().catch(() => ({}));
+  const mod = String(body.module || 'reading').slice(0, 50);
+  const total = Math.max(1, Math.min(50, Math.floor(Number(body.total || 10))));
+  const score = Math.max(0, Math.min(total, Math.floor(Number(body.score || 0))));
+  await pool.query(
+    `INSERT INTO lsrw_submissions (player_id, module, topic, prompt_data, user_submission, feedback, score, total)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+    [
+      user.player_id,
+      mod,
+      String(body.topic || '').slice(0, 200),
+      JSON.stringify(body.promptData || {}),
+      String(body.userSubmission || ''),
+      String(body.feedback || ''),
+      score,
+      total,
+    ]
+  );
+  return c.json({ ok: true });
+});
+
+// ============================================================================
+// PHASE 2: PROGRESS / ANALYTICS
+// ============================================================================
+
+app.get('/api/progress', async (c) => {
+  const user = verifySession(getCookie(c, SESSION_COOKIE));
+  if (!user) return c.json({ error: 'Unauthorized' }, 401);
+  if (!pool) {
+    return c.json({
+      readiness_pct: 0,
+      modules: { reading: 0, writing: 0, listening: 0, speaking: 0 },
+      topics: [],
+      quizzes: { pronoun_avg: 0, pronoun_runs: 0, gender_avg: 0, gender_runs: 0 },
+      checklist: { done: 0, preparing: 0 },
+      recent_lsrw: [],
+    });
+  }
+
+  const [modRes, topicRes, quizRes, chkRes, recentRes] = await Promise.all([
+    pool.query(
+      `SELECT LOWER(module) AS m, ROUND(AVG(CASE WHEN total > 0 THEN (score::numeric / total) * 100 ELSE 0 END))::int AS pct, COUNT(*)::int AS cnt
+       FROM lsrw_submissions WHERE player_id = $1 GROUP BY LOWER(module)`,
+      [user.player_id]
+    ),
+    pool.query(
+      `SELECT topic, COUNT(*)::int AS attempts,
+              ROUND(AVG(CASE WHEN total > 0 THEN (score::numeric / total) * 100 ELSE 0 END))::int AS mean_pct,
+              MAX(created_at) AS last_at
+       FROM lsrw_submissions WHERE player_id = $1 AND topic <> ''
+       GROUP BY topic ORDER BY mean_pct ASC`,
+      [user.player_id]
+    ),
+    pool.query(
+      `SELECT category, COUNT(*)::int AS runs, ROUND(AVG(score::numeric), 2)::float AS avg_score
+       FROM player_scores WHERE player_id = $1 AND category IN ('pronoun', 'gender') GROUP BY category`,
+      [user.player_id]
+    ),
+    pool.query(
+      `SELECT status, COUNT(*)::int AS cnt FROM user_topic_checklist WHERE player_id = $1 GROUP BY status`,
+      [user.player_id]
+    ),
+    pool.query(
+      `SELECT id, module, topic, score, total, created_at
+       FROM lsrw_submissions WHERE player_id = $1 ORDER BY created_at DESC LIMIT 12`,
+      [user.player_id]
+    ),
+  ]);
+
+  const modMap = new Map<string, number>();
+  for (const r of modRes.rows) modMap.set(String(r.m), Number(r.pct || 0));
+  const listeningPct = Math.round(
+    ((modMap.get('listening') ?? modMap.get('listening_easy') ?? modMap.get('listening_real') ?? 0) +
+      (modMap.has('listening_easy') && modMap.has('listening_real')
+        ? modMap.get('listening_real')!
+        : modMap.get('listening') ?? modMap.get('listening_easy') ?? modMap.get('listening_real') ?? 0)) /
+      2
+  );
+  const modules = {
+    reading: modMap.get('reading') || 0,
+    writing: modMap.get('writing') || 0,
+    listening: listeningPct,
+    speaking: modMap.get('speaking') || 0,
+  };
+  const vals = Object.values(modules);
+  const readiness_pct = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+
+  const quizzes = { pronoun_avg: 0, pronoun_runs: 0, gender_avg: 0, gender_runs: 0 };
+  for (const r of quizRes.rows) {
+    if (r.category === 'pronoun') {
+      quizzes.pronoun_avg = Number(r.avg_score || 0);
+      quizzes.pronoun_runs = Number(r.runs || 0);
+    } else if (r.category === 'gender') {
+      quizzes.gender_avg = Number(r.avg_score || 0);
+      quizzes.gender_runs = Number(r.runs || 0);
+    }
+  }
+
+  const checklist = { done: 0, preparing: 0 };
+  for (const r of chkRes.rows) {
+    if (r.status === 'done') checklist.done = Number(r.cnt || 0);
+    if (r.status === 'preparing') checklist.preparing = Number(r.cnt || 0);
+  }
+
+  return c.json({
+    readiness_pct,
+    modules,
+    topics: topicRes.rows,
+    quizzes,
+    checklist,
+    recent_lsrw: recentRes.rows,
+  });
+});
+
+// ============================================================================
+// PHASE 2: TUTOR DASHBOARD (role: tutor | master)
+// ============================================================================
+
+app.get('/api/tutor/batches', async (c) => {
+  const user = verifySession(getCookie(c, SESSION_COOKIE));
+  if (!user || !user.is_tutor) return c.json({ error: 'Tutor access required.' }, 403);
+  if (!pool) return c.json({ batches: [] });
+  const r = user.is_master
+    ? await pool.query(
+        'SELECT batch_code, batch_name, tutor_id, assigned_topic, assigned_note, created_at FROM tutor_batches ORDER BY created_at DESC'
+      )
+    : await pool.query(
+        'SELECT batch_code, batch_name, tutor_id, assigned_topic, assigned_note, created_at FROM tutor_batches WHERE tutor_id = $1 ORDER BY created_at DESC',
+        [user.player_id]
+      );
+  return c.json({ batches: r.rows });
+});
+
+app.post('/api/tutor/batches', async (c) => {
+  const user = verifySession(getCookie(c, SESSION_COOKIE));
+  if (!user || !user.is_tutor) return c.json({ error: 'Tutor access required.' }, 403);
+  if (!pool) return c.json({ error: 'Database unavailable.' }, 503);
+  const body = await c.req.json().catch(() => ({}));
+  const name = String(body.batchName || '').trim().slice(0, 120);
+  if (!name) return c.json({ error: 'Batch name is required.' }, 400);
+  const rawCode = String(body.batchCode || '').trim().toUpperCase().replace(/\s+/g, '-');
+  const code = (rawCode || `B1-${crypto.randomBytes(2).toString('hex').toUpperCase()}`).slice(0, 40);
+  try {
+    await pool.query(
+      'INSERT INTO tutor_batches (batch_code, batch_name, tutor_id) VALUES ($1, $2, $3)',
+      [code, name, user.player_id]
+    );
+    return c.json({ ok: true, batch_code: code, batch_name: name }, 201);
+  } catch {
+    return c.json({ error: 'Could not create batch (join code may already exist).' }, 409);
+  }
+});
+
+app.post('/api/tutor/assign', async (c) => {
+  const user = verifySession(getCookie(c, SESSION_COOKIE));
+  if (!user || !user.is_tutor) return c.json({ error: 'Tutor access required.' }, 403);
+  if (!pool) return c.json({ error: 'Database unavailable.' }, 503);
+  const body = await c.req.json().catch(() => ({}));
+  const code = String(body.batchCode || '').trim().toUpperCase();
+  const topic = String(body.topic || '').trim().slice(0, 200);
+  const note = String(body.note || '').trim().slice(0, 500);
+  if (!code) return c.json({ error: 'Batch code is required.' }, 400);
+  const whereClause = user.is_master
+    ? 'WHERE UPPER(batch_code) = $3'
+    : 'WHERE UPPER(batch_code) = $3 AND tutor_id = $4';
+  const params = user.is_master ? [topic, note, code] : [topic, note, code, user.player_id];
+  await pool.query(
+    `UPDATE tutor_batches SET assigned_topic = $1, assigned_note = $2 ${whereClause}`,
+    params
+  );
+  return c.json({ ok: true });
+});
+
+app.get('/api/tutor/progress/:code', async (c) => {
+  const user = verifySession(getCookie(c, SESSION_COOKIE));
+  if (!user || !user.is_tutor) return c.json({ error: 'Tutor access required.' }, 403);
+  if (!pool) return c.json({ rows: [] });
+  const code = c.req.param('code').trim().toUpperCase();
+  const r = await pool.query(
+    `SELECT
+       bs.player_id,
+       COALESCE(ua.display_name, p.name, bs.player_id) AS display_name,
+       COALESCE(ua.avatar, p.avatar, '🦁') AS avatar,
+       COALESCE(chk.done_cnt, 0)::int AS topics_done,
+       COALESCE(chk.prep_cnt, 0)::int AS topics_preparing,
+       COALESCE(sub.lsrw_cnt, 0)::int AS lsrw_attempts,
+       COALESCE(sc.quiz_cnt, 0)::int AS quiz_attempts,
+       COALESCE(sc.quiz_avg, 0)::float AS quiz_avg
+     FROM batch_students bs
+     LEFT JOIN user_accounts ua ON ua.player_id = bs.player_id
+     LEFT JOIN players p ON p.player_id = bs.player_id
+     LEFT JOIN (
+       SELECT player_id,
+         SUM(CASE WHEN status = 'done' THEN 1 ELSE 0 END) AS done_cnt,
+         SUM(CASE WHEN status = 'preparing' THEN 1 ELSE 0 END) AS prep_cnt
+       FROM user_topic_checklist GROUP BY player_id
+     ) chk ON chk.player_id = bs.player_id
+     LEFT JOIN (
+       SELECT player_id, COUNT(*) AS lsrw_cnt FROM lsrw_submissions GROUP BY player_id
+     ) sub ON sub.player_id = bs.player_id
+     LEFT JOIN (
+       SELECT player_id, COUNT(*) AS quiz_cnt, ROUND(AVG(score::numeric), 2) AS quiz_avg
+       FROM player_scores WHERE category IN ('pronoun', 'gender') GROUP BY player_id
+     ) sc ON sc.player_id = bs.player_id
+     WHERE UPPER(bs.batch_code) = $1
+     ORDER BY topics_done DESC, lsrw_attempts DESC`,
+    [code]
+  );
+  return c.json({ rows: r.rows });
+});
+
+app.get('/api/tutor/flags', async (c) => {
+  const user = verifySession(getCookie(c, SESSION_COOKIE));
+  if (!user || !user.is_tutor) return c.json({ error: 'Tutor access required.' }, 403);
+  if (!pool) return c.json({ flags: [] });
+  const r = await pool.query(
+    `SELECT id, player_id, module, topic, question_preview, note, status, created_at
+     FROM flagged_questions WHERE status = 'open' ORDER BY created_at DESC LIMIT 100`
+  );
+  return c.json({ flags: r.rows });
+});
+
+app.post('/api/tutor/flags/:id', async (c) => {
+  const user = verifySession(getCookie(c, SESSION_COOKIE));
+  if (!user || !user.is_tutor) return c.json({ error: 'Tutor access required.' }, 403);
+  if (!pool) return c.json({ error: 'Database unavailable.' }, 503);
+  const id = Number.parseInt(c.req.param('id'), 10);
+  const body = await c.req.json().catch(() => ({}));
+  const status = body.status === 'dismissed' ? 'dismissed' : 'resolved';
+  await pool.query('UPDATE flagged_questions SET status = $1 WHERE id = $2', [status, id]);
+  return c.json({ ok: true });
+});
+
+// ============================================================================
+// PHASE 2: MASTER CONTROL PANEL (role: master)
+// ============================================================================
+
+app.get('/api/master/accounts', async (c) => {
+  const user = verifySession(getCookie(c, SESSION_COOKIE));
+  if (!user || !user.is_master) return c.json({ error: 'Master access required.' }, 403);
+  if (!pool) return c.json({ accounts: [] });
+  const r = await pool.query(
+    `SELECT player_id, username, display_name, email, avatar, role, created_at
+     FROM user_accounts
+     ORDER BY (CASE WHEN role = 'master' THEN 0 ELSE 1 END), created_at DESC`
+  );
+  return c.json({ accounts: r.rows });
+});
+
+app.post('/api/master/role', async (c) => {
+  const user = verifySession(getCookie(c, SESSION_COOKIE));
+  if (!user || !user.is_master) return c.json({ error: 'Master access required.' }, 403);
+  if (!pool) return c.json({ error: 'Database unavailable.' }, 503);
+  const body = await c.req.json().catch(() => ({}));
+  const playerId = String(body.playerId || '').trim();
+  const role = body.role === 'master' ? 'master' : body.role === 'tutor' ? 'tutor' : 'user';
+  if (playerId === user.player_id && role !== 'master') {
+    return c.json({ error: 'You cannot demote your own active master session.' }, 400);
+  }
+  await pool.query('UPDATE user_accounts SET role = $1 WHERE player_id = $2', [role, playerId]);
+  return c.json({ ok: true });
+});
+
+app.post('/api/master/password', async (c) => {
+  const user = verifySession(getCookie(c, SESSION_COOKIE));
+  if (!user || !user.is_master) return c.json({ error: 'Master access required.' }, 403);
+  if (!pool) return c.json({ error: 'Database unavailable.' }, 503);
+  const body = await c.req.json().catch(() => ({}));
+  const playerId = String(body.playerId || '').trim();
+  const newPassword = String(body.newPassword || '');
+  if (newPassword.length < 6) return c.json({ error: 'Password must be at least 6 characters.' }, 400);
+  await pool.query('UPDATE user_accounts SET password_hash = $1 WHERE player_id = $2', [
+    hashPassword(newPassword),
+    playerId,
+  ]);
+  return c.json({ ok: true });
+});
+
+app.delete('/api/master/account/:id', async (c) => {
+  const user = verifySession(getCookie(c, SESSION_COOKIE));
+  if (!user || !user.is_master) return c.json({ error: 'Master access required.' }, 403);
+  if (!pool) return c.json({ error: 'Database unavailable.' }, 503);
+  await pool.query("DELETE FROM user_accounts WHERE player_id = $1 AND role <> 'master'", [
+    c.req.param('id'),
+  ]);
+  return c.json({ ok: true });
+});
+
+app.get('/api/master/ips', async (c) => {
+  const user = verifySession(getCookie(c, SESSION_COOKIE));
+  if (!user || !user.is_master) return c.json({ error: 'Master access required.' }, 403);
+  if (!pool) return c.json({ rows: [], limit_seconds: DAILY_LIMIT_SEC });
+  const r = await pool.query(
+    'SELECT ip_address, usage_date, seconds_used FROM ip_usage_daily WHERE usage_date = $1 ORDER BY seconds_used DESC',
+    [todayIso()]
+  );
+  return c.json({ rows: r.rows, limit_seconds: DAILY_LIMIT_SEC });
+});
+
+app.post('/api/master/ips/reset', async (c) => {
+  const user = verifySession(getCookie(c, SESSION_COOKIE));
+  if (!user || !user.is_master) return c.json({ error: 'Master access required.' }, 403);
+  if (!pool) return c.json({ error: 'Database unavailable.' }, 503);
+  const body = await c.req.json().catch(() => ({}));
+  const ip = body.ip ? String(body.ip).trim() : '';
+  if (ip) {
+    await pool.query('DELETE FROM ip_usage_daily WHERE usage_date = $1 AND ip_address = $2', [
+      todayIso(),
+      ip,
+    ]);
+  } else {
+    await pool.query('DELETE FROM ip_usage_daily WHERE usage_date = $1', [todayIso()]);
+  }
+  return c.json({ ok: true });
+});
+
+app.post('/api/master/clear-scores', async (c) => {
+  const user = verifySession(getCookie(c, SESSION_COOKIE));
+  if (!user || !user.is_master) return c.json({ error: 'Master access required.' }, 403);
+  if (!pool) return c.json({ error: 'Database unavailable.' }, 503);
+  const body = await c.req.json().catch(() => ({}));
+  await pool.query('DELETE FROM player_scores WHERE player_id = $1', [String(body.playerId || '')]);
+  return c.json({ ok: true });
+});
+
+app.post('/api/master/clear-lsrw', async (c) => {
+  const user = verifySession(getCookie(c, SESSION_COOKIE));
+  if (!user || !user.is_master) return c.json({ error: 'Master access required.' }, 403);
+  if (!pool) return c.json({ error: 'Database unavailable.' }, 503);
+  const body = await c.req.json().catch(() => ({}));
+  await pool.query('DELETE FROM lsrw_submissions WHERE player_id = $1', [String(body.playerId || '')]);
+  return c.json({ ok: true });
+});
+
+app.post('/api/master/clear-cache', async (c) => {
+  const user = verifySession(getCookie(c, SESSION_COOKIE));
+  if (!user || !user.is_master) return c.json({ error: 'Master access required.' }, 403);
+  if (!pool) return c.json({ error: 'Database unavailable.' }, 503);
+  await pool.query('DELETE FROM exercise_bank');
+  return c.json({ ok: true });
 });
 
 // Reuse existing tuned Live German Friend template verbatim

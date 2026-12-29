@@ -83,6 +83,185 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+  // Phase 2: LSRW
+  lsrwTopics: () =>
+    jsonReq<{ topics: string[]; cached: Record<string, string[]> }>('/api/lsrw/topics'),
+  addLsrwTopic: (topic: string) =>
+    jsonReq<{ ok: boolean; topic: string }>('/api/lsrw/topics', {
+      method: 'POST',
+      body: JSON.stringify({ topic }),
+    }),
+  removeLsrwTopic: (topic: string) =>
+    jsonReq<{ ok: boolean }>(`/api/lsrw/topics?topic=${encodeURIComponent(topic)}`, {
+      method: 'DELETE',
+    }),
+  generateLsrw: (payload: {
+    module: 'reading' | 'writing' | 'listening_easy' | 'listening_real' | 'speaking';
+    topics: string[];
+    force?: boolean;
+    apiKey?: string;
+  }) =>
+    jsonReq<{ data: unknown; cached: boolean }>('/api/lsrw/generate', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  evaluateWriting: (payload: {
+    promptData: unknown;
+    userText: string;
+    topics: string[];
+    apiKey?: string;
+  }) =>
+    jsonReq<{ feedback: string; score: number; total: number }>('/api/lsrw/evaluate-writing', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  evaluateSpeaking: (payload: {
+    topic: string;
+    grammarFocus: string;
+    typedText?: string;
+    audioBase64?: string;
+    audioMime?: string;
+    apiKey?: string;
+  }) =>
+    jsonReq<{ feedback: string; score: number; total: number }>('/api/lsrw/evaluate-speaking', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  lsrwSubmissions: (mod?: string) =>
+    jsonReq<{
+      items: Array<{
+        id: number;
+        module: string;
+        topic: string;
+        score: number;
+        total: number;
+        feedback: string;
+        user_submission: string;
+        created_at: string;
+      }>;
+    }>(mod ? `/api/lsrw/submissions?module=${encodeURIComponent(mod)}` : '/api/lsrw/submissions'),
+  saveLsrwSubmission: (payload: {
+    module: string;
+    topic: string;
+    score: number;
+    total: number;
+    userSubmission?: string;
+    feedback?: string;
+  }) =>
+    jsonReq<{ ok: boolean }>('/api/lsrw/submissions', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  // Phase 2: Progress
+  progress: () =>
+    jsonReq<{
+      readiness_pct: number;
+      modules: { reading: number; writing: number; listening: number; speaking: number };
+      topics: Array<{ topic: string; attempts: number; mean_pct: number; last_at: string }>;
+      quizzes: { pronoun_avg: number; pronoun_runs: number; gender_avg: number; gender_runs: number };
+      checklist: { done: number; preparing: number };
+      recent_lsrw: Array<{ id: number; module: string; topic: string; score: number; total: number; created_at: string }>;
+    }>('/api/progress'),
+  // Phase 2: Tutor
+  tutorBatches: () =>
+    jsonReq<{
+      batches: Array<{
+        batch_code: string;
+        batch_name: string;
+        tutor_id: string;
+        assigned_topic: string;
+        assigned_note: string;
+      }>;
+    }>('/api/tutor/batches'),
+  tutorCreateBatch: (batchName: string, batchCode?: string) =>
+    jsonReq<{ ok: boolean; batch_code: string; batch_name: string }>('/api/tutor/batches', {
+      method: 'POST',
+      body: JSON.stringify({ batchName, batchCode }),
+    }),
+  tutorAssignTopic: (batchCode: string, topic: string, note: string) =>
+    jsonReq<{ ok: boolean }>('/api/tutor/assign', {
+      method: 'POST',
+      body: JSON.stringify({ batchCode, topic, note }),
+    }),
+  tutorProgress: (code: string) =>
+    jsonReq<{
+      rows: Array<{
+        player_id: string;
+        display_name: string;
+        avatar: string;
+        topics_done: number;
+        topics_preparing: number;
+        lsrw_attempts: number;
+        quiz_attempts: number;
+        quiz_avg: number;
+      }>;
+    }>(`/api/tutor/progress/${encodeURIComponent(code)}`),
+  tutorFlags: () =>
+    jsonReq<{
+      flags: Array<{
+        id: number;
+        player_id: string;
+        module: string;
+        topic: string;
+        question_preview: string;
+        note: string;
+        created_at: string;
+      }>;
+    }>('/api/tutor/flags'),
+  tutorResolveFlag: (id: number, status: 'resolved' | 'dismissed') =>
+    jsonReq<{ ok: boolean }>(`/api/tutor/flags/${id}`, {
+      method: 'POST',
+      body: JSON.stringify({ status }),
+    }),
+  // Phase 2: Master
+  masterAccounts: () =>
+    jsonReq<{
+      accounts: Array<{
+        player_id: string;
+        username: string;
+        display_name: string;
+        email: string;
+        avatar: string;
+        role: string;
+        created_at: string;
+      }>;
+    }>('/api/master/accounts'),
+  masterSetRole: (playerId: string, role: string) =>
+    jsonReq<{ ok: boolean }>('/api/master/role', {
+      method: 'POST',
+      body: JSON.stringify({ playerId, role }),
+    }),
+  masterResetPassword: (playerId: string, newPassword: string) =>
+    jsonReq<{ ok: boolean }>('/api/master/password', {
+      method: 'POST',
+      body: JSON.stringify({ playerId, newPassword }),
+    }),
+  masterDeleteAccount: (playerId: string) =>
+    jsonReq<{ ok: boolean }>(`/api/master/account/${encodeURIComponent(playerId)}`, {
+      method: 'DELETE',
+    }),
+  masterIps: () =>
+    jsonReq<{
+      rows: Array<{ ip_address: string; usage_date: string; seconds_used: number }>;
+      limit_seconds: number;
+    }>('/api/master/ips'),
+  masterResetIp: (ip?: string) =>
+    jsonReq<{ ok: boolean }>('/api/master/ips/reset', {
+      method: 'POST',
+      body: JSON.stringify({ ip: ip || '' }),
+    }),
+  masterClearScores: (playerId: string) =>
+    jsonReq<{ ok: boolean }>('/api/master/clear-scores', {
+      method: 'POST',
+      body: JSON.stringify({ playerId }),
+    }),
+  masterClearLsrw: (playerId: string) =>
+    jsonReq<{ ok: boolean }>('/api/master/clear-lsrw', {
+      method: 'POST',
+      body: JSON.stringify({ playerId }),
+    }),
+  masterClearCache: () =>
+    jsonReq<{ ok: boolean }>('/api/master/clear-cache', { method: 'POST' }),
 };
 
 // Module-level cache for static JSON banks so switches are truly 0ms

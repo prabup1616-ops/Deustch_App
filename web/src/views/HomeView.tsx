@@ -1,7 +1,5 @@
 import type { PublicUser, ViewId } from '../types';
 
-const LSRW_STREAMLIT_URL = 'https://deutsch-b1.streamlit.app/?view=lsrw&mod=hub';
-
 const EXTRA_CARDS: {
   id: ViewId;
   icon: string;
@@ -35,10 +33,10 @@ const EXTRA_CARDS: {
     softVar: 'var(--c-modules-checklistSoft)',
   },
   {
-    id: 'chart',
-    icon: '📚',
-    title: 'Grammar Chart',
-    desc: 'Quick color-coded Possessivartikel case reference.',
+    id: 'progress',
+    icon: '📊',
+    title: 'Progress',
+    desc: 'Goethe B1 readiness %, module breakdown & weak topics.',
     accentVar: 'var(--c-modules-chart)',
     softVar: 'var(--c-modules-chartSoft)',
   },
@@ -59,11 +57,11 @@ export function HomeView({
           Willkommen, {user.name} {user.avatar}
         </h2>
         <p className="text-sm text-blue-100 mt-1">
-          Instant B1 practice — quizzes, checklist, grammar chart, and live German voice calls.
+          Everything in one fast app — live voice calls, LSRW exam prep, quizzes, checklist & progress.
         </p>
       </div>
 
-      {/* Primary pair (shown on both mobile and desktop) */}
+      {/* Primary pair (shown on both mobile and desktop; ZERO Streamlit redirects) */}
       <div className="grid gap-4 md:grid-cols-2">
         <button
           type="button"
@@ -94,11 +92,10 @@ export function HomeView({
           </span>
         </button>
 
-        <a
-          href={LSRW_STREAMLIT_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="block ui-card ui-card-interactive p-5"
+        <button
+          type="button"
+          onClick={() => onNavigate('lsrw')}
+          className="text-left ui-card ui-card-interactive p-5 cursor-pointer"
           style={{ borderTop: '4px solid var(--c-modules-lsrw)' }}
         >
           <span
@@ -120,9 +117,9 @@ export function HomeView({
             className="mt-4 inline-block text-sm font-bold"
             style={{ color: 'var(--c-modules-lsrw)' }}
           >
-            Open Exam Studio ↗
+            Enter Exam Studio →
           </span>
-        </a>
+        </button>
       </div>
 
       {/* Desktop extra cards (mobile accesses these via the flat left Menu drawer) */}

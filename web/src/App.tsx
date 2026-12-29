@@ -8,13 +8,21 @@ import { GenderQuizView } from './views/GenderQuizView';
 import { ChecklistView } from './views/ChecklistView';
 import { GrammarChartView } from './views/GrammarChartView';
 import { LiveFriendView } from './views/LiveFriendView';
+import { LsrwView } from './views/LsrwView';
+import { ProgressView } from './views/ProgressView';
+import { TutorView } from './views/TutorView';
+import { MasterView } from './views/MasterView';
 
-const NAV_ITEMS: { id: ViewId; label: string; icon: string }[] = [
+const NAV_ITEMS: { id: ViewId; label: string; icon: string; tutorOnly?: boolean; masterOnly?: boolean }[] = [
   { id: 'live_friend', label: 'Live German Friend', icon: '🎙️' },
-  { id: 'pronoun_quiz', label: 'Pronoun Quiz', icon: '🎯' },
+  { id: 'lsrw', label: 'Practice for Exam (LSRW)', icon: '🎯' },
+  { id: 'pronoun_quiz', label: 'Pronoun Quiz', icon: '📝' },
   { id: 'gender_quiz', label: 'Gender Quiz', icon: '🏷️' },
   { id: 'checklist', label: 'Topics Checklist', icon: '📋' },
+  { id: 'progress', label: 'Progress', icon: '📊' },
   { id: 'chart', label: 'Grammar Chart', icon: '📚' },
+  { id: 'tutor', label: 'Tutor Dashboard', icon: '🏫', tutorOnly: true },
+  { id: 'master', label: 'Master Panel', icon: '👑', masterOnly: true },
 ];
 
 export default function App() {
@@ -69,10 +77,12 @@ export default function App() {
     );
   }
 
-  // Dynamic menu: never show the current view, and on Home hide Live German Friend (already shown on Home)
+  // Dynamic menu: never show the current view, respect roles, and on Home hide Live Friend + LSRW (already on Home)
   const visibleMenu = NAV_ITEMS.filter((item) => {
+    if (item.masterOnly && !user.is_master) return false;
+    if (item.tutorOnly && !user.is_tutor) return false;
     if (item.id === view) return false;
-    if (view === 'home' && item.id === 'live_friend') return false;
+    if (view === 'home' && (item.id === 'live_friend' || item.id === 'lsrw')) return false;
     return true;
   });
 
@@ -185,10 +195,14 @@ export default function App() {
 
       <main className="mx-auto max-w-6xl px-3 sm:px-5 py-5">
         {view === 'home' && <HomeView user={user} onNavigate={navigate} />}
+        {view === 'lsrw' && <LsrwView />}
         {view === 'pronoun_quiz' && <PronounQuizView user={user} />}
         {view === 'gender_quiz' && <GenderQuizView user={user} />}
         {view === 'checklist' && <ChecklistView user={user} />}
+        {view === 'progress' && <ProgressView />}
         {view === 'chart' && <GrammarChartView />}
+        {view === 'tutor' && user.is_tutor && <TutorView />}
+        {view === 'master' && user.is_master && <MasterView />}
         {view === 'live_friend' && (
           <LiveFriendView user={user} quota={quota} onQuotaUpdate={setQuota} />
         )}
