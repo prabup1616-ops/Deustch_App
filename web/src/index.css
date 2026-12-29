@@ -7,39 +7,39 @@
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   margin: 0;
-  background-color: var(--c-surface-bg, #f4f6fb);
-  color: var(--c-text-primary, #0f172a);
+  background-color: var(--c-surface-bg, #f3f6f5);
+  color: var(--c-text-primary, #1b3644);
 }
 
-/* Subtle German tricolor accent strip for brand recognition */
+/* Subtle German tricolor strip from Sanzo Wada palette (Black / Carmine / Yellow Ocher) */
 .de-stripe {
   height: 3px;
   background: linear-gradient(
     90deg,
-    var(--c-brand-germanBlack, #18181b) 0% 33.3%,
-    var(--c-brand-germanRed, #dc2626) 33.3% 66.6%,
-    var(--c-brand-germanGold, #d97706) 66.6% 100%
+    var(--c-brand-germanBlack, #000000) 0% 33.3%,
+    var(--c-brand-germanRed, #d60036) 33.3% 66.6%,
+    var(--c-brand-germanGold, #e0b81f) 66.6% 100%
   );
 }
 
 .app-header {
   background-color: var(--c-surface-card, #ffffff);
-  border-bottom: 1px solid var(--c-surface-border, #dce3ee);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  border-bottom: 1.5px solid var(--c-surface-border, #b5d1cc);
+  box-shadow: 0 1px 4px rgba(27, 54, 68, 0.06);
 }
 
 .ui-card {
   background-color: var(--c-surface-card, #ffffff);
-  border: 1.5px solid var(--c-surface-border, #dce3ee);
+  border: 1.5px solid var(--c-surface-border, #b5d1cc);
   border-radius: 1rem;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 1px 3px rgba(27, 54, 68, 0.05);
   transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
 }
 
 @media (hover: hover) and (min-width: 769px) {
   .ui-card-interactive:hover {
-    border-color: var(--c-brand-primaryBorder, #bfdbfe);
-    box-shadow: 0 6px 18px rgba(29, 78, 216, 0.08);
+    border-color: var(--c-brand-primaryBorder, #96bfe6);
+    box-shadow: 0 8px 20px rgba(0, 87, 186, 0.1);
     transform: translateY(-1px);
   }
 }
@@ -49,14 +49,14 @@ body {
 }
 
 .btn-primary {
-  background-color: var(--c-brand-primary, #1d4ed8);
+  background-color: var(--mod-accent, var(--c-brand-primary, #0057ba));
   color: var(--c-text-onPrimary, #ffffff);
   border-radius: 0.75rem;
   font-weight: 700;
-  transition: background-color 120ms ease, transform 100ms ease;
+  transition: filter 120ms ease, transform 100ms ease;
 }
 .btn-primary:hover:not(:disabled) {
-  background-color: var(--c-brand-primaryHover, #1e40af);
+  filter: brightness(0.9);
 }
 .btn-primary:active:not(:disabled) {
   transform: scale(0.99);
@@ -64,39 +64,127 @@ body {
 
 .ui-input {
   background-color: var(--c-surface-card, #ffffff);
-  border: 1.5px solid var(--c-surface-border, #dce3ee);
-  color: var(--c-text-primary, #0f172a);
+  border: 1.5px solid var(--c-surface-border, #b5d1cc);
+  color: var(--c-text-primary, #1b3644);
   transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 .ui-input:focus {
-  border-color: var(--c-brand-primary, #1d4ed8);
-  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+  border-color: var(--mod-accent, var(--c-brand-primary, #0057ba));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mod-accent, #0057ba) 18%, transparent);
   outline: none;
 }
 
-/* Strong color hierarchy so dropdowns stand out clearly on light backgrounds */
+/* Strong color hierarchy so dropdowns stand out clearly */
 select {
-  background-color: var(--c-brand-primarySoft, #eff6ff);
-  border: 1.5px solid var(--c-brand-primaryBorder, #bfdbfe);
-  color: var(--c-text-primary, #0f172a);
+  background-color: var(--mod-soft, var(--c-brand-primarySoft, #edf4fc));
+  border: 1.5px solid var(--mod-border, var(--c-brand-primaryBorder, #96bfe6));
+  color: var(--c-text-primary, #1b3644);
   font-weight: 600;
   cursor: pointer;
 }
 select:hover {
-  border-color: var(--c-brand-primary, #1d4ed8);
+  border-color: var(--mod-accent, var(--c-brand-primary, #0057ba));
 }
 select:focus {
-  border-color: var(--c-brand-primary, #1d4ed8);
-  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.16);
+  border-color: var(--mod-accent, var(--c-brand-primary, #0057ba));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mod-accent, #0057ba) 20%, transparent);
   outline: none;
 }
 
 .hero-banner {
   background: linear-gradient(
     135deg,
-    var(--c-text-primary, #0f172a) 0%,
-    var(--c-brand-primaryHover, #1e40af) 65%,
-    var(--c-modules-liveFriend, #4f46e5) 100%
+    var(--c-text-primary, #1b3644) 0%,
+    var(--c-brand-primary, #0057ba) 62%,
+    var(--c-modules-liveFriend, #4d52de) 100%
   );
   color: var(--c-text-onPrimary, #ffffff);
+}
+
+/* =========================================================================
+   Per-module color themes (Sanzo Wada color_pallet.json)
+   ========================================================================= */
+.mod-shell {
+  border-top: 4px solid var(--mod-accent, var(--c-brand-primary));
+  border-radius: 1rem;
+  background-color: color-mix(in srgb, var(--mod-soft, #ffffff) 48%, #ffffff);
+  padding: 1rem;
+}
+
+@media (min-width: 769px) {
+  .mod-shell {
+    padding: 1.25rem;
+    box-shadow: 0 2px 10px rgba(27, 54, 68, 0.05);
+  }
+}
+
+.mod-shell h2 {
+  color: var(--mod-accent, var(--c-text-primary));
+}
+
+.mod-shell .ui-card {
+  border-color: var(--mod-border, var(--c-surface-border));
+}
+
+.mod-live {
+  --mod-accent: var(--c-modules-liveFriend);
+  --mod-soft: var(--c-modules-liveFriendSoft);
+  --mod-border: var(--c-modules-liveFriendBorder);
+}
+.mod-lsrw {
+  --mod-accent: var(--c-modules-lsrw);
+  --mod-soft: var(--c-modules-lsrwSoft);
+  --mod-border: var(--c-modules-lsrwBorder);
+}
+.mod-pronoun {
+  --mod-accent: var(--c-modules-pronoun);
+  --mod-soft: var(--c-modules-pronounSoft);
+  --mod-border: var(--c-modules-pronounBorder);
+}
+.mod-gender {
+  --mod-accent: var(--c-modules-gender);
+  --mod-soft: var(--c-modules-genderSoft);
+  --mod-border: var(--c-modules-genderBorder);
+}
+.mod-checklist {
+  --mod-accent: var(--c-modules-checklist);
+  --mod-soft: var(--c-modules-checklistSoft);
+  --mod-border: var(--c-modules-checklistBorder);
+}
+.mod-chart {
+  --mod-accent: var(--c-modules-chart);
+  --mod-soft: var(--c-modules-chartSoft);
+  --mod-border: var(--c-modules-chartBorder);
+}
+.mod-progress {
+  --mod-accent: var(--c-modules-progress);
+  --mod-soft: var(--c-modules-progressSoft);
+  --mod-border: var(--c-modules-progressBorder);
+}
+.mod-tutor {
+  --mod-accent: var(--c-modules-tutor);
+  --mod-soft: var(--c-modules-tutorSoft);
+  --mod-border: var(--c-modules-tutorBorder);
+}
+.mod-master {
+  --mod-accent: var(--c-modules-master);
+  --mod-soft: var(--c-modules-masterSoft);
+  --mod-border: var(--c-modules-masterBorder);
+}
+
+/* Gender Quiz article buttons mapped to palette */
+.art-der {
+  border-color: var(--c-modules-pronounBorder);
+  background-color: var(--c-modules-pronounSoft);
+  color: var(--c-modules-pronoun);
+}
+.art-die {
+  border-color: #ffa6d9;
+  background-color: var(--c-modules-genderDieSoft);
+  color: var(--c-modules-genderDie);
+}
+.art-das {
+  border-color: var(--c-modules-genderBorder);
+  background-color: var(--c-modules-genderSoft);
+  color: var(--c-modules-gender);
 }

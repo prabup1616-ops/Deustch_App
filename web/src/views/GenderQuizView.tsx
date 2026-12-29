@@ -9,9 +9,9 @@ const ROUND_SIZE = 5;
 const SECONDS_PER_Q = 50;
 const ARTICLES: ('der' | 'die' | 'das')[] = ['der', 'die', 'das'];
 const ARTICLE_STYLE: Record<'der' | 'die' | 'das', string> = {
-  der: 'border-blue-300 bg-blue-50 text-blue-900 hover:border-blue-500',
-  die: 'border-pink-300 bg-pink-50 text-pink-900 hover:border-pink-500',
-  das: 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:border-emerald-500',
+  der: 'art-der hover:brightness-95',
+  die: 'art-die hover:brightness-95',
+  das: 'art-das hover:brightness-95',
 };
 
 function shuffle<T>(arr: T[]): T[] {

@@ -25,6 +25,18 @@ const NAV_ITEMS: { id: ViewId; label: string; icon: string; tutorOnly?: boolean;
   { id: 'master', label: 'Master Panel', icon: '👑', masterOnly: true },
 ];
 
+const VIEW_THEME: Partial<Record<ViewId, string>> = {
+  live_friend: 'mod-live',
+  lsrw: 'mod-lsrw',
+  pronoun_quiz: 'mod-pronoun',
+  gender_quiz: 'mod-gender',
+  checklist: 'mod-checklist',
+  chart: 'mod-chart',
+  progress: 'mod-progress',
+  tutor: 'mod-tutor',
+  master: 'mod-master',
+};
+
 export default function App() {
   const [user, setUser] = useState<PublicUser | null>(null);
   const [quota, setQuota] = useState<QuotaStatus | null>(null);
@@ -194,17 +206,22 @@ export default function App() {
       )}
 
       <main className="mx-auto max-w-6xl px-3 sm:px-5 py-5">
-        {view === 'home' && <HomeView user={user} onNavigate={navigate} />}
-        {view === 'lsrw' && <LsrwView />}
-        {view === 'pronoun_quiz' && <PronounQuizView user={user} />}
-        {view === 'gender_quiz' && <GenderQuizView user={user} />}
-        {view === 'checklist' && <ChecklistView user={user} />}
-        {view === 'progress' && <ProgressView />}
-        {view === 'chart' && <GrammarChartView />}
-        {view === 'tutor' && user.is_tutor && <TutorView />}
-        {view === 'master' && user.is_master && <MasterView />}
-        {view === 'live_friend' && (
-          <LiveFriendView user={user} quota={quota} onQuotaUpdate={setQuota} />
+        {view === 'home' ? (
+          <HomeView user={user} onNavigate={navigate} />
+        ) : (
+          <div className={`mod-shell ${VIEW_THEME[view] || ''}`}>
+            {view === 'lsrw' && <LsrwView />}
+            {view === 'pronoun_quiz' && <PronounQuizView user={user} />}
+            {view === 'gender_quiz' && <GenderQuizView user={user} />}
+            {view === 'checklist' && <ChecklistView user={user} />}
+            {view === 'progress' && <ProgressView />}
+            {view === 'chart' && <GrammarChartView />}
+            {view === 'tutor' && user.is_tutor && <TutorView />}
+            {view === 'master' && user.is_master && <MasterView />}
+            {view === 'live_friend' && (
+              <LiveFriendView user={user} quota={quota} onQuotaUpdate={setQuota} />
+            )}
+          </div>
         )}
       </main>
     </div>

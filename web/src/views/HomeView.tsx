@@ -37,8 +37,8 @@ const EXTRA_CARDS: {
     icon: '📊',
     title: 'Progress',
     desc: 'Goethe B1 readiness %, module breakdown & weak topics.',
-    accentVar: 'var(--c-modules-chart)',
-    softVar: 'var(--c-modules-chartSoft)',
+    accentVar: 'var(--c-modules-progress)',
+    softVar: 'var(--c-modules-progressSoft)',
   },
 ];
 

@@ -2,10 +2,10 @@ export function TimerBar({ secondsLeft, totalSeconds }: { secondsLeft: number; t
   const pct = Math.max(0, Math.min(100, (secondsLeft / totalSeconds) * 100));
   const color =
     pct <= 25
-      ? 'var(--c-status-danger, #e11d48)'
+      ? 'var(--c-status-danger, #d60036)'
       : pct <= 50
-        ? 'var(--c-brand-germanGold, #d97706)'
-        : 'var(--c-status-success, #059669)';
+        ? 'var(--c-brand-germanGold, #e0b81f)'
+        : 'var(--c-status-success, #00592e)';
 
   return (
     <div className="space-y-1">
